@@ -90,7 +90,7 @@ jobs:
         if: github.event_name == 'pull_request'
         run: |
           set -o pipefail
-          gradle assembleDebug 2>&1 | tee build-debug.log
+          gradle assembleRelease 2>&1 | tee build-debug.log
 
       - name: Surface build errors
         if: failure()
