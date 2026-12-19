@@ -88,7 +88,34 @@ jobs:
 
       - name: Build Debug APK
         if: github.event_name == 'pull_request'
-        run: gradle assembleDebug
+        run: |
+          set -o pipefail
+          gradle assembleRelease 2>&1 | tee build-debug.log
+
+      - name: Surface build errors
+        if: failure()
+        run: |
+          if [ ! -f build-debug.log ]; then
+            echo "::error::build-debug.log missing; build failed before Gradle ran"
+            exit 0
+          fi
+          python3 - <<'PY'
+          import re
+          log = open('build-debug.log', errors='replace').read()
+          parts = []
+          m = re.search(r'What went wrong:(.*?)\* Try:', log, re.S)
+          if m:
+              parts.append('WHAT WENT WRONG:' + m.group(1))
+          prec = re.findall(
+              r'.{0,300}(?:AGPBI|only supported starting|contains Java 8 bytecode'
+              r'|MethodHandle|invoke-custom|Caused by).{0,300}',
+              log, re.S)
+          parts.append('PRECISE:\n' + ('\n---\n'.join(prec[:8]) if prec else '(none found)'))
+          parts.append('TAIL:\n' + log[-2500:])
+          text = '\n=====\n'.join(parts)[:30000]
+          enc = text.replace('%', '%25').replace('\r', '').replace('\n', '%0A')
+          print('::error::' + enc)
+          PY
 
       - name: Set short SHA
         id: set_sha
@@ -167,36 +194,3 @@ jobs:
           python ./.github/workflows/deploy_artifacts.py
         continue-on-error: true
 
-  updateAppData:
-    if: github.event_name == 'push'
-    name: Update App Data
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v6
-        with:
-          fetch-depth: 0
-
-      - name: Set up Python 3
-        uses: actions/setup-python@v6
-        with:
-          python-version: '3.x'
-
-      - name: Install Dependencies
-        run: |
-          pip install requests
-
-      - name: Run Update App Script
-        run: python .github/workflows/update_app_data.py
-
-      - name: Commit and Push Changes
-        env:
-          GH_ABOUT_APP_WORKFLOW_TOKEN: ${{ secrets.GH_ABOUT_APP_WORKFLOW_TOKEN }}
-        run: |
-          git checkout host
-          git config --global user.name "Sketchware Pro Actions"
-          git config --global user.email "hello@sketchware.pro"
-          git add about.json
-          git commit -m "feat: Update app about screen data"
-          git push
-        continue-on-error: true
-      

@@ -677,8 +677,6 @@ ACTION_VIEW
 
     <!--  about the team screen  -->
     <string name="about_title">درباره اسکچور پرو</string>
-    <string name="about_team_title">تیم</string>
-    <string name="about_changelog_title">تغییرات</string>
     <string name="about_beta_changes_title">تغییرات بتا</string>
     <string name="about_loading_title">در حال دریافت داده…</string>
     <string name="about_loading_subtitle">نگران نباشید، بیش از یک ثانیه طول نمی‌کشد.</string>
@@ -818,7 +816,6 @@ ACTION_VIEW
     <string name="msg_export_all_block_selector_menus">صدور همه منوهای انتخابگر بلوک</string>
     <string name="msg_find_amp_replace">یافتن و جایگزینی</string>
     <string name="msg_auto_complete_symbol_pair">تکمیل خودکار جفت نماد</string>
-    <string name="msg_about_the_team">درباره تیم</string>
     <string name="msg_style_header_value_optional">مقدار هدر استایل (اختیاری)</string>
     <string name="msg_xml_name_with_xml">نام XML (با .xml)</string>
     <string name="msg_download_a_dependency">دانلود یک وابستگی</string>

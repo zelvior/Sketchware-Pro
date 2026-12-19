@@ -124,7 +124,7 @@ public class SelectableButtonBar extends LinearLayout {
                     ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
             textView.setLayoutParams(layoutParams);
             textView.setText(value);
-            textView.setTextColor(0xff008dcd);
+            textView.setTextColor(0xffA45A52);
             textView.setLines(1);
             textView.setTextSize(2, 12.0F);
             addView(textView);
@@ -136,7 +136,7 @@ public class SelectableButtonBar extends LinearLayout {
             if (selected) {
                 textView.setTextColor(0xffffffff);
             } else {
-                textView.setTextColor(0xff008dcd);
+                textView.setTextColor(0xffA45A52);
             }
         }
     }

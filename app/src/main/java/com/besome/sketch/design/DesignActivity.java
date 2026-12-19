@@ -1479,12 +1479,15 @@ public class DesignActivity extends BaseAppCompatActivity implements View.OnClic
             DesignActivity activity = getActivity();
             if (activity == null) return;
 
-            CharSequence name = Helper.getResString(R.string.design_build_notifications);
-            String description = Helper.getResString(R.string.design_build_notifications_description);
-            int importance = NotificationManager.IMPORTANCE_LOW;
-            NotificationChannel channel = new NotificationChannel(CHANNEL_ID, name, importance);
-            channel.setDescription(description);
-            notificationManager.createNotificationChannel(channel);
+            // NotificationChannel requires API 26; channels are ignored below that.
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                CharSequence name = Helper.getResString(R.string.design_build_notifications);
+                String description = Helper.getResString(R.string.design_build_notifications_description);
+                int importance = NotificationManager.IMPORTANCE_LOW;
+                NotificationChannel channel = new NotificationChannel(CHANNEL_ID, name, importance);
+                channel.setDescription(description);
+                notificationManager.createNotificationChannel(channel);
+            }
         }
 
         private void updateRunButton(boolean isRunning) {

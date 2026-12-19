@@ -547,7 +547,7 @@ public class ViewEditor extends RelativeLayout implements View.OnClickListener, 
         shape.addView(aa);
 
         bgStatus = new LinearLayout(context);
-        bgStatus.setBackgroundColor(0xff0084c2);
+        bgStatus.setBackgroundColor(0xff8C4B44);
         bgStatus.setOrientation(LinearLayout.HORIZONTAL);
         bgStatus.setGravity(Gravity.CENTER_VERTICAL);
         bgStatus.setLayoutParams(new FrameLayout.LayoutParams(displayWidth, (int) (dip * 25f)));
@@ -588,7 +588,7 @@ public class ViewEditor extends RelativeLayout implements View.OnClickListener, 
         shape.addView(bgStatus);
 
         toolbar = new LinearLayout(context);
-        toolbar.setBackgroundColor(0xff008dcd);
+        toolbar.setBackgroundColor(0xffA45A52);
         toolbar.setOrientation(LinearLayout.HORIZONTAL);
         toolbar.setGravity(Gravity.CENTER_VERTICAL);
         toolbar.setLayoutParams(new FrameLayout.LayoutParams(displayWidth, (int) (dip * 48f)));

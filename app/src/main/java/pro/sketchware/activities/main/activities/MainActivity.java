@@ -346,7 +346,7 @@ public class MainActivity extends BasePermissionAppCompatActivity {
         bottomSheetDialog.setPositiveButton(Helper.getResString(R.string.main_view_changes), (dialog, which) -> {
             ConfigActivity.setSetting(ConfigActivity.SETTING_CRITICAL_UPDATE_REMINDER, true);
             Intent launcher = new Intent(this, AboutActivity.class);
-            launcher.putExtra("select", "changelog");
+            launcher.putExtra("select", "betaChanges");
             startActivity(launcher);
         });
         bottomSheetDialog.setCancelable(false);

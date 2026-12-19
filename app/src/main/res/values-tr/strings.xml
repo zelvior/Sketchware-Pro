@@ -636,8 +636,6 @@ ACTION_VIEW
     <string name="assets_manager_nofiles_body">Burada henüz hiç dosyanız yok, bir tane oluşturmayı deneyin.</string>
     <string name="assets_manager_rename">Yeniden adlandır</string>
     <string name="about_title">Sketchware Pro Hakkında</string>
-    <string name="about_team_title">Ekip</string>
-    <string name="about_changelog_title">Değişiklik günlüğü</string>
     <string name="about_beta_changes_title">Beta Değişiklikleri</string>
     <string name="about_loading_title">Veriler alınıyor…</string>
     <string name="about_loading_subtitle">Merak etmeyin, bir saniyeden uzun sürmez.</string>
@@ -768,7 +766,6 @@ ACTION_VIEW
     <string name="msg_export_all_block_selector_menus">Tüm blok seçici menülerini dışa aktar</string>
     <string name="msg_find_amp_replace">Bul &amp;amp; Değiştir</string>
     <string name="msg_auto_complete_symbol_pair">Sembol çiftini otomatik tamamla</string>
-    <string name="msg_about_the_team">Ekip hakkında</string>
     <string name="msg_style_header_value_optional">Stil başlık değeri ( isteğe bağlı )</string>
     <string name="msg_xml_name_with_xml">XML adı (.xml ile)</string>
     <string name="msg_download_a_dependency">Bağımlılık indir</string>

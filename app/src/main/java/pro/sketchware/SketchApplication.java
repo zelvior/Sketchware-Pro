@@ -89,6 +89,13 @@ public class SketchApplication extends Application {
         AnalyticsHelper.logDeviceAbi(this);
         new Thread(() -> {
             try {
+                pro.sketchware.ai.AgentBridgeServer.get().bootstrap(getApplicationContext());
+            } catch (Throwable t) {
+                Log.e("AgentBridge", "Startup failed", t);
+            }
+        }, "AgentBridge-Boot").start();
+        new Thread(() -> {
+            try {
                 FileUtil.cleanOldStorageFiles(getApplicationContext());
             } catch (Throwable t) {
                 Log.e("FileUtil", "Startup storage sweep failed", t);

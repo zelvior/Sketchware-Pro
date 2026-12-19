@@ -676,8 +676,6 @@ ACTION_VIEW
 
     <!--  about the team screen  -->
     <string name="about_title">About Sketchware Pro</string>
-    <string name="about_team_title">The team</string>
-    <string name="about_changelog_title">Changelog</string>
     <string name="about_beta_changes_title">Beta Changes</string>
     <string name="about_loading_title">Getting data…</string>
     <string name="about_loading_subtitle">Don\'t worry, it won\'t take more than a second.</string>
@@ -817,7 +815,6 @@ ACTION_VIEW
     <string name="msg_export_all_block_selector_menus">Export all block selector menus</string>
     <string name="msg_find_amp_replace">Find &amp; Replace</string>
     <string name="msg_auto_complete_symbol_pair">Auto complete symbol pair</string>
-    <string name="msg_about_the_team">About the team</string>
     <string name="msg_style_header_value_optional">Style header value ( optional )</string>
     <string name="msg_xml_name_with_xml">XML name(with .xml)</string>
     <string name="msg_download_a_dependency">Download a dependency</string>
@@ -951,4 +948,34 @@ ACTION_VIEW
     <string name="property_enabled">Enabled</string>
     <string name="property_image">Image</string>
     <string name="property_custom_view_listview">Custom view</string>
+
+    <!--  Generative AI assistant  -->
+    <string name="ai_assistant_title">AI Assistant</string>
+    <string name="ai_settings_title">AI Settings</string>
+    <string name="ai_input_hint">Ask anything…</string>
+    <string name="ai_send">Send</string>
+    <string name="ai_empty_hint">Chat with the built-in AI assistant.\nSet up your provider in AI Settings first.</string>
+    <string name="ai_clear_chat">Clear conversation</string>
+    <string name="ai_chat_cleared">Conversation cleared</string>
+    <string name="ai_no_api_key">Add your API key in AI Settings first</string>
+    <string name="ai_base_url">Base URL</string>
+    <string name="ai_api_key">API key</string>
+    <string name="ai_model">Model</string>
+    <string name="ai_system_prompt">System prompt</string>
+    <string name="ai_base_url_required">Base URL is required</string>
+    <string name="ai_model_required">Model is required</string>
+    <string name="ai_settings_saved">AI settings saved</string>
+    <string name="ai_save">Save</string>
+    <string name="ai_token_regenerated">New access token generated</string>
+
+    <!--  Agent connectivity bridge  -->
+    <string name="ai_agent_section">Agent connectivity</string>
+    <string name="ai_agent_hint">Let AI agents on your network talk to this device: list projects, read project metadata, and chat with the assistant over a local HTTP bridge.</string>
+    <string name="ai_agent_enable">Enable agent bridge</string>
+    <string name="ai_agent_port">Bridge port</string>
+    <string name="ai_agent_token">Bearer token</string>
+    <string name="ai_agent_regenerate">Regenerate token</string>
+    <string name="ai_agent_running">Bridge running on port %1$d</string>
+    <string name="ai_agent_stopped">Bridge not running</string>
+    <string name="ai_port_invalid">Port must be between 1024 and 65535</string>
 </resources>

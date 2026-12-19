@@ -19,9 +19,14 @@ android {
         namespace = "pro.sketchware"
         //noinspection ExpiredTargetSdkVersion since we don't target getting Sketchware Pro on Google Play.
         targetSdk = 28
-        minSdk = 26
-        versionCode = 150
-        versionName = "v7.1.0"
+        minSdk = 24
+        // Overridable by the release workflow: -PversionCode=151 -PversionName=v7.2.0
+        versionCode = project.hasProperty("versionCode")
+                ? project.property("versionCode").toInteger()
+                : 150
+        versionName = project.hasProperty("versionName")
+                ? project.property("versionName").toString()
+                : "v7.1.0"
 
         buildConfigField("String", "GIT_HASH", "\"${gitCommitHash}\"")
 
@@ -33,6 +38,19 @@ android {
             minifyEnabled = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             signingConfig = signingConfigs.debug
+        }
+    }
+
+    // ABI splits for GitHub Releases (armeabi-v7a + arm64-v8a);
+    // enabled only for release builds via -PsplitAbis.
+    if (project.hasProperty("splitAbis")) {
+        splits {
+            abi {
+                enable true
+                reset()
+                include "armeabi-v7a", "arm64-v8a"
+                universalApk false
+            }
         }
     }
 

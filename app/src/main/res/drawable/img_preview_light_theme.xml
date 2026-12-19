@@ -29,7 +29,7 @@
     <path
         android:pathData="M66,305L89,305A15,15 0,0 1,104 320L104,343A15,15 0,0 1,89 358L66,358A15,15 0,0 1,51 343L51,320A15,15 0,0 1,66 305z"
         android:strokeAlpha="0.51"
-        android:fillColor="#6fa7cc"
+        android:fillColor="#ffA45A52"
         android:fillAlpha="0.51"/>
     <path
         android:pathData="M66,406L89,406A15,15 0,0 1,104 421L104,444A15,15 0,0 1,89 459L66,459A15,15 0,0 1,51 444L51,421A15,15 0,0 1,66 406z"

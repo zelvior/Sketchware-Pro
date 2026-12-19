@@ -17,8 +17,8 @@ tasks.register('createMockGoogleServices') {
             rootMockFile.delete()
         }
         def mockFile = file("src/debug/google-services.json")
-        if (!mockFile.exists()) {
-            mockFile.parentFile.mkdirs()
+        def releaseMockFile = file("src/release/google-services.json")
+        if (!mockFile.exists() || !releaseMockFile.exists()) {
             def mockContent = """{
   "project_info": {
     "project_number": "123456789000",
@@ -49,7 +49,14 @@ tasks.register('createMockGoogleServices') {
   ],
   "configuration_version": "1"
 }"""
-            mockFile.text = mockContent
+            if (!mockFile.exists()) {
+                mockFile.parentFile.mkdirs()
+                mockFile.text = mockContent
+            }
+            if (!releaseMockFile.exists()) {
+                releaseMockFile.parentFile.mkdirs()
+                releaseMockFile.text = mockContent
+            }
         }
     }
 }

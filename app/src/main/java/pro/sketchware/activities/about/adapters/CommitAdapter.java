@@ -19,7 +19,6 @@ import java.util.ArrayList;
 import io.noties.markwon.Markwon;
 import pro.sketchware.BuildConfig;
 import pro.sketchware.R;
-import pro.sketchware.activities.about.models.AboutAppViewModel;
 import pro.sketchware.activities.about.models.AboutResponseModel;
 import pro.sketchware.databinding.AboutBetaChangesBinding;
 import pro.sketchware.databinding.AboutCommitAdapterItemProgressBinding;
@@ -28,12 +27,10 @@ public class CommitAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder>
     private static final int TYPE_ITEM = 0;
     private static final int TYPE_LOADING = 1;
     private final ArrayList<AboutResponseModel.CommitDetails> commitDetailsList = new ArrayList<>();
-    private final AboutAppViewModel aboutAppViewModel;
     public int shaPosition = -1;
     private boolean isLoadingVisible = false;
 
-    public CommitAdapter(AboutAppViewModel aboutAppViewModel) {
-        this.aboutAppViewModel = aboutAppViewModel;
+    public CommitAdapter() {
     }
 
     @Override
@@ -70,17 +67,9 @@ public class CommitAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder>
             itemHolder.binding.tvUserName.setText(commitDetails.getCommitterName());
             markwon(itemHolder.binding.tvDescription, commitDetails.getDescription());
 
-            int activeBackgroundColor;
-            int activeBackgroundTextColor;
-            if (isCoreTeamMember(commitDetails.getCommitterName())) {
-                itemHolder.binding.tvStatus.setText(R.string.common_word_core_team);
-                activeBackgroundColor = MaterialColors.getColor(itemHolder.binding.tvStatus, R.attr.colorCoolGreenContainer);
-                activeBackgroundTextColor = MaterialColors.getColor(itemHolder.binding.tvStatus, R.attr.colorOnCoolGreenContainer);
-            } else {
-                itemHolder.binding.tvStatus.setText(R.string.common_word_contributor);
-                activeBackgroundColor = MaterialColors.getColor(itemHolder.binding.tvStatus, R.attr.colorAmberContainer);
-                activeBackgroundTextColor = MaterialColors.getColor(itemHolder.binding.tvStatus, R.attr.colorOnAmberContainer);
-            }
+            itemHolder.binding.tvStatus.setText(R.string.common_word_contributor);
+            int activeBackgroundColor = MaterialColors.getColor(itemHolder.binding.tvStatus, R.attr.colorAmberContainer);
+            int activeBackgroundTextColor = MaterialColors.getColor(itemHolder.binding.tvStatus, R.attr.colorOnAmberContainer);
             rippleRound(itemHolder.binding.tvStatus, activeBackgroundColor, activeBackgroundColor, 100);
             itemHolder.binding.tvStatus.setTextColor(activeBackgroundTextColor);
 
@@ -126,11 +115,6 @@ public class CommitAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder>
             updateShaPosition();
         }
         notifyDataSetChanged();
-    }
-
-    private boolean isCoreTeamMember(String userName) {
-        ArrayList<String> coreTeam = aboutAppViewModel.getCoreTeamMembers();
-        return coreTeam.contains(userName);
     }
 
     public void showLoading() {

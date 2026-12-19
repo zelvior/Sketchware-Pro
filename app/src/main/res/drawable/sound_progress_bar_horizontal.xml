@@ -1,7 +1,7 @@
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:id="@android:id/background">
         <shape>
-            <solid android:color="#ff0f78c2" />
+            <solid android:color="#ffA45A52" />
         </shape>
     </item>
     <item android:id="@android:id/progress">
@@ -9,8 +9,8 @@
             <shape>
                 <gradient
                     android:angle="180"
-                    android:endColor="#ff49afea"
-                    android:startColor="#ff49afea" />
+                    android:endColor="#ffC9867F"
+                    android:startColor="#ffC9867F" />
             </shape>
         </clip>
     </item>
