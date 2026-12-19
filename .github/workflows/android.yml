@@ -109,7 +109,10 @@ jobs:
           if [ -z "$section" ]; then
             section=$(tail -30 build-debug.log)
           fi
-          printf '%s\n' "$section" | head -12 | while IFS= read -r line; do
+          # Also capture the precise D8/AGP diagnostic lines with context.
+          extra=$(grep -E "AGPBI|only supported|contains Java 8|MethodHandle|invoke-custom|Caused by" build-debug.log | head -10)
+          full=$(printf '%s\n---PRECISE---\n%s\n' "$section" "$extra")
+          printf '%s\n' "$full" | head -40 | while IFS= read -r line; do
             esc=$(printf '%s' "$line" | sed -e 's/%/%25/g')
             echo "::error::$esc"
           done
