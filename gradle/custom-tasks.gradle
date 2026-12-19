@@ -64,6 +64,19 @@ tasks.register('createMockGoogleServices') {
 preBuild.dependsOn createMockGoogleServices
 
 /**
+ * Disables Crashlytics mapping uploads when GOOGLE_SERVICES_JSON is absent.
+ * Without real credentials the mock config is rejected by the Crashlytics API
+ * (HTTP 400) and would fail otherwise-successful builds.
+ */
+if (System.getenv("GOOGLE_SERVICES_JSON") == null || System.getenv("GOOGLE_SERVICES_JSON").trim().isEmpty()) {
+    tasks.configureEach { task ->
+        if (task.name.startsWith("uploadCrashlyticsMappingFile")) {
+            task.enabled = false
+        }
+    }
+}
+
+/**
  * Strips embedded .dex entries from bundletool.jar to prevent R8 bytecode collision errors.
  */
 @SuppressWarnings('GrMethodMayBeStatic')

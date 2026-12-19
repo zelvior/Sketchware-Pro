@@ -84,7 +84,9 @@ jobs:
         if: github.event_name != 'pull_request'
         env:
           SKETCHUB_API_KEY: ${{ secrets.SKETCHUB_API_KEY }}
-        run: gradle assembleRelease
+        run: |
+          set -o pipefail
+          gradle assembleRelease 2>&1 | tee build-release.log
 
       - name: Build Debug APK
         if: github.event_name == 'pull_request'
@@ -95,13 +97,17 @@ jobs:
       - name: Surface build errors
         if: failure()
         run: |
-          if [ ! -f build-debug.log ]; then
-            echo "::error::build-debug.log missing; build failed before Gradle ran"
+          if [ -f build-debug.log ]; then
+            LOG=build-debug.log
+          elif [ -f build-release.log ]; then
+            LOG=build-release.log
+          else
+            echo "::error::no build log captured; build failed before Gradle ran"
             exit 0
           fi
-          python3 - <<'PY'
-          import re
-          log = open('build-debug.log', errors='replace').read()
+          LOG="$LOG" python3 - <<'PY'
+          import re, os
+          log = open(os.environ['LOG'], errors='replace').read()
           parts = []
           m = re.search(r'What went wrong:(.*?)\* Try:', log, re.S)
           if m:
