@@ -106,9 +106,11 @@ def cleanJarDexEntries(File jarFile) {
 tasks.configureEach { task ->
     if (task.name.startsWith("minify") || task.name.contains("R8")) {
         task.doFirst {
-            project.configurations.findByName("releaseRuntimeClasspath")?.files?.each { file ->
-                if (file.name.contains("bundletool") && file.name.endsWith(".jar") && file.exists()) {
-                    cleanJarDexEntries(file)
+            ["releaseRuntimeClasspath", "debugRuntimeClasspath"].each { cfgName ->
+                project.configurations.findByName(cfgName)?.files?.each { file ->
+                    if (file.name.contains("bundletool") && file.name.endsWith(".jar") && file.exists()) {
+                        cleanJarDexEntries(file)
+                    }
                 }
             }
         }
