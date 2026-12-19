@@ -82,7 +82,7 @@ public class LayoutBean extends nA implements Parcelable {
         layoutGravity = GRAVITY_NONE;
         orientation = ORIENTATION_NONE;
         backgroundColor = 0xffffff;
-        borderColor = 0xff008dcd;
+        borderColor = 0xffA45A52;
     }
 
     public LayoutBean(Parcel parcel) {

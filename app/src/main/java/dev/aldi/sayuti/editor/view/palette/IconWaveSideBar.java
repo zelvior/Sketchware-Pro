@@ -25,7 +25,7 @@ public class IconWaveSideBar extends IconBase {
         viewBean.layout.height = ViewGroup.LayoutParams.MATCH_PARENT;
         viewBean.text.text = getName();
         viewBean.text.textSize = 16;
-        viewBean.text.textColor = 0xff008dcd;
+        viewBean.text.textColor = 0xffA45A52;
         viewBean.convert = "com.sayuti.lib.WaveSideBar";
         viewBean.inject = "app:sidebar_text_alignment=\"center\"\napp:sidebar_position=\"left\"\napp:sidebar_max_offset=\"80dp\"";
         return viewBean;
