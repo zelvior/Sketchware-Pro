@@ -78,7 +78,7 @@ public class AssistantActivity extends BaseAppCompatActivity {
     }
 
     @Override
-    protected void onDestroy() {
+    public void onDestroy() {
         saveHistory();
         super.onDestroy();
     }
