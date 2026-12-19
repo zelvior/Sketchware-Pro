@@ -253,7 +253,7 @@ public final class RemoteDebugManager {
                 nextAutoAttempt = SystemClock.elapsedRealtime() + 15000;
                 String reason = timedOut ? text(R.string.remote_debug_timeout)
                         : cancelled ? text(R.string.remote_debug_cancelled)
-                        : error.getMessage() == null || error.getMessage().isBlank()
+                        : error.getMessage() == null || error.getMessage().trim().isEmpty()
                         ? error.getClass().getSimpleName() : error.getMessage();
                 if (isNonRetryableFailure(error, reason)) allowAutoReconnect = false;
                 setStatus(context.getString(R.string.remote_debug_error, reason));

@@ -19,7 +19,7 @@ android {
         namespace = "pro.sketchware"
         //noinspection ExpiredTargetSdkVersion since we don't target getting Sketchware Pro on Google Play.
         targetSdk = 28
-        minSdk = 26
+        minSdk = 24
         versionCode = 150
         versionName = "v7.1.0"
 
