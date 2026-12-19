@@ -3,16 +3,74 @@
 </p>
 
 # Sketchware Pro
-[![GitHub contributors](https://img.shields.io/github/contributors/Sketchware-Pro/Sketchware-Pro)](https://github.com/Sketchware-Pro/Sketchware-Pro/graphs/contributors)
-[![GitHub last commit](https://img.shields.io/github/last-commit/Sketchware-Pro/Sketchware-Pro)](https://github.com/Sketchware-Pro/Sketchware-Pro/commits/)
 [![Discord server stats](https://img.shields.io/discord/790686719753846785)](http://discord.gg/kq39yhT4rX)
-[![Total downloads](https://img.shields.io/github/downloads/Sketchware-Pro/Sketchware-Pro/total)](https://github.com/Sketchware-Pro/Sketchware-Pro/releases)
-[![Repository Size](https://img.shields.io/github/repo-size/Sketchware-Pro/Sketchware-Pro)](https://github.com/Sketchware-Pro/Sketchware-Pro)
+[![Total downloads](https://img.shields.io/github/downloads/zelvior/Sketchware-Pro/total)](https://github.com/zelvior/Sketchware-Pro/releases)
+[![Repository Size](https://img.shields.io/github/repo-size/zelvior/Sketchware-Pro)](https://github.com/zelvior/Sketchware-Pro)
 
-Welcome to Sketchware Pro! Here you'll find the source code of many classes in Sketchware Pro and, most importantly, the place to contribute to Sketchware Pro.
+Sketchware Pro is a visual Android app builder with a block-based editor — now evolving with an in-app Generative AI assistant and AI-agent connectivity built right into the app.
+
+## AI Features
+
+### Generative AI Assistant
+Sketchware Pro ships with a built-in AI Assistant you can chat with while you build:
+
+- Open the **AI Assistant** from the navigation drawer and start chatting right away.
+- Works with any **OpenAI-compatible** provider — OpenAI, OpenRouter, Groq, Together, Ollama, LM Studio, and more.
+- Configure the **base URL**, **API key**, **model**, and **system prompt** in the assistant's settings screen.
+- Assistant replies are rendered as Markdown, and your conversation is saved locally between sessions.
+
+### AI-Agent Connectivity
+Sketchware Pro can expose a local **Agent Bridge** so external AI agents (scripts, MCP clients, other tools) can discover and use your projects:
+
+- Toggle **Agent connectivity** in the AI Assistant settings. It generates a bearer token and listens on a local port (default `8765`).
+- **REST endpoints** (all except `/health` require `Authorization: Bearer <token>`):
+
+  | Endpoint | Description |
+  | -------- | ----------- |
+  | `GET /health` | Bridge status and app version |
+  | `GET /api/projects` | List all Sketchware projects |
+  | `GET /api/projects/{sc_id}` | Metadata for a single project |
+  | `POST /api/chat` | Send a message through the assistant's configured AI provider |
+
+  ```bash
+  curl http://<device-ip>:8765/api/projects \
+    -H "Authorization: Bearer <token>"
+  ```
+- **MCP endpoint**: `POST /mcp` speaks JSON-RPC 2.0 (MCP protocol) with the tools `list_projects`, `get_project`, and `ask_ai`, so MCP-compatible agents can connect directly:
+
+  ```json
+  {
+    "mcpServers": {
+      "sketchware-pro": {
+        "url": "http://<device-ip>:8765/mcp",
+        "headers": { "Authorization": "Bearer <token>" }
+      }
+    }
+  }
+  ```
+
+The bridge only runs while Sketchware Pro is open and can be turned off at any time from settings.
+
+## Advanced Features
+- Visual block-based logic editor with a custom block manager and collection import
+- Full project compiler that builds APKs from your projects
+- Resource editor for images, strings, colors, fonts, and drawables
+- View editor with XML/code export and a layout preview
+- Material3 color scheme library with harmonized palettes
+- Remote debugging over Wi-Fi
+- Icon creator and release keystore creator
+- Project store for sharing projects
+- Exclude built-in libraries and code shrinking controls
+- Localized UI: English, فارسی, پښتو, Türkçe — plus a dark theme
 
 ## Building the App
 To build the app, you must use Gradle. It's highly recommended to use Android Studio for the best experience.
+
+```bash
+./gradlew assembleDebug
+```
+
+Release APKs for Android 7.0+ (armeabi-v7a and arm64-v8a) are published on the [Releases page](https://github.com/zelvior/Sketchware-Pro/releases).
 
 ### Source Code Map
 
@@ -26,24 +84,18 @@ To build the app, you must use Gradle. It's highly recommended to use Android St
 | `a.a.a.qq`      | Registry of built-in libraries' dependencies |
 | `a.a.a.tq`      | Responsible for the compiling dialog's quizzes |
 | `a.a.a.yq`      | Organizes Sketchware projects' file paths    |
-
-> [!TIP]
-> You can also check the `mod` package, which contains the majority of contributors' changes.
+| `pro.sketchware.ai`      | Generative AI assistant and agent-connectivity bridge |
 
 ## Contributing
 
 If you'd like to contribute to Sketchware Pro, follow these steps:
 
-1. Fork this repository.
-2. Make changes in your forked repository.
-3. Test out those changes.
-4. Create a pull request in this repository.
-5. Your pull request will be reviewed by the repository members and merged if accepted.
+1. Create a branch for your changes.
+2. Make your changes and test them out.
+3. Open a pull request in this repository.
+4. Your pull request will be reviewed and merged if accepted.
 
-We welcome contributions focused on core stability, modern Android tooling, compiler updates, and visual block functionality. Please note that all contributions are thoroughly reviewed.
-
-> [!NOTE]
-> Generative AI, LLM coding assistants, and AI-agent integrations are strictly out of scope for Sketchware Pro and will not be accepted.
+We welcome contributions focused on core stability, modern Android tooling, compiler updates, visual block functionality, and AI features. Please note that all contributions are thoroughly reviewed.
 
 ### Commit Message
 
@@ -70,10 +122,6 @@ Examples:
 > [!IMPORTANT]
 > If you want to add new features that don't require editing other packages other than `pro.sketchware`, make your changes in `pro.sketchware` package, and respect the directories and files structure and names.
 
-## Thanks for Contributing
-
-Thank you for contributing to Sketchware Pro! Your contributions help keep Sketchware Pro alive. Each accepted contribution will be noted down in the "About Team" activity. We'll use your GitHub name and profile picture initially, but they can be changed, of course.
-
 ## Discord
 
 Want to chat with us, discuss changes, or just hang out? We have a Discord server just for that.
@@ -82,8 +130,8 @@ Want to chat with us, discuss changes, or just hang out? We have a Discord serve
 
 ## Disclaimer
 
-This mod was not created for any harmful purposes, such as harming Sketchware; quite the opposite, actually. It was made to keep Sketchware alive by the community for the community. Please use it at your own discretion.
+Sketchware Pro is a free community project built with love for Sketchware. Please use it at your own discretion.
 
-We do NOT permit publishing Sketchware Pro as it is, or with modifications, on Play Store or on any other app store. Keep in mind that this project is still a mod. Unauthorized modding of apps is considered illegal and we discourage such behavior.
+We do NOT permit publishing Sketchware Pro as it is, or with modifications, on the Play Store or on any other app store.
 
-We love Sketchware very much and are grateful to Sketchware's developers for creating such an amazing app. However, we haven't received updates for a long time. That's why we decided to keep Sketchware alive by creating this mod, and it's completely free. We don't demand any money :)
+We are grateful to the original Sketchware developers for creating such an amazing app.
