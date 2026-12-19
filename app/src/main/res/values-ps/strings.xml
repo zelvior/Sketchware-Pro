@@ -641,8 +641,6 @@ ACTION_VIEW
 
     <!--  about the team screen  data  -->
     <string name="about_title">د سکیچویر پرو په اړه</string>
-    <string name="about_team_title">ټیم</string>
-    <string name="about_changelog_title">د بدلونونو تاریخچه</string>
     <string name="about_beta_changes_title">د بیټا بدلونونه</string>
     <string name="about_loading_title">معلومات ترلاسه کیږي...</string>
     <string name="about_loading_subtitle">وارتا کوئ، دا به له یوې ثانیې څخه زیات ونه نیسي.</string>
@@ -782,7 +780,6 @@ ACTION_VIEW
     <string name="msg_export_all_block_selector_menus">د بلاک ټاکونکي ټولې مینوګانې صادرې کړئ</string>
     <string name="msg_find_amp_replace">موندل او بدلول</string>
     <string name="msg_auto_complete_symbol_pair">د سمبول جوړه په اتوماتيک ډول بشپړول</string>
-    <string name="msg_about_the_team">د ټیم په اړه</string>
     <string name="msg_style_header_value_optional">د سټایل سرلیک ارزښت (اختياري)</string>
     <string name="msg_xml_name_with_xml">د XML نوم (د .xml سره)</string>
     <string name="msg_download_a_dependency">یو انحصاري (Dependency) ښکته کړئ</string>

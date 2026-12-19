@@ -56,7 +56,7 @@ public class BetaChangesFragment extends Fragment {
 
         aboutAppData = new ViewModelProvider(requireActivity()).get(AboutAppViewModel.class);
 
-        adapter = new CommitAdapter(aboutAppData);
+        adapter = new CommitAdapter();
         binding.list.setAdapter(adapter);
 
         aboutAppData.getCommitDetailsList().observe(getViewLifecycleOwner(), commitDetailsArrayList -> {

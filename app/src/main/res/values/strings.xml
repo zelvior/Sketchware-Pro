@@ -676,8 +676,6 @@ ACTION_VIEW
 
     <!--  about the team screen  -->
     <string name="about_title">About Sketchware Pro</string>
-    <string name="about_team_title">The team</string>
-    <string name="about_changelog_title">Changelog</string>
     <string name="about_beta_changes_title">Beta Changes</string>
     <string name="about_loading_title">Getting data…</string>
     <string name="about_loading_subtitle">Don\'t worry, it won\'t take more than a second.</string>
@@ -817,7 +815,6 @@ ACTION_VIEW
     <string name="msg_export_all_block_selector_menus">Export all block selector menus</string>
     <string name="msg_find_amp_replace">Find &amp; Replace</string>
     <string name="msg_auto_complete_symbol_pair">Auto complete symbol pair</string>
-    <string name="msg_about_the_team">About the team</string>
     <string name="msg_style_header_value_optional">Style header value ( optional )</string>
     <string name="msg_xml_name_with_xml">XML name(with .xml)</string>
     <string name="msg_download_a_dependency">Download a dependency</string>

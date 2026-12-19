@@ -14,7 +14,6 @@
         android:layout_marginTop="10dp"
         android:layout_marginRight="10dp"
         android:padding="8dp"
-        android:text="@string/about_team_title"
         android:textAppearance="?attr/textAppearanceLabelLarge"
         android:textStyle="bold"
         tools:text="Today Changes" />

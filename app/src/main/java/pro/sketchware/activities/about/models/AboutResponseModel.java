@@ -7,88 +7,12 @@ import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
-import java.util.ArrayList;
 
 import mod.hey.studios.util.Helper;
 import pro.sketchware.R;
 
 public class AboutResponseModel {
-    private String discordInviteLink;
-    private ArrayList<TeamMember> team;
-    private ArrayList<ChangeLogs> changelog;
 
-    // Getters
-    public String getDiscordInviteLink() {
-        return discordInviteLink;
-    }
-
-    public ArrayList<TeamMember> getTeam() {
-        return team;
-    }
-
-    public ArrayList<ChangeLogs> getChangelog() {
-        return changelog;
-    }
-
-    public static class TeamMember {
-        private String user_username;
-        private String description;
-        private String user_img;
-        private boolean is_core_team;
-        private boolean is_active;
-
-        public String getMemberUsername() {
-            return user_username;
-        }
-
-        public String getMemberImg() {
-            return user_img;
-        }
-
-        public boolean isCoreTeamMember() {
-            return is_core_team;
-        }
-
-        public boolean isActive() {
-            return is_active;
-        }
-
-        public String getTitle() {
-            return is_core_team ? "Core Team Members" : "Contributors";
-        }
-
-        public String getDescription() {
-            return description.trim();
-        }
-    }
-
-    public static class ChangeLogs {
-        private String title;
-        private String description;
-        private long releaseDate;
-        private boolean isBeta;
-        private boolean isTitled;
-
-        public String getTitle() {
-            return title;
-        }
-
-        public String getDescription() {
-            return description;
-        }
-
-        public long getReleaseDate() {
-            return releaseDate;
-        }
-
-        public boolean isBeta() {
-            return isBeta;
-        }
-
-        public boolean isTitled() {
-            return isTitled;
-        }
-    }
 
     public static class CommitDetails {
 
