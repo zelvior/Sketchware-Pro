@@ -88,7 +88,31 @@ jobs:
 
       - name: Build Debug APK
         if: github.event_name == 'pull_request'
-        run: gradle assembleDebug
+        run: |
+          set -o pipefail
+          gradle assembleDebug 2>&1 | tee build-debug.log
+
+      - name: Surface build errors
+        if: failure()
+        run: |
+          if [ ! -f build-debug.log ]; then
+            echo "::error::build-debug.log missing; build failed before Gradle ran"
+            exit 0
+          fi
+          section=""
+          if grep -q "What went wrong:" build-debug.log; then
+            section=$(awk '/What went wrong:/{f=1; next} f && /^\* Try:/{exit} f{print}' build-debug.log)
+          fi
+          if [ -z "$section" ]; then
+            section=$(grep -E "error:|FAILURE:|Exception|uses-sdk|minSdkVersion|FAILED|Caused by" build-debug.log | head -15)
+          fi
+          if [ -z "$section" ]; then
+            section=$(tail -30 build-debug.log)
+          fi
+          printf '%s\n' "$section" | head -12 | while IFS= read -r line; do
+            esc=$(printf '%s' "$line" | sed -e 's/%/%25/g')
+            echo "::error::$esc"
+          done
 
       - name: Set short SHA
         id: set_sha
