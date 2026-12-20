@@ -309,15 +309,26 @@ public class AssistantActivity extends BaseAppCompatActivity {
                         ContextCompat.getColor(AssistantActivity.this, R.color.color_accent));
                 holder.itemBinding.messageText.setTextColor(
                         ContextCompat.getColor(AssistantActivity.this, android.R.color.white));
-                    final String content = message.content;
-                    holder.itemBinding.messageText.setText("");
-                    new android.os.Handler(android.os.Looper.getMainLooper()).post(() -> {
-                        for (int i = 0; i <= content.length(); i++) {
-                            final int idx = i;
-                            holder.itemBinding.messageText.postDelayed(() -> holder.itemBinding.messageText.setText(content.substring(0, idx)), i * 20L);
-                        }
-                    });
-        }
+                final String content = message.content;
+                holder.itemBinding.messageText.setText("");
+                new android.os.Handler(android.os.Looper.getMainLooper()).post(() -> {
+                    for (int i = 0; i <= content.length(); i++) {
+                        final int idx = i;
+                        holder.itemBinding.messageText.postDelayed(() -> holder.itemBinding.messageText.setText(content.substring(0, idx)), i * 20L);
+                    }
+                });
+            } else {
+                holder.itemBinding.messageCard.setCardBackgroundColor(
+                        com.google.android.material.color.MaterialColors.getColor(
+                                holder.itemView,
+                                com.google.android.material.R.attr.colorSurfaceContainerHigh));
+                holder.itemBinding.messageText.setTextColor(
+                        com.google.android.material.color.MaterialColors.getColor(
+                                holder.itemView,
+                                com.google.android.material.R.attr.colorOnSurface));
+                Markwon markwon = Markwon.create(holder.itemView.getContext());
+                markwon.setMarkdown(holder.itemBinding.messageText, message.content);
+            }
 
         @Override
         public int getItemCount() {
