@@ -1,7 +1,10 @@
 package pro.sketchware.ai;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.text.TextUtils;
+
+import androidx.core.content.ContextCompat;
 
 import com.besome.sketch.lib.base.BaseAppCompatActivity;
 
@@ -30,6 +33,7 @@ public class AiSettingsActivity extends BaseAppCompatActivity {
         binding.aiSettingsToolbar.setNavigationOnClickListener(
                 Helper.getBackPressedClickListener(this));
 
+        binding.providerNameInput.setText(AiSettings.getProviderName(this));
         binding.baseUrlInput.setText(AiSettings.getBaseUrl(this));
         binding.apiKeyInput.setText(AiSettings.getApiKey(this));
         binding.modelInput.setText(AiSettings.getModel(this));
@@ -71,6 +75,7 @@ public class AiSettingsActivity extends BaseAppCompatActivity {
             return;
         }
 
+        AiSettings.setProviderName(this, textOf(binding.providerNameInput.getText()));
         AiSettings.setBaseUrl(this, baseUrl);
         AiSettings.setApiKey(this, textOf(binding.apiKeyInput.getText()));
         AiSettings.setModel(this, model);
@@ -84,13 +89,13 @@ public class AiSettingsActivity extends BaseAppCompatActivity {
 
         boolean enableAgent = binding.agentEnabledSwitch.isChecked();
         AiSettings.setAgentEnabled(this, enableAgent);
-        // Socket bind/accept must not run on the main thread.
+        // A foreground service keeps the opt-in bridge alive when the activity is backgrounded.
         new Thread(() -> {
             if (enableAgent) {
-                // (Re)start so port/token changes take effect immediately.
-                AgentBridgeServer.get().restart(getApplicationContext());
+                Intent intent = new Intent(getApplicationContext(), AgentBridgeService.class);
+                ContextCompat.startForegroundService(getApplicationContext(), intent);
             } else {
-                AgentBridgeServer.get().stop();
+                stopService(new Intent(getApplicationContext(), AgentBridgeService.class));
             }
             runOnUiThread(this::refreshAgentStatus);
         }, "AgentBridge-Settings").start();

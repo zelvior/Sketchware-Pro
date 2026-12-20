@@ -950,7 +950,7 @@ ACTION_VIEW
     <string name="property_custom_view_listview">Custom view</string>
 
     <!--  Generative AI assistant  -->
-    <string name="ai_assistant_title">AI Assistant</string>
+    <string name="ai_assistant_title">Stanley</string>
     <string name="ai_settings_title">AI Settings</string>
     <string name="ai_input_hint">Ask anything…</string>
     <string name="ai_send">Send</string>
@@ -958,6 +958,7 @@ ACTION_VIEW
     <string name="ai_clear_chat">Clear conversation</string>
     <string name="ai_chat_cleared">Conversation cleared</string>
     <string name="ai_no_api_key">Add your API key in AI Settings first</string>
+    <string name="ai_provider_name">Provider name</string>
     <string name="ai_base_url">Base URL</string>
     <string name="ai_api_key">API key</string>
     <string name="ai_model">Model</string>

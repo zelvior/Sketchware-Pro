@@ -14,12 +14,18 @@ import com.google.gson.JsonParser;
 import com.google.gson.JsonSyntaxException;
 
 import java.io.ByteArrayOutputStream;
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.net.InetAddress;
 import java.net.InetSocketAddress;
 import java.net.ServerSocket;
 import java.net.Socket;
+import java.net.URI;
+import java.net.UnknownHostException;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.util.HashMap;
@@ -30,6 +36,7 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import a.a.a.lC;
+import a.a.a.wq;
 import pro.sketchware.BuildConfig;
 
 /**
@@ -338,6 +345,35 @@ public final class AgentBridgeServer {
         tools.add(tool("get_project", "Get metadata for a single project",
                 objectSchema(projectProps, projectRequired)));
 
+        JsonObject filesProps = new JsonObject();
+        filesProps.add("sc_id", stringProperty("Project id (sc_id)"));
+        filesProps.add("path", stringProperty("Optional directory relative to the project root"));
+        JsonArray filesRequired = new JsonArray();
+        filesRequired.add("sc_id");
+        tools.add(tool("list_project_files", "List files in a Sketchware project directory", objectSchema(filesProps, filesRequired)));
+
+        JsonObject readProps = new JsonObject();
+        readProps.add("sc_id", stringProperty("Project id (sc_id)"));
+        readProps.add("path", stringProperty("File path relative to the project root"));
+        JsonArray readRequired = new JsonArray();
+        readRequired.add("sc_id");
+        readRequired.add("path");
+        tools.add(tool("read_project_file", "Read a UTF-8 text file inside a Sketchware project (256 KB maximum)", objectSchema(readProps, readRequired)));
+
+        JsonObject writeProps = new JsonObject();
+        writeProps.add("sc_id", stringProperty("Project id (sc_id)"));
+        writeProps.add("path", stringProperty("File path relative to the project root"));
+        writeProps.add("content", stringProperty("UTF-8 file content (1 MB maximum)"));
+        JsonObject overwriteProp = new JsonObject();
+        overwriteProp.addProperty("type", "boolean");
+        overwriteProp.addProperty("description", "Must be true to replace an existing file");
+        writeProps.add("overwrite", overwriteProp);
+        JsonArray writeRequired = new JsonArray();
+        writeRequired.add("sc_id");
+        writeRequired.add("path");
+        writeRequired.add("content");
+        tools.add(tool("write_project_file", "Create or replace a UTF-8 text file inside a Sketchware project. Existing files require overwrite=true.", objectSchema(writeProps, writeRequired)));
+
         JsonObject askProps = new JsonObject();
         JsonObject messageProp = new JsonObject();
         messageProp.addProperty("type", "string");
@@ -348,8 +384,33 @@ public final class AgentBridgeServer {
         tools.add(tool("ask_ai", "Send a message to the built-in AI assistant",
                 objectSchema(askProps, required)));
 
+        JsonObject delegateProps = new JsonObject();
+        delegateProps.add("role", stringProperty("Subagent focus: planner, coder, reviewer, or researcher"));
+        delegateProps.add("task", stringProperty("Task and relevant context for the subagent"));
+        JsonArray delegateRequired = new JsonArray();
+        delegateRequired.add("role");
+        delegateRequired.add("task");
+        tools.add(tool("delegate_subagent", "Delegate a focused independent analysis to Stanley's configured model. This is a separate model call and may incur provider usage.", objectSchema(delegateProps, delegateRequired)));
+
+        JsonObject fetchProps = new JsonObject();
+        JsonObject urlProp = new JsonObject();
+        urlProp.addProperty("type", "string");
+        urlProp.addProperty("description", "Public HTTPS page URL to fetch as text");
+        fetchProps.add("url", urlProp);
+        JsonArray fetchRequired = new JsonArray();
+        fetchRequired.add("url");
+        tools.add(tool("fetch_url", "Fetch a public HTTPS page for internet research. Private/local hosts and redirects are blocked.",
+                objectSchema(fetchProps, fetchRequired)));
+
         result.add("tools", tools);
         return result;
+    }
+
+    private static JsonObject stringProperty(String description) {
+        JsonObject property = new JsonObject();
+        property.addProperty("type", "string");
+        property.addProperty("description", description);
+        return property;
     }
 
     private static JsonObject tool(String name, String description, JsonObject inputSchema) {
@@ -415,6 +476,59 @@ public final class AgentBridgeServer {
                 }
                 break;
             }
+            case "list_project_files":
+            case "read_project_file":
+            case "write_project_file": {
+                try {
+                    String scId = arguments.has("sc_id") ? arguments.get("sc_id").getAsString() : "";
+                    if ("list_project_files".equals(name)) {
+                        String path = arguments.has("path") ? arguments.get("path").getAsString() : "";
+                        text = listProjectFiles(scId, path);
+                    } else if ("read_project_file".equals(name)) {
+                        String path = arguments.has("path") ? arguments.get("path").getAsString() : "";
+                        text = readProjectFile(scId, path);
+                    } else {
+                        String path = arguments.has("path") ? arguments.get("path").getAsString() : "";
+                        String content = arguments.has("content") ? arguments.get("content").getAsString() : "";
+                        boolean overwrite = arguments.has("overwrite") && arguments.get("overwrite").getAsBoolean();
+                        text = writeProjectFile(scId, path, content, overwrite);
+                    }
+                } catch (IOException | IllegalArgumentException e) {
+                    text = e.getMessage() == null ? "Project file operation failed" : e.getMessage();
+                    isError = true;
+                }
+                break;
+            }
+            case "delegate_subagent": {
+                String role = arguments.has("role") ? arguments.get("role").getAsString().trim().toLowerCase(java.util.Locale.ROOT) : "";
+                String task = arguments.has("task") ? arguments.get("task").getAsString().trim() : "";
+                if (!("planner".equals(role) || "coder".equals(role) || "reviewer".equals(role) || "researcher".equals(role))) {
+                    text = "role must be planner, coder, reviewer, or researcher";
+                    isError = true;
+                } else if (task.isEmpty() || task.length() > 8000) {
+                    text = "task must be between 1 and 8000 characters";
+                    isError = true;
+                } else {
+                    try {
+                        text = askSubagent(role, task);
+                    } catch (IOException e) {
+                        text = e.getMessage() == null ? "subagent call failed" : e.getMessage();
+                        isError = true;
+                    }
+                }
+                break;
+            }
+            case "fetch_url": {
+                String url = arguments.has("url") && arguments.get("url").isJsonPrimitive()
+                        ? arguments.get("url").getAsString() : "";
+                try {
+                    text = fetchPublicPage(url);
+                } catch (IOException | IllegalArgumentException e) {
+                    text = e.getMessage() == null ? "Page fetch failed" : e.getMessage();
+                    isError = true;
+                }
+                break;
+            }
             default:
                 text = "unknown tool: " + name;
                 isError = true;
@@ -431,6 +545,186 @@ public final class AgentBridgeServer {
         result.add("content", content);
         result.addProperty("isError", isError);
         return result;
+    }
+
+    private String askSubagent(String role, String task) throws IOException {
+        String roleInstruction;
+        switch (role) {
+            case "planner": roleInstruction = "Break the task into a clear, ordered implementation plan. Identify dependencies and risks."; break;
+            case "coder": roleInstruction = "Propose a focused implementation with concrete code or file-level changes. Do not claim changes were applied."; break;
+            case "reviewer": roleInstruction = "Independently review the task or proposed changes for defects, security risks, and missing tests."; break;
+            default: roleInstruction = "Research the task using only supplied context. Separate verified facts from assumptions."; break;
+        }
+        List<JsonObject> messages = new java.util.ArrayList<>();
+        messages.add(AiClient.message("system", "You are Stanley's " + role + " subagent. " + roleInstruction
+                + " You do not have direct tools; never claim to browse the web or modify project files."));
+        messages.add(AiClient.message("user", task));
+        return AiClient.chatBlocking(appContext, messages);
+    }
+
+    private static File projectRoot(String scId) throws IOException {
+        if (scId == null || scId.trim().isEmpty() || lC.b(scId) == null)
+            throw new IllegalArgumentException("project not found");
+        File root = new File(wq.getAbsolutePathOf(wq.b), scId).getCanonicalFile();
+        File projects = new File(wq.getAbsolutePathOf(wq.b)).getCanonicalFile();
+        if (!root.getPath().startsWith(projects.getPath() + File.separator) || !root.isDirectory())
+            throw new IllegalArgumentException("project directory is unavailable");
+        return root;
+    }
+
+    private static File resolveProjectPath(File root, String relative, boolean allowRoot) throws IOException {
+        String path = relative == null ? "" : relative.replace('\\', '/');
+        if (path.startsWith("/") || path.contains(":")) throw new IllegalArgumentException("path must be relative");
+        for (String segment : path.split("/")) {
+            if ("..".equals(segment) || ".".equals(segment)) throw new IllegalArgumentException("path traversal is not allowed");
+        }
+        if (path.isEmpty() && !allowRoot) throw new IllegalArgumentException("file path is required");
+        File target = new File(root, path).getCanonicalFile();
+        if (!target.equals(root) && !target.getPath().startsWith(root.getPath() + File.separator))
+            throw new IllegalArgumentException("path is outside the project");
+        return target;
+    }
+
+    private static String listProjectFiles(String scId, String relative) throws IOException {
+        File root = projectRoot(scId);
+        File directory = resolveProjectPath(root, relative, true);
+        if (!directory.isDirectory()) throw new IllegalArgumentException("directory not found");
+        File[] files = directory.listFiles();
+        if (files == null) throw new IOException("could not list directory");
+        java.util.Arrays.sort(files, java.util.Comparator.comparing(File::getName, String.CASE_INSENSITIVE_ORDER));
+        StringBuilder out = new StringBuilder();
+        int count = Math.min(files.length, 200);
+        for (int i = 0; i < count; i++) {
+            File file = files[i];
+            out.append(file.isDirectory() ? "DIR  " : "FILE ")
+                    .append(file.getName());
+            if (file.isFile()) out.append(" (" ).append(file.length()).append(" bytes)");
+            out.append('\n');
+        }
+        if (files.length > count) out.append("... truncated; 200 of ").append(files.length).append(" entries shown");
+        return out.length() == 0 ? "(empty directory)" : out.toString();
+    }
+
+    private static String readProjectFile(String scId, String relative) throws IOException {
+        File file = resolveProjectPath(projectRoot(scId), relative, false);
+        if (!file.isFile()) throw new IllegalArgumentException("file not found");
+        if (file.length() > 256 * 1024) throw new IllegalArgumentException("file exceeds 256 KB read limit");
+        try (InputStream in = new FileInputStream(file); ByteArrayOutputStream out = new ByteArrayOutputStream()) {
+            byte[] buffer = new byte[8192];
+            int n;
+            while ((n = in.read(buffer)) != -1) {
+                if (out.size() + n > 256 * 1024) throw new IllegalArgumentException("file exceeds 256 KB read limit");
+                out.write(buffer, 0, n);
+            }
+            return out.toString(StandardCharsets.UTF_8.name());
+        }
+    }
+
+    private static String writeProjectFile(String scId, String relative, String content, boolean overwrite)
+            throws IOException {
+        if (content == null) throw new IllegalArgumentException("content is required");
+        byte[] data = content.getBytes(StandardCharsets.UTF_8);
+        if (data.length > 1024 * 1024) throw new IllegalArgumentException("file exceeds 1 MB write limit");
+        File root = projectRoot(scId);
+        File file = resolveProjectPath(root, relative, false);
+        if (file.isDirectory()) throw new IllegalArgumentException("target is a directory");
+        if (file.exists() && !overwrite) throw new IllegalArgumentException("file exists; pass overwrite=true to replace it");
+        File parent = file.getParentFile();
+        if (parent == null || (!parent.exists() && !parent.mkdirs())) throw new IOException("could not create parent directory");
+        // Re-check canonical containment after creating directories to guard symlinked parent paths.
+        file = resolveProjectPath(root, relative, false);
+        if (file.exists() && !overwrite) throw new IllegalArgumentException("file exists; pass overwrite=true to replace it");
+        try (FileOutputStream out = new FileOutputStream(file, false)) {
+            out.write(data);
+            out.getFD().sync();
+        }
+        return "Saved " + relative + " (" + data.length + " bytes)";
+    }
+
+    /** Fetches a public HTTPS text page for MCP clients; local/private targets are rejected. */
+    private static String fetchPublicPage(String rawUrl) throws IOException {
+        if (rawUrl == null || rawUrl.trim().isEmpty()) throw new IllegalArgumentException("missing 'url' argument");
+        URI uri;
+        try {
+            uri = URI.create(rawUrl.trim());
+        } catch (IllegalArgumentException e) {
+            throw new IllegalArgumentException("invalid URL");
+        }
+        String host = uri.getHost();
+        if (!"https".equalsIgnoreCase(uri.getScheme()) || host == null || uri.getUserInfo() != null
+                || (uri.getPort() != -1 && uri.getPort() != 443)) {
+            throw new IllegalArgumentException("only valid public HTTPS URLs are allowed");
+        }
+        if (host.equalsIgnoreCase("localhost") || host.endsWith(".localhost") || host.endsWith(".local")) {
+            throw new IllegalArgumentException("private/local hosts are blocked");
+        }
+
+        okhttp3.Dns publicDns = hostname -> {
+            InetAddress[] addresses = InetAddress.getAllByName(hostname);
+            if (addresses.length == 0) throw new UnknownHostException(hostname);
+            java.util.ArrayList<InetAddress> allowed = new java.util.ArrayList<>();
+            for (InetAddress address : addresses) {
+                if (!isPublicAddress(address)) throw new UnknownHostException("private/local destination blocked");
+                allowed.add(address);
+            }
+            return allowed;
+        };
+        okhttp3.OkHttpClient client = new okhttp3.OkHttpClient.Builder()
+                .dns(publicDns)
+                .followRedirects(false)
+                .followSslRedirects(false)
+                .connectTimeout(12, java.util.concurrent.TimeUnit.SECONDS)
+                .readTimeout(20, java.util.concurrent.TimeUnit.SECONDS)
+                .callTimeout(30, java.util.concurrent.TimeUnit.SECONDS)
+                .build();
+        okhttp3.Request request = new okhttp3.Request.Builder()
+                .url(rawUrl.trim())
+                .header("Accept", "text/html, text/plain, application/json, application/xml")
+                .header("User-Agent", "SketchwarePro-Stanley/1.0")
+                .get().build();
+        try (okhttp3.Response response = client.newCall(request).execute()) {
+            if (response.code() >= 300 && response.code() < 400)
+                throw new IOException("redirects are blocked; fetch the destination URL directly");
+            if (!response.isSuccessful()) throw new IOException("page returned HTTP " + response.code());
+            okhttp3.ResponseBody body = response.body();
+            if (body == null) throw new IOException("page returned an empty body");
+            String type = body.contentType() == null ? "" : body.contentType().toString().toLowerCase(java.util.Locale.ROOT);
+            if (!(type.startsWith("text/") || type.contains("json") || type.contains("xml")))
+                throw new IOException("only text, JSON, and XML pages are supported");
+            try (InputStream in = body.byteStream(); ByteArrayOutputStream bytes = new ByteArrayOutputStream()) {
+                byte[] buffer = new byte[8192];
+                int count;
+                while ((count = in.read(buffer)) != -1) {
+                    if (bytes.size() + count > 512 * 1024) {
+                        bytes.write(buffer, 0, 512 * 1024 - bytes.size());
+                        break;
+                    }
+                    bytes.write(buffer, 0, count);
+                }
+                return "URL: " + rawUrl.trim() + "\\nHTTP " + response.code() + "\\n\\n"
+                        + bytes.toString(StandardCharsets.UTF_8.name());
+            }
+        }
+    }
+
+    private static boolean isPublicAddress(InetAddress address) {
+        if (address.isAnyLocalAddress() || address.isLoopbackAddress() || address.isLinkLocalAddress()
+                || address.isSiteLocalAddress() || address.isMulticastAddress()) return false;
+        byte[] b = address.getAddress();
+        if (b.length == 4) {
+            int a = b[0] & 255, c = b[1] & 255;
+            int d = b[2] & 255;
+            return a != 0 && a < 224 && !(a == 100 && c >= 64 && c <= 127)
+                    && !(a == 192 && (c == 0 || c == 168 || (c == 0 && d == 2) || (c == 88 && d == 99)))
+                    && !(a == 198 && (c == 18 || c == 19 || (c == 51 && d == 100)))
+                    && !(a == 203 && c == 0 && d == 113);
+        }
+        // IPv6 unique-local, documentation, and IPv4-mapped ranges are not routable public web targets.
+        boolean mappedIpv4 = true;
+        for (int i = 0; i < 10; i++) mappedIpv4 &= b[i] == 0;
+        mappedIpv4 &= (b[10] & 255) == 255 && (b[11] & 255) == 255;
+        return !mappedIpv4 && (b[0] & 0xfe) != 0xfc && !((b[0] & 255) == 0x20 && (b[1] & 255) == 0x01
+                && (b[2] & 255) == 0x0d && (b[3] & 255) == 0xb8);
     }
 
     private static String rpcResult(JsonElement id, JsonObject result) {
