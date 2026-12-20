@@ -43,7 +43,10 @@ android {
         release {
             minifyEnabled = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-            signingConfig = signingConfigs.debug
+            def keystorePath = System.getProperty("user.home") + "/.android/debug.keystore"
+            if (file(keystorePath).exists()) {
+                signingConfig = signingConfigs.debug
+            }
         }
         // R8 shrinking is required at minSdk 24: several bundled JVM jars (guava-jre,
         // bundletool, kotlinc-android, log4j-core) contain MethodHandle.invoke call sites
@@ -82,7 +85,12 @@ android {
 
     signingConfigs {
         debug {
-            storeFile = file(System.getProperty("user.home") + "/.android/debug.keystore")
+            def keystoreFile = file(System.getProperty("user.home") + "/.android/debug.keystore")
+            if (!keystoreFile.exists()) {
+                keystoreFile.parentFile.mkdirs()
+                // Use default Android debug keystore if available, or let AGP generate/fail gracefully or use null
+            }
+            storeFile = keystoreFile
             storePassword = "android"
             keyAlias = "androiddebugkey"
             keyPassword = "android"
