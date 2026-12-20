@@ -39,6 +39,14 @@ android {
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             signingConfig = signingConfigs.debug
         }
+        // R8 shrinking is required at minSdk 24: several bundled JVM jars (guava-jre,
+        // bundletool, kotlinc-android, log4j-core) contain MethodHandle.invoke call sites
+        // that D8 refuses to dex below API 26 unless unused code is stripped first.
+        // proguard-rules.pro uses -dontobfuscate, so this is shrink-only (names preserved).
+        debug {
+            minifyEnabled = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+        }
     }
 
     // ABI splits for GitHub Releases (armeabi-v7a + arm64-v8a);
