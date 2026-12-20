@@ -439,7 +439,11 @@ public final class AgentTools {
     /** Merges property objects into one {@code properties} object. */
     private static JsonObject props(JsonObject... extras) {
         JsonObject properties = new JsonObject();
-        for (JsonObject extra : extras) properties.add(extra);
+        for (JsonObject extra : extras) {
+            for (String key : extra.keySet()) {
+                properties.add(key, extra.get(key));
+            }
+        }
         return properties;
     }
 
