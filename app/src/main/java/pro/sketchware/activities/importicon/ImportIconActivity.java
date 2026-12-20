@@ -31,14 +31,22 @@ import com.besome.sketch.lib.base.BaseAppCompatActivity;
 import com.besome.sketch.lib.ui.ColorPickerDialog;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+
+import java.io.BufferedReader;
 import java.io.File;
+import java.io.FileReader;
 import java.io.IOException;
 import java.lang.ref.WeakReference;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.stream.Stream;
 
@@ -97,6 +105,9 @@ public class ImportIconActivity extends BaseAppCompatActivity implements IconAda
     private List<Pair<String, String>> icons;
     private int currentPage = 0;
 
+    private final Map<String, String> iconCategories = new HashMap<>();
+    private String categoryFilter = null;
+
     private boolean isLoading = false;
     private boolean isLastPage = false;
 
@@ -153,6 +164,22 @@ public class ImportIconActivity extends BaseAppCompatActivity implements IconAda
         k();
 
         binding.filterIconsButton.setOnClickListener(v -> showFilterDialog());
+
+        loadIconCategories();
+        binding.categoryChips.setOnCheckedStateChangeListener((group, checkedIds) -> {
+            if (checkedIds.isEmpty()) return;
+            int chipId = checkedIds.get(0);
+            categoryFilter = chipId == R.id.chip_all ? null
+                    : chipId == R.id.chip_basic ? "basic"
+                    : chipId == R.id.chip_navigation ? "navigation"
+                    : chipId == R.id.chip_media ? "media"
+                    : chipId == R.id.chip_status ? "status"
+                    : chipId == R.id.chip_communication ? "communication"
+                    : chipId == R.id.chip_file ? "file"
+                    : null;
+            listIcons();
+        });
+        binding.categoryChips.check(R.id.chip_all);
 
         binding.imageList.addOnScrollListener(new RecyclerView.OnScrollListener() {
             @Override
@@ -220,6 +247,28 @@ public class ImportIconActivity extends BaseAppCompatActivity implements IconAda
         new IconColorChangedIconLoader(this).execute();
     }
 
+    private void loadIconCategories() {
+        File manifest = new File(wq.getExtractedIconPackStoreLocation(), "categories.json");
+        if (!manifest.isFile()) return;
+        StringBuilder sb = new StringBuilder();
+        try (BufferedReader reader = new BufferedReader(new FileReader(manifest))) {
+            String line;
+            while ((line = reader.readLine()) != null) sb.append(line);
+        } catch (IOException e) {
+            return;
+        }
+        try {
+            JsonElement root = JsonParser.parseString(sb.toString());
+            JsonElement icons = root.getAsJsonObject().get("icons");
+            if (icons == null || !icons.isJsonObject()) return;
+            for (Map.Entry<String, JsonElement> entry : icons.getAsJsonObject().entrySet()) {
+                iconCategories.put(entry.getKey(), entry.getValue().getAsString());
+            }
+        } catch (Exception ignored) {
+            // No category metadata: filtering stays disabled, chips are inert.
+        }
+    }
+
     private void listIcons() {
         allIconPaths = new ArrayList<>();
 
@@ -227,10 +276,14 @@ public class ImportIconActivity extends BaseAppCompatActivity implements IconAda
         try (Stream<Path> iconFiles = Files.list(Paths.get(iconPackStoreLocation))) {
             iconFiles.map(Path::getFileName)
                     .map(Path::toString)
-                    .forEach(folderName -> allIconPaths.add(new Pair<>(
-                            folderName,
-                            Paths.get(iconPackStoreLocation, folderName).toString()
-                    )));
+                    .forEach(folderName -> {
+                        if (categoryFilter != null
+                                && !categoryFilter.equals(iconCategories.get(folderName))) return;
+                        allIconPaths.add(new Pair<>(
+                                folderName,
+                                Paths.get(iconPackStoreLocation, folderName).toString()
+                        ));
+                    });
         } catch (IOException e) {
             e.printStackTrace();
         }

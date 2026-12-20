@@ -43,6 +43,9 @@ public class AssistantActivity extends BaseAppCompatActivity {
     private ChatAdapter adapter;
     private final List<Message> messages = new ArrayList<>();
     private boolean awaitingReply;
+    private boolean agentMode;
+    private volatile boolean stopRequested;
+    private java.util.concurrent.ExecutorService agentExecutor;
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
@@ -50,6 +53,7 @@ public class AssistantActivity extends BaseAppCompatActivity {
         super.onCreate(savedInstanceState);
         binding = ActivityAiAssistantBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
+        agentExecutor = java.util.concurrent.Executors.newSingleThreadExecutor();
 
         binding.aiToolbar.setNavigationOnClickListener(Helper.getBackPressedClickListener(this));
         binding.aiToolbar.setOnMenuItemClickListener(item -> {
@@ -63,6 +67,12 @@ public class AssistantActivity extends BaseAppCompatActivity {
                 return true;
             } else if (id == R.id.action_settings) {
                 startActivity(new Intent(this, AiSettingsActivity.class));
+                return true;
+            } else if (id == R.id.action_agent_mode) {
+                agentMode = !agentMode;
+                item.setChecked(agentMode);
+                SketchwareUtil.toast(agentMode ? getString(R.string.ai_agent_mode_hint)
+                        : getString(R.string.ai_empty_hint));
                 return true;
             }
             return false;
@@ -80,6 +90,7 @@ public class AssistantActivity extends BaseAppCompatActivity {
     @Override
     public void onDestroy() {
         saveHistory();
+        if (agentExecutor != null) agentExecutor.shutdownNow();
         super.onDestroy();
     }
 
@@ -101,24 +112,89 @@ public class AssistantActivity extends BaseAppCompatActivity {
         setAwaiting(true);
         binding.chatList.scrollToPosition(messages.size() - 1);
 
-        AiClient.chat(this, buildRequestMessages(), new AiClient.Callback() {
+        if (agentMode) {
+            startAgentLoop(text);
+        } else {
+            AiClient.chat(this, buildRequestMessages(), new AiClient.Callback() {
+                @Override
+                public void onSuccess(@NonNull String content) {
+                    if (isFinishing() || isDestroyed()) return;
+                    setAwaiting(false);
+                    messages.add(new Message("assistant", content));
+                    adapter.notifyItemInserted(messages.size() - 1);
+                    updateEmptyState();
+                    binding.chatList.scrollToPosition(messages.size() - 1);
+                }
+
+                @Override
+                public void onError(@NonNull String message) {
+                    if (isFinishing() || isDestroyed()) return;
+                    setAwaiting(false);
+                    SketchwareUtil.toastError(message, Toast.LENGTH_LONG);
+                }
+            });
+        }
+    }
+
+    private void startAgentLoop(String text) {
+        stopRequested = false;
+        binding.stepTrail.setVisibility(View.VISIBLE);
+        binding.stepStatus.setText(getString(R.string.ai_agent_mode_hint));
+        List<JsonObject> requestMessages = buildRequestMessages();
+        AgentTaskManager.get().setListener(new AgentTaskManager.Listener() {
             @Override
-            public void onSuccess(@NonNull String content) {
-                if (isFinishing() || isDestroyed()) return;
-                setAwaiting(false);
-                messages.add(new Message("assistant", content));
-                adapter.notifyItemInserted(messages.size() - 1);
-                updateEmptyState();
-                binding.chatList.scrollToPosition(messages.size() - 1);
+            public void onStep(int step, @NonNull String toolName) {
+                runOnUiThread(() -> {
+                    if (isFinishing() || isDestroyed()) return;
+                    binding.stepStatus.setText(getString(R.string.ai_agent_step, step, toolName));
+                });
+            }
+
+            @Override
+            public void onFinished(@NonNull String reply) {
+                runOnUiThread(() -> {
+                    if (isFinishing() || isDestroyed()) return;
+                    setAwaiting(false);
+                    binding.stepTrail.setVisibility(View.GONE);
+                    messages.add(new Message("assistant", reply));
+                    adapter.notifyItemInserted(messages.size() - 1);
+                    updateEmptyState();
+                    binding.chatList.scrollToPosition(messages.size() - 1);
+                });
             }
 
             @Override
             public void onError(@NonNull String message) {
-                if (isFinishing() || isDestroyed()) return;
-                setAwaiting(false);
-                SketchwareUtil.toastError(message, Toast.LENGTH_LONG);
+                runOnUiThread(() -> {
+                    if (isFinishing() || isDestroyed()) return;
+                    setAwaiting(false);
+                    binding.stepTrail.setVisibility(View.GONE);
+                    SketchwareUtil.toastError(message, Toast.LENGTH_LONG);
+                });
             }
         });
+        AgentTaskManager.get().start(this, requestMessages);
+    }
+
+    /** Swaps the send button for a stop button while an agent run is active. */
+    private void setAwaiting(boolean awaiting) {
+        awaitingReply = awaiting;
+        binding.progress.setVisibility(awaiting ? View.VISIBLE : View.GONE);
+        if (agentMode && awaiting) {
+            binding.sendButton.setVisibility(View.VISIBLE);
+            binding.sendButton.setIconResource(R.drawable.ic_mtrl_stop);
+            binding.sendButton.setText(R.string.ai_stop);
+            binding.sendButton.setOnClickListener(v -> {
+                AgentTaskManager.get().cancel();
+                stopRequested = true;
+                binding.stepStatus.setText(R.string.ai_stopped);
+            });
+        } else {
+            binding.sendButton.setIconResource(R.drawable.ic_mtrl_arrow_up);
+            binding.sendButton.setText(R.string.ai_send);
+            binding.sendButton.setVisibility(awaiting ? View.GONE : View.VISIBLE);
+            binding.sendButton.setOnClickListener(v -> send());
+        }
     }
 
     /** System prompt first, then the persisted conversation. */
@@ -133,12 +209,6 @@ public class AssistantActivity extends BaseAppCompatActivity {
             payload.add(AiClient.message(message.role, message.content));
         }
         return payload;
-    }
-
-    private void setAwaiting(boolean awaiting) {
-        awaitingReply = awaiting;
-        binding.sendButton.setVisibility(awaiting ? View.GONE : View.VISIBLE);
-        binding.progress.setVisibility(awaiting ? View.VISIBLE : View.GONE);
     }
 
     private void updateEmptyState() {

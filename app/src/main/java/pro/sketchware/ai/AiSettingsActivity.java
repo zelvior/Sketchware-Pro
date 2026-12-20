@@ -6,8 +6,11 @@ import android.text.TextUtils;
 
 import androidx.core.content.ContextCompat;
 
+import android.view.View;
+
 import com.besome.sketch.lib.base.BaseAppCompatActivity;
 
+import java.util.ArrayList;
 import java.util.Locale;
 
 import mod.hey.studios.util.Helper;
@@ -42,6 +45,8 @@ public class AiSettingsActivity extends BaseAppCompatActivity {
         binding.agentPortInput.setText(String.valueOf(AiSettings.getAgentPort(this)));
         binding.agentTokenInput.setText(AiSettings.getAgentToken(this));
         refreshAgentStatus();
+
+        setupPresetPicker();
 
         binding.regenerateTokenButton.setOnClickListener(v -> {
             String token = AiSettings.regenerateAgentToken(this);
@@ -101,6 +106,21 @@ public class AiSettingsActivity extends BaseAppCompatActivity {
         }, "AgentBridge-Settings").start();
 
         SketchwareUtil.toast(getString(R.string.ai_settings_saved));
+    }
+
+    private void setupPresetPicker() {
+        ArrayList<String> labels = new ArrayList<>();
+        for (AiSettings.Preset preset : AiSettings.PRESETS) labels.add(preset.name);
+        binding.presetInput.setSimpleItems(labels.toArray(new String[0]));
+        binding.presetInput.setText(AiSettings.getProviderName(this), false);
+        binding.presetInput.setOnItemClickListener((parent, view, position, id) -> {
+            AiSettings.Preset preset = AiSettings.PRESETS[position];
+            binding.providerNameInput.setText(preset.name);
+            binding.baseUrlInput.setText(preset.baseUrl);
+            binding.modelInput.setText(preset.model);
+            if (!preset.apiKey.isEmpty()) binding.apiKeyInput.setText(preset.apiKey);
+            SketchwareUtil.toast(preset.hint);
+        });
     }
 
     private void refreshAgentStatus() {

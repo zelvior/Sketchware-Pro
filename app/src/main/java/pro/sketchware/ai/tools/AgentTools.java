@@ -1,0 +1,469 @@
+package pro.sketchware.ai.tools;
+
+import android.content.Context;
+import android.util.Log;
+
+import androidx.annotation.NonNull;
+
+import com.google.gson.Gson;
+import com.google.gson.JsonArray;
+import com.google.gson.JsonObject;
+
+import java.io.ByteArrayOutputStream;
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.net.InetAddress;
+import java.net.ServerSocket;
+import java.net.Socket;
+import java.net.URI;
+import java.net.UnknownHostException;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Locale;
+
+import a.a.a.lC;
+import a.a.a.wq;
+import pro.sketchware.ai.AiClient;
+import pro.sketchware.ai.AiSettings;
+import pro.sketchware.backend.BackendService;
+
+/**
+ * Single source of truth for the agent's executable tools, shared by the MCP
+ * bridge ({@code AgentBridgeServer}) and the in-app agent loop
+ * ({@code AiClient#runAgentLoop}). Each tool is a named function with a JSON
+ * input schema plus a blocking {@link #execute} body.
+ */
+public final class AgentTools {
+
+    public static final String TAG = "AgentTools";
+
+    /** One executable tool: schema (for listing) + body (for execution). */
+    public static final class Definition {
+        public final String name;
+        public final String description;
+        public final JsonObject properties;
+        public final JsonArray required;
+
+        Definition(String name, String description, JsonObject properties, JsonArray required) {
+            this.name = name;
+            this.description = description;
+            this.properties = properties;
+            this.required = required;
+        }
+
+        /** OpenAI {@code tools[]} element: {@code {"type":"function","function":{...}}}. */
+        @NonNull
+        public JsonObject toOpenAi() {
+            JsonObject function = new JsonObject();
+            function.addProperty("name", name);
+            function.addProperty("description", description);
+            function.add("parameters", objectSchema());
+            JsonObject wrapper = new JsonObject();
+            wrapper.addProperty("type", "function");
+            wrapper.add("function", function);
+            return wrapper;
+        }
+
+        /** MCP {@code tools[]} element: {@code {name,description,inputSchema}}. */
+        @NonNull
+        public JsonObject toMcp() {
+            JsonObject tool = new JsonObject();
+            tool.addProperty("name", name);
+            tool.addProperty("description", description);
+            tool.add("inputSchema", objectSchema());
+            return tool;
+        }
+
+        @NonNull
+        private JsonObject objectSchema() {
+            JsonObject schema = new JsonObject();
+            schema.addProperty("type", "object");
+            schema.add("properties", properties);
+            if (required != null && required.size() > 0) {
+                schema.add("required", required);
+            }
+            return schema;
+        }
+    }
+
+    /** Result of executing one tool: text output plus an error flag. */
+    public static final class Result {
+        public final String text;
+        public final boolean isError;
+
+        public Result(String text, boolean isError) {
+            this.text = text;
+            this.isError = isError;
+        }
+    }
+
+    private static final Gson GSON = new Gson();
+    private static final Definition[] TOOLS = new Definition[]{
+            def("list_projects", "List all Sketchware projects on this device", new JsonObject()),
+            def("get_project", "Get metadata for a single project by its id (sc_id)",
+                    props(s("sc_id", "Project id (sc_id)")), "sc_id"),
+            def("list_project_files", "List files in a Sketchware project directory",
+                    props(s("sc_id", "Project id (sc_id)"),
+                            s("path", "Optional directory relative to the project root")),
+                    "sc_id"),
+            def("read_project_file", "Read a UTF-8 text file inside a Sketchware project (256 KB max)",
+                    props(s("sc_id", "Project id (sc_id)"), s("path", "File path relative to the project root")),
+                    "sc_id", "path"),
+            def("write_project_file", "Create or replace a UTF-8 text file inside a Sketchware project (1 MB max). "
+                            + "Existing files require overwrite=true.",
+                    props(s("sc_id", "Project id (sc_id)"), s("path", "File path relative to the project root"),
+                            s("content", "UTF-8 file content (1 MB maximum)"),
+                            b("overwrite", "Must be true to replace an existing file")),
+                    "sc_id", "path", "content"),
+            def("ask_ai", "Send a message to the built-in AI assistant and get its reply",
+                    props(s("message", "Message to send to the AI assistant")), "message"),
+            def("delegate_subagent", "Delegate a focused, independent analysis to Stanley's model as a separate "
+                            + "model call. May incur provider usage.",
+                    props(s("role", "Subagent focus: planner, coder, reviewer, researcher, tester, designer, or backend"),
+                            s("task", "Task and relevant context for the subagent")),
+                    "role", "task"),
+            def("fetch_url", "Fetch a public HTTPS page as text for internet research. Private/local hosts and "
+                            + "redirects are blocked.",
+                    props(s("url", "Public HTTPS page URL to fetch")), "url"),
+            def("set_backend", "Enable a cloud backend (supabase, neon, postgres, sheetdb, github, firebase, rest) "
+                            + "for a project so it can be called with stored credentials.",
+                    props(s("sc_id", "Project id (sc_id)"),
+                            s("type", "Backend type: supabase, neon, postgres, sheetdb, github, firebase, or rest"),
+                            s("fields", "JSON object of credential fields, e.g. {\"url\":\"https://...\",\"anon_key\":\"...\"}")),
+                    "sc_id", "type", "fields"),
+            def("backend_call", "Issue one HTTP request against the project's enabled backend using its stored "
+                            + "credentials.",
+                    props(s("sc_id", "Project id (sc_id)"),
+                            s("method", "HTTP method: GET, POST, PATCH, PUT, or DELETE"),
+                            s("path", "API path appended to the backend base URL; empty for the root"),
+                            s("body", "Optional JSON request body")),
+                    "sc_id", "method"),
+    };
+
+    private AgentTools() {
+    }
+
+    /** All tool definitions, for schema listings. */
+    @NonNull
+    public static List<Definition> definitions() {
+        return new ArrayList<>(List.of(TOOLS));
+    }
+
+    /** OpenAI {@code tools[]} array for a chat-completions request. */
+    @NonNull
+    public static JsonArray openAiTools() {
+        JsonArray array = new JsonArray();
+        for (Definition definition : TOOLS) array.add(definition.toOpenAi());
+        return array;
+    }
+
+    /** MCP {@code tools[]} array. */
+    @NonNull
+    public static JsonArray mcpTools() {
+        JsonArray array = new JsonArray();
+        for (Definition definition : TOOLS) array.add(definition.toMcp());
+        return array;
+    }
+
+    /**
+     * Executes one tool by name. Never throws for argument-level problems; those
+     * are returned as {@link Result#isError} so a loop can feed them back to the model.
+     */
+    @NonNull
+    public static Result execute(@NonNull Context context, @NonNull String name,
+                                 @NonNull JsonObject arguments) {
+        Context app = context.getApplicationContext();
+        try {
+            switch (name) {
+                case "list_projects":
+                    return new Result(GSON.toJson(lC.a()), false);
+                case "get_project": {
+                    String scId = str(arguments, "sc_id");
+                    HashMap<String, Object> project = scId.isEmpty() ? null : lC.b(scId);
+                    if (project == null) return new Result("project not found: " + scId, true);
+                    return new Result(GSON.toJson(project), false);
+                }
+                case "list_project_files":
+                    return new Result(listProjectFiles(str(arguments, "sc_id"), str(arguments, "path")), false);
+                case "read_project_file":
+                    return new Result(readProjectFile(str(arguments, "sc_id"), str(arguments, "path")), false);
+                case "write_project_file": {
+                    boolean overwrite = arguments.has("overwrite") && arguments.get("overwrite").getAsBoolean();
+                    return new Result(writeProjectFile(str(arguments, "sc_id"), str(arguments, "path"),
+                            str(arguments, "content"), overwrite), false);
+                }
+                case "ask_ai": {
+                    String message = str(arguments, "message");
+                    if (message.isEmpty()) return new Result("missing 'message' argument", true);
+                    return new Result(askAi(app, message), false);
+                }
+                case "delegate_subagent": {
+                    String role = str(arguments, "role").toLowerCase(Locale.ROOT);
+                    String task = str(arguments, "task");
+                    if (!("planner".equals(role) || "coder".equals(role) || "reviewer".equals(role)
+                            || "researcher".equals(role) || "tester".equals(role) || "designer".equals(role)
+                            || "backend".equals(role))) {
+                        return new Result("role must be planner, coder, reviewer, researcher, tester, designer, or backend", true);
+                    }
+                    if (task.isEmpty() || task.length() > 8000) {
+                        return new Result("task must be between 1 and 8000 characters", true);
+                    }
+                    return new Result(askSubagent(app, role, task), false);
+                }
+                case "fetch_url":
+                    return new Result(fetchPublicPage(str(arguments, "url")), false);
+                case "set_backend": {
+                    String error = BackendService.save(app, str(arguments, "sc_id"),
+                            str(arguments, "type").trim().toLowerCase(Locale.ROOT),
+                            BackendService.parseFields(str(arguments, "fields").isEmpty() ? "{}" : str(arguments, "fields")));
+                    if (error == null) return new Result("backend enabled: " + str(arguments, "type"), false);
+                    return new Result(error, true);
+                }
+                case "backend_call":
+                    return new Result(BackendService.callBackend(app, str(arguments, "sc_id"),
+                            str(arguments, "method").isEmpty() ? "GET" : str(arguments, "method"),
+                            str(arguments, "path"), str(arguments, "body")), false);
+                default:
+                    return new Result("unknown tool: " + name, true);
+            }
+        } catch (IOException | IllegalArgumentException e) {
+            return new Result(e.getMessage() == null ? "tool failed" : e.getMessage(), true);
+        }
+    }
+
+    // -------------------------------------------------------- tool bodies
+
+    private static String askAi(Context context, String message) throws IOException {
+        List<JsonObject> messages = new ArrayList<>();
+        String systemPrompt = AiSettings.getSystemPrompt(context);
+        if (systemPrompt != null && !systemPrompt.isEmpty()) messages.add(AiClient.message("system", systemPrompt));
+        messages.add(AiClient.message("user", message));
+        return AiClient.chatBlocking(context, messages);
+    }
+
+    private static String askSubagent(Context context, String role, String task) throws IOException {
+        String roleInstruction;
+        switch (role) {
+            case "planner": roleInstruction = "Break the task into a clear, ordered implementation plan. Identify dependencies and risks."; break;
+            case "coder": roleInstruction = "Propose a focused implementation with concrete code or file-level changes. Do not claim changes were applied."; break;
+            case "reviewer": roleInstruction = "Independently review the task or proposed changes for defects, security risks, and missing tests."; break;
+            case "tester": roleInstruction = "Describe how to verify the task works: edge cases, failure modes, and the exact checks to run."; break;
+            case "designer": roleInstruction = "Propose a clean UI/layout approach using Sketchware components and Material 3 styling."; break;
+            case "backend": roleInstruction = "Design a data/API layer (Supabase, SheetDB, Postgres, or REST) and how the app would call it."; break;
+            default: roleInstruction = "Research the task using only supplied context. Separate verified facts from assumptions."; break;
+        }
+        List<JsonObject> messages = new ArrayList<>();
+        messages.add(AiClient.message("system", "You are Stanley's " + role + " subagent. " + roleInstruction
+                + " You do not have direct tools; never claim to browse the web or modify project files."));
+        messages.add(AiClient.message("user", task));
+        return AiClient.chatBlocking(context, messages);
+    }
+
+    // ------------------------------------------------ project file helpers
+
+    private static File projectRoot(String scId) throws IOException {
+        if (scId == null || scId.trim().isEmpty() || lC.b(scId) == null)
+            throw new IllegalArgumentException("project not found");
+        File root = new File(wq.getAbsolutePathOf(wq.b), scId).getCanonicalFile();
+        File projects = new File(wq.getAbsolutePathOf(wq.b)).getCanonicalFile();
+        if (!root.getPath().startsWith(projects.getPath() + File.separator) || !root.isDirectory())
+            throw new IllegalArgumentException("project directory is unavailable");
+        return root;
+    }
+
+    private static File resolveProjectPath(File root, String relative, boolean allowRoot) throws IOException {
+        String path = relative == null ? "" : relative.replace('\\', '/');
+        if (path.startsWith("/") || path.contains(":")) throw new IllegalArgumentException("path must be relative");
+        for (String segment : path.split("/")) {
+            if ("..".equals(segment) || ".".equals(segment)) throw new IllegalArgumentException("path traversal is not allowed");
+        }
+        if (path.isEmpty() && !allowRoot) throw new IllegalArgumentException("file path is required");
+        File target = new File(root, path).getCanonicalFile();
+        if (!target.equals(root) && !target.getPath().startsWith(root.getPath() + File.separator))
+            throw new IllegalArgumentException("path is outside the project");
+        return target;
+    }
+
+    private static String listProjectFiles(String scId, String relative) throws IOException {
+        File root = projectRoot(scId);
+        File directory = resolveProjectPath(root, relative, true);
+        if (!directory.isDirectory()) throw new IllegalArgumentException("directory not found");
+        File[] files = directory.listFiles();
+        if (files == null) throw new IOException("could not list directory");
+        java.util.Arrays.sort(files, java.util.Comparator.comparing(File::getName, String.CASE_INSENSITIVE_ORDER));
+        StringBuilder out = new StringBuilder();
+        int count = Math.min(files.length, 200);
+        for (int i = 0; i < count; i++) {
+            File file = files[i];
+            out.append(file.isDirectory() ? "DIR  " : "FILE ").append(file.getName());
+            if (file.isFile()) out.append(" (").append(file.length()).append(" bytes)");
+            out.append('\n');
+        }
+        if (files.length > count) out.append("... truncated; 200 of ").append(files.length).append(" entries shown");
+        return out.length() == 0 ? "(empty directory)" : out.toString();
+    }
+
+    private static String readProjectFile(String scId, String relative) throws IOException {
+        File file = resolveProjectPath(projectRoot(scId), relative, false);
+        if (!file.isFile()) throw new IllegalArgumentException("file not found");
+        if (file.length() > 256 * 1024) throw new IllegalArgumentException("file exceeds 256 KB read limit");
+        try (InputStream in = new FileInputStream(file); ByteArrayOutputStream out = new ByteArrayOutputStream()) {
+            byte[] buffer = new byte[8192];
+            int n;
+            while ((n = in.read(buffer)) != -1) {
+                if (out.size() + n > 256 * 1024) throw new IllegalArgumentException("file exceeds 256 KB read limit");
+                out.write(buffer, 0, n);
+            }
+            return out.toString(StandardCharsets.UTF_8.name());
+        }
+    }
+
+    private static String writeProjectFile(String scId, String relative, String content, boolean overwrite)
+            throws IOException {
+        if (content == null) throw new IllegalArgumentException("content is required");
+        byte[] data = content.getBytes(StandardCharsets.UTF_8);
+        if (data.length > 1024 * 1024) throw new IllegalArgumentException("file exceeds 1 MB write limit");
+        File root = projectRoot(scId);
+        File file = resolveProjectPath(root, relative, false);
+        if (file.isDirectory()) throw new IllegalArgumentException("target is a directory");
+        if (file.exists() && !overwrite) throw new IllegalArgumentException("file exists; pass overwrite=true to replace it");
+        File parent = file.getParentFile();
+        if (parent == null || (!parent.exists() && !parent.mkdirs())) throw new IOException("could not create parent directory");
+        file = resolveProjectPath(root, relative, false);
+        if (file.exists() && !overwrite) throw new IllegalArgumentException("file exists; pass overwrite=true to replace it");
+        try (FileOutputStream out = new FileOutputStream(file, false)) {
+            out.write(data);
+            out.getFD().sync();
+        }
+        return "Saved " + relative + " (" + data.length + " bytes)";
+    }
+
+    /** Fetches a public HTTPS text page; local/private targets are rejected. */
+    private static String fetchPublicPage(String rawUrl) throws IOException {
+        if (rawUrl == null || rawUrl.trim().isEmpty()) throw new IllegalArgumentException("missing 'url' argument");
+        URI uri;
+        try {
+            uri = URI.create(rawUrl.trim());
+        } catch (IllegalArgumentException e) {
+            throw new IllegalArgumentException("invalid URL");
+        }
+        String host = uri.getHost();
+        if (!"https".equalsIgnoreCase(uri.getScheme()) || host == null || uri.getUserInfo() != null
+                || (uri.getPort() != -1 && uri.getPort() != 443)) {
+            throw new IllegalArgumentException("only valid public HTTPS URLs are allowed");
+        }
+        if (host.equalsIgnoreCase("localhost") || host.endsWith(".localhost") || host.endsWith(".local")) {
+            throw new IllegalArgumentException("private/local hosts are blocked");
+        }
+
+        okhttp3.Dns publicDns = hostname -> {
+            InetAddress[] addresses = InetAddress.getAllByName(hostname);
+            if (addresses.length == 0) throw new UnknownHostException(hostname);
+            java.util.ArrayList<InetAddress> allowed = new java.util.ArrayList<>();
+            for (InetAddress address : addresses) {
+                if (!isPublicAddress(address)) throw new UnknownHostException("private/local destination blocked");
+                allowed.add(address);
+            }
+            return allowed;
+        };
+        okhttp3.OkHttpClient client = new okhttp3.OkHttpClient.Builder()
+                .dns(publicDns)
+                .followRedirects(false)
+                .followSslRedirects(false)
+                .connectTimeout(12, java.util.concurrent.TimeUnit.SECONDS)
+                .readTimeout(20, java.util.concurrent.TimeUnit.SECONDS)
+                .callTimeout(30, java.util.concurrent.TimeUnit.SECONDS)
+                .build();
+        okhttp3.Request request = new okhttp3.Request.Builder()
+                .url(rawUrl.trim())
+                .header("Accept", "text/html, text/plain, application/json, application/xml")
+                .header("User-Agent", "SketchwarePro-Stanley/1.0")
+                .get().build();
+        try (okhttp3.Response response = client.newCall(request).execute()) {
+            if (response.code() >= 300 && response.code() < 400)
+                throw new IOException("redirects are blocked; fetch the destination URL directly");
+            if (!response.isSuccessful()) throw new IOException("page returned HTTP " + response.code());
+            okhttp3.ResponseBody body = response.body();
+            if (body == null) throw new IOException("page returned an empty body");
+            String type = body.contentType() == null ? "" : body.contentType().toString().toLowerCase(Locale.ROOT);
+            if (!(type.startsWith("text/") || type.contains("json") || type.contains("xml")))
+                throw new IOException("only text, JSON, and XML pages are supported");
+            try (InputStream in = body.byteStream(); ByteArrayOutputStream bytes = new ByteArrayOutputStream()) {
+                byte[] buffer = new byte[8192];
+                int count;
+                while ((count = in.read(buffer)) != -1) {
+                    if (bytes.size() + count > 512 * 1024) {
+                        bytes.write(buffer, 0, 512 * 1024 - bytes.size());
+                        break;
+                    }
+                    bytes.write(buffer, 0, count);
+                }
+                return "URL: " + rawUrl.trim() + "\nHTTP " + response.code() + "\n\n"
+                        + bytes.toString(StandardCharsets.UTF_8.name());
+            }
+        }
+    }
+
+    private static boolean isPublicAddress(InetAddress address) {
+        if (address.isAnyLocalAddress() || address.isLoopbackAddress() || address.isLinkLocalAddress()
+                || address.isSiteLocalAddress() || address.isMulticastAddress()) return false;
+        byte[] b = address.getAddress();
+        if (b.length == 4) {
+            int a = b[0] & 255, c = b[1] & 255;
+            int d = b[2] & 255;
+            return a != 0 && a < 224 && !(a == 100 && c >= 64 && c <= 127)
+                    && !(a == 192 && (c == 0 || c == 168 || (c == 0 && d == 2) || (c == 88 && d == 99)))
+                    && !(a == 198 && (c == 18 || c == 19 || (c == 51 && d == 100)))
+                    && !(a == 203 && c == 0 && d == 113);
+        }
+        boolean mappedIpv4 = true;
+        for (int i = 0; i < 10; i++) mappedIpv4 &= b[i] == 0;
+        mappedIpv4 &= (b[10] & 255) == 255 && (b[11] & 255) == 255;
+        return !mappedIpv4 && (b[0] & 0xfe) != 0xfc && !((b[0] & 255) == 0x20 && (b[1] & 255) == 0x01
+                && (b[2] & 255) == 0x0d && (b[3] & 255) == 0xb8);
+    }
+
+    // ---------------------------------------------------- schema builders
+
+    private static Definition def(String name, String description, JsonObject properties, String... required) {
+        JsonArray array = new JsonArray();
+        for (String value : required) array.add(value);
+        return new Definition(name, description, properties, array);
+    }
+
+    /** Merges property objects into one {@code properties} object. */
+    private static JsonObject props(JsonObject... extras) {
+        JsonObject properties = new JsonObject();
+        for (JsonObject extra : extras) properties.add(extra);
+        return properties;
+    }
+
+    /** A single string-typed property entry under {@code key}. */
+    private static JsonObject s(String key, String description) {
+        JsonObject property = new JsonObject();
+        property.addProperty("type", "string");
+        property.addProperty("description", description);
+        JsonObject entry = new JsonObject();
+        entry.add(key, property);
+        return entry;
+    }
+
+    /** A single boolean-typed property entry under {@code key}. */
+    private static JsonObject b(String key, String description) {
+        JsonObject property = new JsonObject();
+        property.addProperty("type", "boolean");
+        property.addProperty("description", description);
+        JsonObject entry = new JsonObject();
+        entry.add(key, property);
+        return entry;
+    }
+
+    private static String str(JsonObject object, String key) {
+        return object.has(key) && object.get(key).isJsonPrimitive() ? object.get(key).getAsString() : "";
+    }
+}

@@ -31,9 +31,13 @@ public final class AgentBridgeService extends Service {
     public int onStartCommand(Intent intent, int flags, int startId) {
         if (intent != null && "stop".equals(intent.getAction())) {
             AgentBridgeServer.get().stop();
+            AgentTaskManager.get().cancel();
             stopForeground(true);
             stopSelf();
             return START_NOT_STICKY;
+        }
+        if (intent != null && "resume".equals(intent.getAction())) {
+            AgentTaskManager.get().resumeIfPending(getApplicationContext());
         }
         return START_STICKY;
     }

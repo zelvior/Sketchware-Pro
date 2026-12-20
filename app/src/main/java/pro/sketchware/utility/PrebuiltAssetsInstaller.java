@@ -18,7 +18,7 @@ public final class PrebuiltAssetsInstaller {
     private static final String TAG = "PrebuiltAssets";
     private static final String PREFS = "prebuilt_assets";
     private static final String VERSION = "installed_version";
-    private static final int ASSET_VERSION = 1;
+    private static final int ASSET_VERSION = 2;
     private static volatile boolean installing;
 
     private PrebuiltAssetsInstaller() {}
@@ -42,6 +42,10 @@ public final class PrebuiltAssetsInstaller {
                 extract(app, "system.zip", new File(root, "data"));
                 extract(app, "others.zip", new File(root, "data"));
                 installBundledFont(root);
+                // Categorized font/sound/image collection: the list + data files are what
+                // the Np/Op/Qp collection stores read; pre-seed them so the resource
+                // managers start populated.
+                extract(app, "collection.zip", new File(root, "collection"));
                 for (int i = 1; i <= 31; i++) {
                     extract(app, "local_libs" + i + ".zip", new File(root, "libs/local_libs"));
                 }

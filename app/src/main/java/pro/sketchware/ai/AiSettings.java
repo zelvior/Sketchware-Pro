@@ -24,6 +24,40 @@ public final class AiSettings {
     public static final String DEFAULT_BASE_URL = "https://api.openai.com/v1";
     public static final String DEFAULT_MODEL = "gpt-4o-mini";
     public static final int DEFAULT_AGENT_PORT = 8765;
+
+    /** A one-tap provider/model preset; {@code apiKey} is empty for keyless presets. */
+    public static final class Preset {
+        public final String name;
+        public final String baseUrl;
+        public final String model;
+        public final String apiKey;
+        public final String hint;
+
+        public Preset(String name, String baseUrl, String model, String apiKey, String hint) {
+            this.name = name;
+            this.baseUrl = baseUrl;
+            this.model = model;
+            this.apiKey = apiKey;
+            this.hint = hint;
+        }
+    }
+
+    /** No-key search/model routers plus keyless model endpoints; custom entry stays available. */
+    public static final Preset[] PRESETS = {
+            new Preset("Parallel", "https://api.parallel.ai/v1", "parallel", "",
+                    "Keyless research router; free tier, add a platform key for higher limits"),
+            new Preset("Keenable (search)", "https://api.keenable.ai", "keenable-search", "",
+                    "Keyless web search/fetch service (public tier, 1k req/hour)"),
+            new Preset("HAL-X", "https://api.hal-x.ai/v1", "thx-01", "",
+                    "Keyless decision endpoint (free, 60/min per IP)"),
+            new Preset("AI SENSE", "https://aisenseapi.com/services/v1", "aisense-tools", "",
+                    "Keyless utility/agent tools (UUID, time, search, webhooks)"),
+            new Preset("Kilo Gateway", "https://ai-gateway.kilo.ai/api/v1", "kilo-gateway", "", "No key needed"),
+            new Preset("OVH AI Endpoints", "https://oai.endpoints.kepler.ai.cloud.ovh.net/v1", "ovh-ai", "", "No key needed"),
+            new Preset("AI Horde", "https://oai.aihorde.net/v1", "stable-latest", "0000000000",
+                    "No paid key needed (anonymous token), slow"),
+            new Preset("Custom OpenAI-compatible provider", DEFAULT_BASE_URL, DEFAULT_MODEL, "", "Add your own"),
+    };
     private static final String DEFAULT_SYSTEM_PROMPT =
             "You are Stanley, the AI assistant built into Sketchware Pro, an Android app builder "
                     + "with a block-based editor. Help users design, build, debug, and improve Android "
