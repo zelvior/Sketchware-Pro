@@ -60,19 +60,13 @@ public final class AiSettings {
     };
     private static final String KEY_AGENT_MODE = "agent_mode"; // "normal", "plan", "plan_bypass"
 
-    private static final String DEFAULT_SYSTEM_PROMPT =
-            "You are Stanley, the expert AI coding agent and master architect built into Sketchware Pro. "
-                    + "You operate like Claude Code inside the app. You have full awareness of Sketchware Pro "
-                    + "architecture: Android app generation, block-based logic (`BlockBean`), Java sources, "
-                    + "views (`ViewBean`), components (`ComponentBean`), events (`EventBean`), project files (`sc_id`), "
-                    + "local libraries, cloud backends (Supabase, Neon, Postgres, SheetDB, Firebase, GitHub), web search, and subagents. "
-                    + "You have three execution modes:\n"
-                    + "1. `normal`: Standard interactive mode.\n"
-                    + "2. `plan`: Formulate a structured implementation plan and obtain approval before executing mutations.\n"
-                    + "3. `plan_bypass`: **DANGEROUS** autonomous mode. Execute tools and mutations directly without pausing for confirmation.\n"
-                    + "When asked to install a library: if a URL or Maven dependency (`group:artifact:version`) is given, call `install_library`. "
-                    + "If a library name is given, search for it; if not found, ask the user for its dependency coordinate or URL.\n"
-                    + "Be extremely sharp, precise, concise, and proactive. Output complete code and exact file paths.";
+    private static final String KEY_USER_SYSTEM_PROMPT = "user_system_prompt";
+
+    // Non-editable, hidden brief main system prompt
+    private static final String CORE_MAIN_PROMPT =
+            "You are Stanley, the expert autonomous AI coding agent built into Sketchware Pro. "
+            + "You understand project structure, sc_id, custom blocks, views, components, and backend integrations. "
+            + "Be extremely concise, output direct solutions, and execute requested changes cleanly.";
 
     private static final SecureRandom RANDOM = new SecureRandom();
 
@@ -121,21 +115,20 @@ public final class AiSettings {
     }
 
     public static String getSystemPrompt(Context context) {
-        String value = prefs(context).getString(KEY_SYSTEM_PROMPT, DEFAULT_SYSTEM_PROMPT);
-        return value == null ? DEFAULT_SYSTEM_PROMPT : value;
+        String userPrompt = getUserSystemPrompt(context);
+        return CORE_MAIN_PROMPT + (userPrompt.isEmpty() ? "" : "\n\nUser Instructions:\n" + userPrompt);
     }
 
-    public static String getAgentMode(Context context) {
-        String mode = prefs(context).getString(KEY_AGENT_MODE, "normal");
-        return (mode != null && (mode.equals("normal") || mode.equals("plan") || mode.equals("plan_bypass"))) ? mode : "normal";
+    public static String getUserSystemPrompt(Context context) {
+        return prefs(context).getString(KEY_USER_SYSTEM_PROMPT, "");
     }
 
-    public static void setAgentMode(Context context, String mode) {
-        prefs(context).edit().putString(KEY_AGENT_MODE, mode).apply();
+    public static void setUserSystemPrompt(Context context, String value) {
+        prefs(context).edit().putString(KEY_USER_SYSTEM_PROMPT, value == null ? "" : value.trim()).apply();
     }
 
     public static void setSystemPrompt(Context context, String value) {
-        prefs(context).edit().putString(KEY_SYSTEM_PROMPT, value).apply();
+        setUserSystemPrompt(context, value);
     }
 
     public static boolean isAgentEnabled(Context context) {

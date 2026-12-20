@@ -83,10 +83,21 @@ public class AssistantActivity extends BaseAppCompatActivity {
                 startActivity(new Intent(this, AiSettingsActivity.class));
                 return true;
             } else if (id == R.id.action_agent_mode) {
-                agentMode = !agentMode;
-                item.setChecked(agentMode);
-                SketchwareUtil.toast(agentMode ? getString(R.string.ai_agent_mode_hint)
-                        : getString(R.string.ai_empty_hint));
+                // Cycle through: normal -> plan -> plan_bypass
+                String currentMode = getIntent().getStringExtra("agent_mode");
+                if (currentMode == null || currentMode.equals("normal")) {
+                    getIntent().putExtra("agent_mode", "plan");
+                    agentMode = false;
+                    SketchwareUtil.toast("Plan Mode enabled");
+                } else if (currentMode.equals("plan")) {
+                    getIntent().putExtra("agent_mode", "plan_bypass");
+                    agentMode = true;
+                    SketchwareUtil.toast("Plan + Bypass Permissions Mode enabled");
+                } else {
+                    getIntent().putExtra("agent_mode", "normal");
+                    agentMode = false;
+                    SketchwareUtil.toast("Normal Mode enabled");
+                }
                 return true;
             }
             return false;
@@ -298,19 +309,14 @@ public class AssistantActivity extends BaseAppCompatActivity {
                         ContextCompat.getColor(AssistantActivity.this, R.color.color_accent));
                 holder.itemBinding.messageText.setTextColor(
                         ContextCompat.getColor(AssistantActivity.this, android.R.color.white));
-                holder.itemBinding.messageText.setText(message.content);
-            } else {
-                holder.itemBinding.messageCard.setCardBackgroundColor(
-                        com.google.android.material.color.MaterialColors.getColor(
-                                holder.itemView,
-                                com.google.android.material.R.attr.colorSurfaceContainerHigh));
-                holder.itemBinding.messageText.setTextColor(
-                        com.google.android.material.color.MaterialColors.getColor(
-                                holder.itemView,
-                                com.google.android.material.R.attr.colorOnSurface));
-                Markwon markwon = Markwon.create(holder.itemView.getContext());
-                markwon.setMarkdown(holder.itemBinding.messageText, message.content);
-            }
+                    final String content = message.content;
+                    holder.itemBinding.messageText.setText("");
+                    new android.os.Handler(android.os.Looper.getMainLooper()).post(() -> {
+                        for (int i = 0; i <= content.length(); i++) {
+                            final int idx = i;
+                            holder.itemBinding.messageText.postDelayed(() -> holder.itemBinding.messageText.setText(content.substring(0, idx)), i * 20L);
+                        }
+                    });
         }
 
         @Override
