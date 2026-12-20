@@ -67,6 +67,7 @@ import com.besome.sketch.editor.view.ViewDummy;
 import com.besome.sketch.editor.view.ViewLogicEditor;
 import com.besome.sketch.lib.base.BaseAppCompatActivity;
 import com.besome.sketch.lib.ui.ColorPickerDialog;
+import com.pro.sketchware.ai.AiSettings;
 import com.bumptech.glide.Glide;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
@@ -2022,7 +2023,14 @@ public class LogicEditorActivity extends BaseAppCompatActivity implements View.O
     public boolean onOptionsItemSelected(@NonNull MenuItem menuItem) {
         int itemId = menuItem.getItemId();
 
-        if (itemId == R.id.menu_block_helper) {
+        if (itemId == R.id.menu_logic_stanley) {
+            String modeStr = AiSettings.getAgentMode(this);
+            Intent i = new Intent(this, AssistantActivity.class);
+            i.putExtra("sc_id", scId);
+            i.putExtra("agent_mode", modeStr);
+            startActivity(i);
+            return true;
+        } else if (itemId == R.id.menu_block_helper) {
             e(false);
             g(!ia);
         } else if (itemId == R.id.menu_logic_redo) {

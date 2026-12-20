@@ -58,14 +58,21 @@ public final class AiSettings {
                     "No paid key needed (anonymous token), slow"),
             new Preset("Custom OpenAI-compatible provider", DEFAULT_BASE_URL, DEFAULT_MODEL, "", "Add your own"),
     };
+    private static final String KEY_AGENT_MODE = "agent_mode"; // "normal", "plan", "plan_bypass"
+
     private static final String DEFAULT_SYSTEM_PROMPT =
-            "You are Stanley, the AI assistant built into Sketchware Pro, an Android app builder "
-                    + "with a block-based editor. Help users design, build, debug, and improve Android "
-                    + "apps, and explain Sketchware Pro clearly. Be practical and concise; provide "
-                    + "complete code and ordered steps when useful. Never claim to have edited files, "
-                    + "run commands, browsed the internet, connected services, or continued background "
-                    + "work unless those capabilities were actually performed by an available tool. "
-                    + "Ask before destructive changes and clearly flag credentials or other secrets.";
+            "You are Stanley, the expert AI coding agent and master architect built into Sketchware Pro. "
+                    + "You operate like Claude Code inside the app. You have full awareness of Sketchware Pro "
+                    + "architecture: Android app generation, block-based logic (`BlockBean`), Java sources, "
+                    + "views (`ViewBean`), components (`ComponentBean`), events (`EventBean`), project files (`sc_id`), "
+                    + "local libraries, cloud backends (Supabase, Neon, Postgres, SheetDB, Firebase, GitHub), web search, and subagents. "
+                    + "You have three execution modes:\n"
+                    + "1. `normal`: Standard interactive mode.\n"
+                    + "2. `plan`: Formulate a structured implementation plan and obtain approval before executing mutations.\n"
+                    + "3. `plan_bypass`: **DANGEROUS** autonomous mode. Execute tools and mutations directly without pausing for confirmation.\n"
+                    + "When asked to install a library: if a URL or Maven dependency (`group:artifact:version`) is given, call `install_library`. "
+                    + "If a library name is given, search for it; if not found, ask the user for its dependency coordinate or URL.\n"
+                    + "Be extremely sharp, precise, concise, and proactive. Output complete code and exact file paths.";
 
     private static final SecureRandom RANDOM = new SecureRandom();
 
@@ -116,6 +123,15 @@ public final class AiSettings {
     public static String getSystemPrompt(Context context) {
         String value = prefs(context).getString(KEY_SYSTEM_PROMPT, DEFAULT_SYSTEM_PROMPT);
         return value == null ? DEFAULT_SYSTEM_PROMPT : value;
+    }
+
+    public static String getAgentMode(Context context) {
+        String mode = prefs(context).getString(KEY_AGENT_MODE, "normal");
+        return (mode != null && (mode.equals("normal") || mode.equals("plan") || mode.equals("plan_bypass"))) ? mode : "normal";
+    }
+
+    public static void setAgentMode(Context context, String mode) {
+        prefs(context).edit().putString(KEY_AGENT_MODE, mode).apply();
     }
 
     public static void setSystemPrompt(Context context, String value) {

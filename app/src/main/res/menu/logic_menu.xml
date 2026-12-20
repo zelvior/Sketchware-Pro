@@ -9,6 +9,13 @@
         app:showAsAction="always" />
 
     <item
+        android:id="@+id/menu_logic_stanley"
+        android:icon="@drawable/ic_mtrl_tune"
+        android:orderInCategory="110"
+        android:title="@string/ai_agent_mode"
+        app:showAsAction="always" />
+
+    <item
         android:id="@+id/menu_logic_undo"
         android:icon="@drawable/ic_mtrl_undo"
         android:orderInCategory="100"

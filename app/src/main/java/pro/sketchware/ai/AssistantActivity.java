@@ -55,6 +55,19 @@ public class AssistantActivity extends BaseAppCompatActivity {
         setContentView(binding.getRoot());
         agentExecutor = java.util.concurrent.Executors.newSingleThreadExecutor();
 
+        // Support launching from within a project with sc_id and mode
+        String scId = getIntent().getStringExtra("sc_id");
+        if (scId != null && !scId.isEmpty()) {
+            // Store sc_id so tools/backend calls know the active project
+            // We'll expose via AiSettings or keep locally; for now just note it
+            this.sc_id = scId;
+        }
+        String mode = getIntent().getStringExtra("agent_mode");
+        if (mode != null && (mode.equals("normal") || mode.equals("plan") || mode.equals("plan_bypass"))) {
+            agentMode = "plan_bypass".equals(mode); // toggle accordingly
+            // update UI if needed
+        }
+
         binding.aiToolbar.setNavigationOnClickListener(Helper.getBackPressedClickListener(this));
         binding.aiToolbar.setOnMenuItemClickListener(item -> {
             int id = item.getItemId();

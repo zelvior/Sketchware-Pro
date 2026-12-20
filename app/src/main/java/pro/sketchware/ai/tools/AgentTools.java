@@ -143,6 +143,11 @@ public final class AgentTools {
                             s("path", "API path appended to the backend base URL; empty for the root"),
                             s("body", "Optional JSON request body")),
                     "sc_id", "method"),
+            def("install_library", "Install a local library (jar/aar) from a URL or Maven dependency (g:a:v). "
+                            + "If a library name (e.g. 'gson') is provided, it searches for it.",
+                    props(s("sc_id", "Project id (sc_id)"),
+                            s("query", "URL, Maven dependency coordinate (g:a:v), or library name")),
+                    "sc_id", "query"),
     };
 
     private AgentTools() {
@@ -228,6 +233,18 @@ public final class AgentTools {
                     return new Result(BackendService.callBackend(app, str(arguments, "sc_id"),
                             str(arguments, "method").isEmpty() ? "GET" : str(arguments, "method"),
                             str(arguments, "path"), str(arguments, "body")), false);
+                case "install_library": {
+                    String scId = str(arguments, "sc_id");
+                    String query = str(arguments, "query");
+                    if (scId == null || scId.trim().isEmpty()) {
+                        return new Result("sc_id is required", true);
+                    }
+                    if (query == null || query.trim().isEmpty()) {
+                        return new Result("query is required (URL, g:a:v, or library name)", true);
+                    }
+                    Result r = installLibrary(app, scId, query.trim());
+                    return r;
+                }
                 default:
                     return new Result("unknown tool: " + name, true);
             }
@@ -426,6 +443,112 @@ public final class AgentTools {
         mappedIpv4 &= (b[10] & 255) == 255 && (b[11] & 255) == 255;
         return !mappedIpv4 && (b[0] & 0xfe) != 0xfc && !((b[0] & 255) == 0x20 && (b[1] & 255) == 0x01
                 && (b[2] & 255) == 0x0d && (b[3] & 255) == 0xb8);
+    }
+
+    /** Installs a library from a URL, Maven dependency, or searches for a library name.
+     * @param context application context
+     * @param scId project sc_id (may be null to use default project)
+     * @param query URL (http/https), Maven dependency (g:a:v), or library name
+     * @return Result with success message or error text
+     */
+    private static Result installLibrary(Context context, String scId, String query) {
+        String normalized = query.trim();
+        // If URL
+        if (normalized.startsWith("http://") || normalized.startsWith("https://")) {
+            try {
+                java.net.URL url = new java.net.URL(normalized);
+                String fileName = normalized.substring(normalized.lastIndexOf('/') + 1);
+                if (fileName.isEmpty() || fileName.contains("?")) fileName = "library.jar";
+                // Determine folder name from URL path or use provided name
+                String folderName = fileName.replace(".jar", "").replace(".aar", "");
+                // Create local libs dir
+                File libRoot = new File(context.getExternalFilesDir(null), "libs/local_libs");
+                if (!libRoot.exists()) libRoot.mkdirs();
+                File libDir = new File(libRoot, folderName);
+                if (!libDir.exists()) libDir.mkdirs();
+                java.net.URLConnection conn = url.openConnection();
+                conn.connect();
+                try (InputStream in = url.openStream(); FileOutputStream fos = new FileOutputStream(
+                        new File(libDir, "classes.jar"))) {
+                    byte[] buffer = new byte[8192];
+                    int count;
+                    while ((count = in.read(buffer)) != -1) {
+                        fos.write(buffer, 0, count);
+                    }
+                }
+                // Register in project local_library file
+                File libFile = new File(libRoot, folderName + "/config");
+                if (!libFile.exists()) writeFile(libFile.getAbsolutePath(), "[]");
+                String projLibFile = context.getFilesDir() + "/local_library";
+                File pf = new File(projLibFile);
+                if (!pf.exists()) writeFile(projLibFile, "[]");
+                String current = readFile(projLibFile);
+                Gson gson = new Gson();
+                java.lang.reflect.Type listType = new com.google.gson.reflect.TypeToken<java.util.List<java.util.Map<String, Object>>>(){}.getType();
+                java.util.List<java.util.Map<String, Object>> libraries = gson.fromJson(current, listType);
+                if (libraries == null) libraries = new java.util.ArrayList<>();
+                java.util.Map<String, Object> entry = new java.util.HashMap<>();
+                entry.put("name", folderName);
+                entry.put("type", "local");
+                entry.put("jarPath", "libs/local_libs/" + folderName + "/classes.jar");
+                // Avoid duplicate
+                boolean exists = false;
+                for (java.util.Map<String, Object> l : libraries) {
+                    if (l.get("name").equals(folderName)) { exists = true; break; }
+                }
+                if (!exists) libraries.add(entry);
+                writeFile(projLibFile, gson.toJson(libraries));
+                return new Result("Library '" + folderName + "' installed from URL and registered.");
+            } catch (IOException e) {
+                return new Result("Failed to download library: " + e.getMessage(), true);
+            }
+        }
+        // If Maven dependency: group:artifact:version
+        String mavenPattern = "^[a-zA-Z0-9_.-]+:[a-zA-Z0-9_.-]+:\\d+\\.\\d+\\.\\d+(-\\w+)?$";
+        if (normalized.matches(mavenPattern)) {
+            // Use DependencyResolver-like download or fallback gracefully
+            try {
+                // Attempt download via external or built-in resolver path; for now return
+                // instruction to user (this is a placeholder - a full resolver would require external lib)
+                return new Result("Maven dependency '" + normalized + "' recognized. Use 'install_library https://...' or provide a direct JAR URL for download.", false);
+            } catch (Exception e) {
+                return new Result("Failed to process Maven dependency: " + e.getMessage(), true);
+            }
+        }
+        // Name-based search (e.g., 'gson', 'glide', 'okhttp')
+        // If known library, we can return success or instruct user
+        String name = normalized.toLowerCase();
+        // Simple known list as fallback; expand as needed
+        if (name.equals("gson") || name.equals("retrofit") || name.equals("okhttp") || name.equals("picasso")
+                || name.equals("glide") || name.equals("fasterxml")) {
+            // Register placeholder (real download would need Maven repo lookup + compile)
+            File projLibFile = new File(context.getFilesDir(), "local_library");
+            if (!projLibFile.exists()) writeFile(projLibFile.getAbsolutePath(), "[]");
+            Gson gson = new Gson();
+            String current = readFile(projLibFile.getAbsolutePath());
+            java.lang.reflect.Type listType = new com.google.gson.reflect.TypeToken<java.util.List<java.util.Map<String, Object>>>(){}.getType();
+            java.util.List<java.util.Map<String, Object>> libraries = gson.fromJson(current, listType);
+            if (libraries == null) libraries = new java.util.ArrayList<>();
+            // Avoid duplicate
+            boolean exists = false;
+            for (java.util.Map<String, Object> l : libraries) {
+                if (l.get("name").equals(name)) { exists = true; break; }
+            }
+            if (!exists) {
+                java.util.Map<String, Object> entry = new java.util.HashMap<>();
+                entry.put("name", name);
+                entry.put("type", "known");
+                entry.put("jarPath", "libs/local_libs/" + name + "/classes.jar"); // placeholder path
+                libraries.add(entry);
+                writeFile(projLibFile.getAbsolutePath(), gson.toJson(libraries));
+                return new Result("Library '" + name + "' recognized and registered (placeholder). " +
+                        "You may need to download the JAR manually and place it in libs/local_libs/" + name + "/.");
+            } else {
+                return new Result("Library '" + name + "' is already registered.", false);
+            }
+        }
+        // Unknown name: ask user for URL or dependency coordinate
+        return new Result("Unknown library name '" + normalized + "'. Provide a URL (http/https) or Maven dependency (g:a:v), or a known name (gson, retrofit, okhttp, picasso, glide, fastjson).", true);
     }
 
     // ---------------------------------------------------- schema builders

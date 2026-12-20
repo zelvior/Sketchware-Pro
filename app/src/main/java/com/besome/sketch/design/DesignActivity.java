@@ -752,6 +752,14 @@ public class DesignActivity extends BaseAppCompatActivity implements View.OnClic
                 invalidateOptionsMenu();
             }
             return true;
+        } else if (itemId == R.id.design_option_stanley) {
+            // Launch Stanley assistant with current project sc_id and current agent mode
+            String modeStr = AiSettings.getAgentMode(this);
+            Intent i = new Intent(this, AssistantActivity.class);
+            i.putExtra("sc_id", sc_id);
+            i.putExtra("agent_mode", modeStr);
+            startActivity(i);
+            return true;
         }
 
         return super.onOptionsItemSelected(item);
