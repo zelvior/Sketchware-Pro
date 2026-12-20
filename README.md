@@ -9,6 +9,10 @@
 
 Sketchware Pro is a visual Android app builder with a block-based editor — now evolving with an in-app Generative AI assistant and AI-agent connectivity built right into the app.
 
+## Development Status
+
+> **Status (Wave 0 — setup):** This branch upgrades Sketchware Pro across five waves — (1) restore the full built-in icon import library from upstream plus multi-icon and multi-gallery import, and remove the project store/social links; (2) add a built-in **Cloud Connectors** framework (Supabase, Neon, SheetDB, GitHub, MongoDB, Appwrite, PocketBase, Backendless, Airtable, Baserow, NocoDB, Google Apps Script, Cloudinary, ImageKit, ImgBB, Cloudflare R2, Backblaze B2, Turso, Xata, Upstash, OneSignal, Brevo, Resend, Stripe and more) with ready-made components, blocks, events and reverse-engineering-safe credential storage; (3) ship the public-apis.org catalog in-app with per-API enable/disable; (4) upgrade Stanley into a full autonomous agent (file CRUD, project control, cleaner chat UI); (5) performance/native-code analysis and polish. **Next step:** Wave 1 — icon library restore + multi-import + store/social link removal. Work happens in waves; this paragraph is rewritten at the start of every wave so a fresh session can resume from exactly where it stopped.
+
 ## AI Features
 
 ### Generative AI Assistant
