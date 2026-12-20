@@ -7,6 +7,12 @@ apply plugin: "com.google.gms.google-services"
 apply plugin: "com.google.firebase.crashlytics"
 
 android {
+    // Community-supplied prebuilt libraries and resource packs are kept at the
+    // repository root to avoid mixing source archives with hand-authored app assets.
+    sourceSets {
+        main.assets.srcDir("../Sketchware Assets")
+    }
+
     compileSdk = 37
 
     def gitCommitHash = providers.exec {

@@ -89,7 +89,11 @@ public class SketchApplication extends Application {
         AnalyticsHelper.logDeviceAbi(this);
         new Thread(() -> {
             try {
-                pro.sketchware.ai.AgentBridgeServer.get().bootstrap(getApplicationContext());
+                if (pro.sketchware.ai.AiSettings.isAgentEnabled(getApplicationContext())) {
+                    androidx.core.content.ContextCompat.startForegroundService(
+                            getApplicationContext(),
+                            new Intent(getApplicationContext(), pro.sketchware.ai.AgentBridgeService.class));
+                }
             } catch (Throwable t) {
                 Log.e("AgentBridge", "Startup failed", t);
             }

@@ -16,7 +16,7 @@ Sketchware Pro ships with a built-in AI Assistant you can chat with while you bu
 
 - Open the **AI Assistant** from the navigation drawer and start chatting right away.
 - Works with any **OpenAI-compatible** provider — OpenAI, OpenRouter, Groq, Together, Ollama, LM Studio, and more.
-- Configure the **base URL**, **API key**, **model**, and **system prompt** in the assistant's settings screen.
+- Configure a **provider name**, **base URL**, **API key**, **model**, and **system prompt** in the assistant's settings screen; the endpoint can be any OpenAI-compatible API.
 - Assistant replies are rendered as Markdown, and your conversation is saved locally between sessions.
 
 ### AI-Agent Connectivity
@@ -36,7 +36,8 @@ Sketchware Pro can expose a local **Agent Bridge** so external AI agents (script
   curl http://<device-ip>:8765/api/projects \
     -H "Authorization: Bearer <token>"
   ```
-- **MCP endpoint**: `POST /mcp` speaks JSON-RPC 2.0 (MCP protocol) with the tools `list_projects`, `get_project`, and `ask_ai`, so MCP-compatible agents can connect directly:
+- The opt-in bridge runs as a foreground service with an ongoing notification, so it can remain available while the app is backgrounded. Android may still stop it under battery or system restrictions.
+- **MCP endpoint**: `POST /mcp` speaks JSON-RPC 2.0 (MCP protocol) with the tools `list_projects`, `get_project`, `list_project_files`, `read_project_file`, `write_project_file`, `ask_ai`, `delegate_subagent`, and `fetch_url`. The subagent tool runs a separate focused planner/coder/reviewer/researcher call through the configured model and may incur provider usage. Project file operations are sandboxed to the selected project; reads and writes are size-limited, and replacing an existing file requires `overwrite=true`. The fetch tool supports public HTTPS text/JSON/XML pages; local/private destinations and redirects are blocked.
 
   ```json
   {
@@ -49,7 +50,11 @@ Sketchware Pro can expose a local **Agent Bridge** so external AI agents (script
   }
   ```
 
-The bridge only runs while Sketchware Pro is open and can be turned off at any time from settings.
+The bridge is opt-in, displays an ongoing notification while active, and can be turned off at any time from settings.
+
+## Preloaded Resources
+
+The bundled community resource archives are included in the APK. On first launch after storage access is granted, Sketchware Pro installs missing local-library packs and system/block resources without overwriting user files. The Jakarta font is seeded into the existing fonts collection so it appears in the font manager.
 
 ## Advanced Features
 - Visual block-based logic editor with a custom block manager and collection import

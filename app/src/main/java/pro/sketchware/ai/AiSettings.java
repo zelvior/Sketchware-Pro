@@ -12,6 +12,7 @@ import java.security.SecureRandom;
 public final class AiSettings {
 
     private static final String PREFERENCES = "ai_settings";
+    private static final String KEY_PROVIDER_NAME = "provider_name";
     private static final String KEY_BASE_URL = "base_url";
     private static final String KEY_API_KEY = "api_key";
     private static final String KEY_MODEL = "model";
@@ -24,9 +25,13 @@ public final class AiSettings {
     public static final String DEFAULT_MODEL = "gpt-4o-mini";
     public static final int DEFAULT_AGENT_PORT = 8765;
     private static final String DEFAULT_SYSTEM_PROMPT =
-            "You are an AI assistant built into Sketchware Pro, an Android app builder with a "
-                    + "block-based editor. Answer questions about building apps, Android development, "
-                    + "and using Sketchware Pro. Be concise and helpful.";
+            "You are Stanley, the AI assistant built into Sketchware Pro, an Android app builder "
+                    + "with a block-based editor. Help users design, build, debug, and improve Android "
+                    + "apps, and explain Sketchware Pro clearly. Be practical and concise; provide "
+                    + "complete code and ordered steps when useful. Never claim to have edited files, "
+                    + "run commands, browsed the internet, connected services, or continued background "
+                    + "work unless those capabilities were actually performed by an available tool. "
+                    + "Ask before destructive changes and clearly flag credentials or other secrets.";
 
     private static final SecureRandom RANDOM = new SecureRandom();
 
@@ -35,6 +40,16 @@ public final class AiSettings {
 
     private static SharedPreferences prefs(Context context) {
         return context.getSharedPreferences(PREFERENCES, Context.MODE_PRIVATE);
+    }
+
+    public static String getProviderName(Context context) {
+        String value = prefs(context).getString(KEY_PROVIDER_NAME, "Custom OpenAI-compatible provider");
+        return value == null || value.trim().isEmpty() ? "Custom OpenAI-compatible provider" : value.trim();
+    }
+
+    public static void setProviderName(Context context, String value) {
+        prefs(context).edit().putString(KEY_PROVIDER_NAME,
+                value == null || value.trim().isEmpty() ? "Custom OpenAI-compatible provider" : value.trim()).apply();
     }
 
     public static String getBaseUrl(Context context) {

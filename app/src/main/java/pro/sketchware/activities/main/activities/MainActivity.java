@@ -189,6 +189,7 @@ public class MainActivity extends BasePermissionAppCompatActivity {
         }
         if (hasStorageAccess) {
             allFilesAccessCheck();
+            pro.sketchware.utility.PrebuiltAssetsInstaller.installIfNeeded(this);
         }
 
         if (Intent.ACTION_VIEW.equals(getIntent().getAction())) {
