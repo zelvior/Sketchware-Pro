@@ -31,6 +31,7 @@ import a.a.a.wq;
 import pro.sketchware.ai.AiClient;
 import pro.sketchware.ai.AiSettings;
 import pro.sketchware.backend.BackendService;
+import pro.sketchware.utility.FileUtil;
 
 /**
  * Single source of truth for the agent's executable tools, shared by the MCP
@@ -95,6 +96,10 @@ public final class AgentTools {
     public static final class Result {
         public final String text;
         public final boolean isError;
+
+        public Result(String text) {
+            this(text, false);
+        }
 
         public Result(String text, boolean isError) {
             this.text = text;
@@ -291,11 +296,11 @@ public final class AgentTools {
                         m.put("components", new java.util.ArrayList<>());
                         m.put("blocks", new java.util.ArrayList<>());
                         m.put("resources", new java.util.ArrayList<>());
-                        writeFile(manifest.getAbsolutePath(), gson.toJson(m));
+                        FileUtil.writeFile(manifest.getAbsolutePath(), gson.toJson(m));
                         // Register in local libraries
                         File libFile = new File(app.getFilesDir(), "local_library");
-                        if (!libFile.exists()) writeFile(libFile.getAbsolutePath(), "[]");
-                        String current = readFile(libFile.getAbsolutePath());
+                        if (!libFile.exists()) FileUtil.writeFile(libFile.getAbsolutePath(), "[]");
+                        String current = FileUtil.readFile(libFile.getAbsolutePath());
                         java.lang.reflect.Type listType = new com.google.gson.reflect.TypeToken<java.util.List<java.util.Map<String, Object>>>(){}.getType();
                         java.util.List<java.util.Map<String, Object>> libraries = gson.fromJson(current, listType);
                         if (libraries == null) libraries = new java.util.ArrayList<>();
@@ -309,7 +314,7 @@ public final class AgentTools {
                             entry.put("type", "project");
                             entry.put("path", "projects/" + scId);
                             libraries.add(entry);
-                            writeFile(libFile.getAbsolutePath(), gson.toJson(libraries));
+                            FileUtil.writeFile(libFile.getAbsolutePath(), gson.toJson(libraries));
                         }
                         return new Result("Project '" + projectName + "' created with sc_id '" + scId + "'.");
                     } catch (IOException e) {
@@ -330,7 +335,7 @@ public final class AgentTools {
                         File manifest = new File(projDir, "project.json");
                         if (!manifest.exists()) return new Result("project not found: " + scId, true);
                         Gson gson = new Gson();
-                        java.util.Map<String, Object> proj = gson.fromJson(readFile(manifest.getAbsolutePath()), java.util.Map.class);
+                        java.util.Map<String, Object> proj = gson.fromJson(FileUtil.readFile(manifest.getAbsolutePath()), java.util.Map.class);
                         if (proj == null) return new Result("project file corrupt", true);
                         java.util.List<java.util.Map<String, Object>> components = (java.util.List) proj.getOrDefault("components", new java.util.ArrayList<>());
                         java.util.Map<String, Object> compEntry = new java.util.HashMap<>();
@@ -339,7 +344,7 @@ public final class AgentTools {
                         compEntry.put("props", props != null ? props : "{}");
                         components.add(compEntry);
                         proj.put("components", components);
-                        writeFile(manifest.getAbsolutePath(), gson.toJson(proj));
+                        FileUtil.writeFile(manifest.getAbsolutePath(), gson.toJson(proj));
                         return new Result("Component '" + component + "' added to view '" + viewId + "'.");
                     } catch (IOException e) {
                         return new Result("Failed to add component: " + e.getMessage(), true);
@@ -359,7 +364,7 @@ public final class AgentTools {
                         File manifest = new File(projDir, "project.json");
                         if (!manifest.exists()) return new Result("project not found: " + scId, true);
                         Gson gson = new Gson();
-                        java.util.Map<String, Object> proj = gson.fromJson(readFile(manifest.getAbsolutePath()), java.util.Map.class);
+                        java.util.Map<String, Object> proj = gson.fromJson(FileUtil.readFile(manifest.getAbsolutePath()), java.util.Map.class);
                         if (proj == null) return new Result("project file corrupt", true);
                         java.util.List<java.util.Map<String, Object>> blocks = (java.util.List) proj.getOrDefault("blocks", new java.util.ArrayList<>());
                         java.util.Map<String, Object> blockEntry = new java.util.HashMap<>();
@@ -368,7 +373,7 @@ public final class AgentTools {
                         blockEntry.put("children", children != null ? children : "[]");
                         blocks.add(blockEntry);
                         proj.put("blocks", blocks);
-                        writeFile(manifest.getAbsolutePath(), gson.toJson(proj));
+                        FileUtil.writeFile(manifest.getAbsolutePath(), gson.toJson(proj));
                         return new Result("Block added for event '" + eventId + "'.");
                     } catch (IOException e) {
                         return new Result("Failed to add block: " + e.getMessage(), true);
@@ -383,7 +388,7 @@ public final class AgentTools {
                     }
                     // Use BackendService to enable the library
                     try {
-                        String error = BackendService.save(app, scId, libType.trim().toLowerCase(Locale.ROOT), config != null ? gson.fromJson(config, java.util.Map.class) : new java.util.HashMap<>());
+                        String error = BackendService.save(app, scId, libType.trim().toLowerCase(Locale.ROOT), config != null ? GSON.fromJson(config, java.util.Map.class) : new java.util.HashMap<>());
                         if (error == null) return new Result("Library '" + libType + "' enabled for project '" + scId + "'.", false);
                         return new Result(error, true);
                     } catch (Exception e) {
@@ -632,11 +637,11 @@ public final class AgentTools {
                 }
                 // Register in project local_library file
                 File libFile = new File(libRoot, folderName + "/config");
-                if (!libFile.exists()) writeFile(libFile.getAbsolutePath(), "[]");
+                if (!libFile.exists()) FileUtil.writeFile(libFile.getAbsolutePath(), "[]");
                 String projLibFile = context.getFilesDir() + "/local_library";
                 File pf = new File(projLibFile);
-                if (!pf.exists()) writeFile(projLibFile, "[]");
-                String current = readFile(projLibFile);
+                if (!pf.exists()) FileUtil.writeFile(projLibFile, "[]");
+                String current = FileUtil.readFile(projLibFile);
                 Gson gson = new Gson();
                 java.lang.reflect.Type listType = new com.google.gson.reflect.TypeToken<java.util.List<java.util.Map<String, Object>>>(){}.getType();
                 java.util.List<java.util.Map<String, Object>> libraries = gson.fromJson(current, listType);
@@ -651,7 +656,7 @@ public final class AgentTools {
                     if (l.get("name").equals(folderName)) { exists = true; break; }
                 }
                 if (!exists) libraries.add(entry);
-                writeFile(projLibFile, gson.toJson(libraries));
+                FileUtil.writeFile(projLibFile, gson.toJson(libraries));
                 return new Result("Library '" + folderName + "' installed from URL and registered.");
             } catch (IOException e) {
                 return new Result("Failed to download library: " + e.getMessage(), true);
@@ -677,9 +682,9 @@ public final class AgentTools {
                 || name.equals("glide") || name.equals("fasterxml")) {
             // Register placeholder (real download would need Maven repo lookup + compile)
             File projLibFile = new File(context.getFilesDir(), "local_library");
-            if (!projLibFile.exists()) writeFile(projLibFile.getAbsolutePath(), "[]");
+            if (!projLibFile.exists()) FileUtil.writeFile(projLibFile.getAbsolutePath(), "[]");
             Gson gson = new Gson();
-            String current = readFile(projLibFile.getAbsolutePath());
+            String current = FileUtil.readFile(projLibFile.getAbsolutePath());
             java.lang.reflect.Type listType = new com.google.gson.reflect.TypeToken<java.util.List<java.util.Map<String, Object>>>(){}.getType();
             java.util.List<java.util.Map<String, Object>> libraries = gson.fromJson(current, listType);
             if (libraries == null) libraries = new java.util.ArrayList<>();
@@ -694,7 +699,7 @@ public final class AgentTools {
                 entry.put("type", "known");
                 entry.put("jarPath", "libs/local_libs/" + name + "/classes.jar"); // placeholder path
                 libraries.add(entry);
-                writeFile(projLibFile.getAbsolutePath(), gson.toJson(libraries));
+                FileUtil.writeFile(projLibFile.getAbsolutePath(), gson.toJson(libraries));
                 return new Result("Library '" + name + "' recognized and registered (placeholder). " +
                         "You may need to download the JAR manually and place it in libs/local_libs/" + name + "/.");
             } else {
