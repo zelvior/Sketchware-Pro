@@ -165,6 +165,17 @@ public final class AiSettings {
         prefs(context).edit().putString(KEY_AGENT_TOKEN, token).apply();
     }
 
+    public static String getAgentMode(Context context) {
+        String value = prefs(context).getString(KEY_AGENT_MODE, "normal");
+        if ("plan".equals(value) || "plan_bypass".equals(value)) return value;
+        return "normal";
+    }
+
+    public static void setAgentMode(Context context, String mode) {
+        String value = ("plan".equals(mode) || "plan_bypass".equals(mode)) ? mode : "normal";
+        prefs(context).edit().putString(KEY_AGENT_MODE, value).apply();
+    }
+
     public static String regenerateAgentToken(Context context) {
         String token = generateToken();
         prefs(context).edit().putString(KEY_AGENT_TOKEN, token).apply();

@@ -192,7 +192,7 @@ public final class AgentTools {
                     "backend_type", "operation"),
             def("get_free_apis", "Returns the catalog of pre-integrated free APIs from freelyungated with ready-to-use code blocks.",
                     props(s("category", "Optional category filter: weather, crypto, news, quotes, jokes, images, validation")),
-                    null),
+                    (String[]) null),
             def("generate_api_block", "Generate a ready-to-use code block for a specific free API endpoint.",
                     props(s("api_name", "API name from get_free_apis catalog"),
                             s("endpoint", "Specific endpoint to call"),

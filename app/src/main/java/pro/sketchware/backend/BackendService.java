@@ -2,6 +2,8 @@ package pro.sketchware.backend;
 
 import android.content.Context;
 import android.util.Log;
+import android.security.keystore.KeyGenParameterSpec;
+import android.security.keystore.KeyProperties;
 
 import androidx.annotation.NonNull;
 
@@ -91,20 +93,6 @@ public final class BackendService {
         return new File(context.getFilesDir(), "backends" + File.separator + scId + ".json");
     }
 
-    public static synchronized Config load(@NonNull Context context, @NonNull String scId) {
-        File file = storeFile(context, scId);
-        if (!file.isFile()) return new Config();
-        try {
-            String json = new String(java.nio.file.Files.readAllBytes(file.toPath()),
-                    java.nio.charset.StandardCharsets.UTF_8);
-            Config config = GSON.fromJson(json, Config.class);
-            return config == null ? new Config() : config;
-        } catch (IOException e) {
-            Log.w(TAG, "Could not read backend config for " + scId, e);
-            return new Config();
-        }
-    }
-
     /**
      * Enables (or replaces) the backend for a project.
      *
@@ -152,8 +140,13 @@ public final class BackendService {
             java.security.KeyStore ks = java.security.KeyStore.getInstance(ANDROID_KEYSTORE);
             ks.load(null);
             if (!ks.containsAlias(KEY_ALIAS)) {
-                javax.crypto.KeyGenerator kg = javax.crypto.KeyGenerator.getInstance("AES");
-                kg.init(new javax.crypto.spec.SecretKeySpec(new byte[16], "AES")); // placeholder
+                javax.crypto.KeyGenerator kg = javax.crypto.KeyGenerator.getInstance(
+                        KeyProperties.KEY_ALGORITHM_AES, ANDROID_KEYSTORE);
+                kg.init(new KeyGenParameterSpec.Builder(KEY_ALIAS,
+                        KeyProperties.PURPOSE_ENCRYPT | KeyProperties.PURPOSE_DECRYPT)
+                        .setBlockModes(KeyProperties.BLOCK_MODE_GCM)
+                        .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE)
+                        .build());
                 javax.crypto.SecretKey key = kg.generateKey();
                 java.security.KeyStore.SecretKeyEntry entry = new java.security.KeyStore.SecretKeyEntry(key);
                 java.security.KeyStore.ProtectionParameter protParam = new java.security.KeyStore.PasswordProtection(null);

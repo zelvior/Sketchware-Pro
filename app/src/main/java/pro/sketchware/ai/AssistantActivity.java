@@ -87,14 +87,17 @@ public class AssistantActivity extends BaseAppCompatActivity {
                 String currentMode = getIntent().getStringExtra("agent_mode");
                 if (currentMode == null || currentMode.equals("normal")) {
                     getIntent().putExtra("agent_mode", "plan");
+                    AiSettings.setAgentMode(this, "plan");
                     agentMode = false;
                     SketchwareUtil.toast("Plan Mode enabled");
                 } else if (currentMode.equals("plan")) {
                     getIntent().putExtra("agent_mode", "plan_bypass");
+                    AiSettings.setAgentMode(this, "plan_bypass");
                     agentMode = true;
                     SketchwareUtil.toast("Plan + Bypass Permissions Mode enabled");
                 } else {
                     getIntent().putExtra("agent_mode", "normal");
+                    AiSettings.setAgentMode(this, "normal");
                     agentMode = false;
                     SketchwareUtil.toast("Normal Mode enabled");
                 }
