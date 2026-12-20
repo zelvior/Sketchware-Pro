@@ -1,0 +1,246 @@
+package pro.sketchware.ai;
+
+import android.content.Intent;
+import android.os.Bundle;
+import android.view.Gravity;
+import android.view.View;
+import android.widget.FrameLayout;
+import android.widget.Toast;
+
+import androidx.annotation.NonNull;
+import androidx.core.content.ContextCompat;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
+
+import com.besome.sketch.lib.base.BaseAppCompatActivity;
+import com.google.gson.JsonArray;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import com.google.gson.JsonSyntaxException;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import io.noties.markwon.Markwon;
+import mod.hey.studios.util.Helper;
+import pro.sketchware.R;
+import pro.sketchware.databinding.ActivityAiAssistantBinding;
+import pro.sketchware.databinding.ItemAiMessageBinding;
+import pro.sketchware.utility.SketchwareUtil;
+
+/**
+ * Built-in Generative AI chat assistant. Conversations are persisted locally
+ * and sent to the OpenAI-compatible endpoint configured in
+ * {@link AiSettingsActivity}.
+ */
+public class AssistantActivity extends BaseAppCompatActivity {
+
+    private static final String PREFS_HISTORY = "ai_chat_history";
+    private static final String KEY_HISTORY = "history";
+    private static final int MAX_HISTORY_MESSAGES = 100;
+
+    private ActivityAiAssistantBinding binding;
+    private ChatAdapter adapter;
+    private final List<Message> messages = new ArrayList<>();
+    private boolean awaitingReply;
+
+    @Override
+    public void onCreate(Bundle savedInstanceState) {
+        enableEdgeToEdgeNoContrast();
+        super.onCreate(savedInstanceState);
+        binding = ActivityAiAssistantBinding.inflate(getLayoutInflater());
+        setContentView(binding.getRoot());
+
+        binding.aiToolbar.setNavigationOnClickListener(Helper.getBackPressedClickListener(this));
+        binding.aiToolbar.setOnMenuItemClickListener(item -> {
+            int id = item.getItemId();
+            if (id == R.id.action_clear) {
+                messages.clear();
+                saveHistory();
+                adapter.notifyDataSetChanged();
+                updateEmptyState();
+                SketchwareUtil.toast(getString(R.string.ai_chat_cleared));
+                return true;
+            } else if (id == R.id.action_settings) {
+                startActivity(new Intent(this, AiSettingsActivity.class));
+                return true;
+            }
+            return false;
+        });
+
+        loadHistory();
+        adapter = new ChatAdapter();
+        binding.chatList.setLayoutManager(new LinearLayoutManager(this));
+        binding.chatList.setAdapter(adapter);
+        updateEmptyState();
+
+        binding.sendButton.setOnClickListener(v -> send());
+    }
+
+    @Override
+    public void onDestroy() {
+        saveHistory();
+        super.onDestroy();
+    }
+
+    private void send() {
+        if (awaitingReply) return;
+        String text = binding.chatInput.getText() == null
+                ? "" : binding.chatInput.getText().toString().trim();
+        if (text.isEmpty()) return;
+        if (AiSettings.getApiKey(this).isEmpty()
+                && AiSettings.getBaseUrl(this).contains("api.openai.com")) {
+            SketchwareUtil.toast(getString(R.string.ai_no_api_key));
+            return;
+        }
+
+        binding.chatInput.setText("");
+        messages.add(new Message("user", text));
+        adapter.notifyItemInserted(messages.size() - 1);
+        updateEmptyState();
+        setAwaiting(true);
+        binding.chatList.scrollToPosition(messages.size() - 1);
+
+        AiClient.chat(this, buildRequestMessages(), new AiClient.Callback() {
+            @Override
+            public void onSuccess(@NonNull String content) {
+                if (isFinishing() || isDestroyed()) return;
+                setAwaiting(false);
+                messages.add(new Message("assistant", content));
+                adapter.notifyItemInserted(messages.size() - 1);
+                updateEmptyState();
+                binding.chatList.scrollToPosition(messages.size() - 1);
+            }
+
+            @Override
+            public void onError(@NonNull String message) {
+                if (isFinishing() || isDestroyed()) return;
+                setAwaiting(false);
+                SketchwareUtil.toastError(message, Toast.LENGTH_LONG);
+            }
+        });
+    }
+
+    /** System prompt first, then the persisted conversation. */
+    @NonNull
+    private List<JsonObject> buildRequestMessages() {
+        List<JsonObject> payload = new ArrayList<>();
+        String systemPrompt = AiSettings.getSystemPrompt(this);
+        if (systemPrompt != null && !systemPrompt.isEmpty()) {
+            payload.add(AiClient.message("system", systemPrompt));
+        }
+        for (Message message : messages) {
+            payload.add(AiClient.message(message.role, message.content));
+        }
+        return payload;
+    }
+
+    private void setAwaiting(boolean awaiting) {
+        awaitingReply = awaiting;
+        binding.sendButton.setVisibility(awaiting ? View.GONE : View.VISIBLE);
+        binding.progress.setVisibility(awaiting ? View.VISIBLE : View.GONE);
+    }
+
+    private void updateEmptyState() {
+        binding.emptyText.setVisibility(messages.isEmpty() ? View.VISIBLE : View.GONE);
+    }
+
+    private void loadHistory() {
+        String raw = getSharedPreferences(PREFS_HISTORY, MODE_PRIVATE).getString(KEY_HISTORY, "");
+        if (raw == null || raw.isEmpty()) return;
+        try {
+            JsonArray array = JsonParser.parseString(raw).getAsJsonArray();
+            for (int i = 0; i < array.size(); i++) {
+                JsonObject entry = array.get(i).getAsJsonObject();
+                String role = entry.has("role") ? entry.get("role").getAsString() : "";
+                String content = entry.has("content") ? entry.get("content").getAsString() : "";
+                if (!role.isEmpty() && !content.isEmpty()) {
+                    messages.add(new Message(role, content));
+                }
+            }
+        } catch (JsonSyntaxException | IllegalStateException ignored) {
+            // Corrupt history: start fresh rather than crash.
+        }
+    }
+
+    private void saveHistory() {
+        JsonArray array = new JsonArray();
+        int start = Math.max(0, messages.size() - MAX_HISTORY_MESSAGES);
+        for (int i = start; i < messages.size(); i++) {
+            Message message = messages.get(i);
+            JsonObject entry = new JsonObject();
+            entry.addProperty("role", message.role);
+            entry.addProperty("content", message.content);
+            array.add(entry);
+        }
+        getSharedPreferences(PREFS_HISTORY, MODE_PRIVATE)
+                .edit()
+                .putString(KEY_HISTORY, array.toString())
+                .apply();
+    }
+
+    private static final class Message {
+        final String role;
+        final String content;
+
+        Message(String role, String content) {
+            this.role = role;
+            this.content = content;
+        }
+    }
+
+    private final class ChatAdapter extends RecyclerView.Adapter<ChatAdapter.Holder> {
+
+        @NonNull
+        @Override
+        public Holder onCreateViewHolder(@NonNull android.view.ViewGroup parent, int viewType) {
+            ItemAiMessageBinding itemBinding = ItemAiMessageBinding
+                    .inflate(getLayoutInflater(), parent, false);
+            return new Holder(itemBinding);
+        }
+
+        @Override
+        public void onBindViewHolder(@NonNull Holder holder, int position) {
+            Message message = messages.get(position);
+            boolean isUser = "user".equals(message.role);
+
+            FrameLayout.LayoutParams params = (FrameLayout.LayoutParams)
+                    holder.itemBinding.messageCard.getLayoutParams();
+            params.gravity = isUser ? Gravity.END : Gravity.START;
+            holder.itemBinding.messageCard.setLayoutParams(params);
+
+            if (isUser) {
+                holder.itemBinding.messageCard.setCardBackgroundColor(
+                        ContextCompat.getColor(AssistantActivity.this, R.color.color_accent));
+                holder.itemBinding.messageText.setTextColor(
+                        ContextCompat.getColor(AssistantActivity.this, android.R.color.white));
+                holder.itemBinding.messageText.setText(message.content);
+            } else {
+                holder.itemBinding.messageCard.setCardBackgroundColor(
+                        com.google.android.material.color.MaterialColors.getColor(
+                                holder.itemView,
+                                com.google.android.material.R.attr.colorSurfaceContainerHigh));
+                holder.itemBinding.messageText.setTextColor(
+                        com.google.android.material.color.MaterialColors.getColor(
+                                holder.itemView,
+                                com.google.android.material.R.attr.colorOnSurface));
+                Markwon markwon = Markwon.create(holder.itemView.getContext());
+                markwon.setMarkdown(holder.itemBinding.messageText, message.content);
+            }
+        }
+
+        @Override
+        public int getItemCount() {
+            return messages.size();
+        }
+
+        final class Holder extends RecyclerView.ViewHolder {
+            final ItemAiMessageBinding itemBinding;
+
+            Holder(ItemAiMessageBinding itemBinding) {
+                super(itemBinding.getRoot());
+                this.itemBinding = itemBinding;
+            }
+        }
+    }
+}

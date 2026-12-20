@@ -1,0 +1,126 @@
+package pro.sketchware.ai;
+
+import android.content.Context;
+import android.content.SharedPreferences;
+
+import java.security.SecureRandom;
+
+/**
+ * Persistent configuration for the Generative AI assistant and the
+ * agent-connectivity bridge (base URL, credentials, model, agent port/token).
+ */
+public final class AiSettings {
+
+    private static final String PREFERENCES = "ai_settings";
+    private static final String KEY_BASE_URL = "base_url";
+    private static final String KEY_API_KEY = "api_key";
+    private static final String KEY_MODEL = "model";
+    private static final String KEY_SYSTEM_PROMPT = "system_prompt";
+    private static final String KEY_AGENT_ENABLED = "agent_enabled";
+    private static final String KEY_AGENT_PORT = "agent_port";
+    private static final String KEY_AGENT_TOKEN = "agent_token";
+
+    public static final String DEFAULT_BASE_URL = "https://api.openai.com/v1";
+    public static final String DEFAULT_MODEL = "gpt-4o-mini";
+    public static final int DEFAULT_AGENT_PORT = 8765;
+    private static final String DEFAULT_SYSTEM_PROMPT =
+            "You are an AI assistant built into Sketchware Pro, an Android app builder with a "
+                    + "block-based editor. Answer questions about building apps, Android development, "
+                    + "and using Sketchware Pro. Be concise and helpful.";
+
+    private static final SecureRandom RANDOM = new SecureRandom();
+
+    private AiSettings() {
+    }
+
+    private static SharedPreferences prefs(Context context) {
+        return context.getSharedPreferences(PREFERENCES, Context.MODE_PRIVATE);
+    }
+
+    public static String getBaseUrl(Context context) {
+        String value = prefs(context).getString(KEY_BASE_URL, DEFAULT_BASE_URL);
+        return value == null || value.trim().isEmpty() ? DEFAULT_BASE_URL : value.trim();
+    }
+
+    public static void setBaseUrl(Context context, String value) {
+        prefs(context).edit().putString(KEY_BASE_URL, value.trim()).apply();
+    }
+
+    public static String getApiKey(Context context) {
+        String value = prefs(context).getString(KEY_API_KEY, "");
+        return value == null ? "" : value.trim();
+    }
+
+    public static void setApiKey(Context context, String value) {
+        prefs(context).edit().putString(KEY_API_KEY, value == null ? "" : value.trim()).apply();
+    }
+
+    public static String getModel(Context context) {
+        String value = prefs(context).getString(KEY_MODEL, DEFAULT_MODEL);
+        return value == null || value.trim().isEmpty() ? DEFAULT_MODEL : value.trim();
+    }
+
+    public static void setModel(Context context, String value) {
+        prefs(context).edit().putString(KEY_MODEL, value.trim()).apply();
+    }
+
+    public static String getSystemPrompt(Context context) {
+        String value = prefs(context).getString(KEY_SYSTEM_PROMPT, DEFAULT_SYSTEM_PROMPT);
+        return value == null ? DEFAULT_SYSTEM_PROMPT : value;
+    }
+
+    public static void setSystemPrompt(Context context, String value) {
+        prefs(context).edit().putString(KEY_SYSTEM_PROMPT, value).apply();
+    }
+
+    public static boolean isAgentEnabled(Context context) {
+        return prefs(context).getBoolean(KEY_AGENT_ENABLED, false);
+    }
+
+    public static void setAgentEnabled(Context context, boolean enabled) {
+        prefs(context).edit().putBoolean(KEY_AGENT_ENABLED, enabled).apply();
+    }
+
+    public static int getAgentPort(Context context) {
+        int port = prefs(context).getInt(KEY_AGENT_PORT, DEFAULT_AGENT_PORT);
+        return port > 0 && port <= 65535 ? port : DEFAULT_AGENT_PORT;
+    }
+
+    public static void setAgentPort(Context context, int port) {
+        prefs(context).edit().putInt(KEY_AGENT_PORT, port).apply();
+    }
+
+    /**
+     * Returns the agent bearer token, generating and persisting one on first use.
+     */
+    public static String getAgentToken(Context context) {
+        SharedPreferences p = prefs(context);
+        String token = p.getString(KEY_AGENT_TOKEN, "");
+        if (token == null || token.isEmpty()) {
+            token = generateToken();
+            p.edit().putString(KEY_AGENT_TOKEN, token).apply();
+        }
+        return token;
+    }
+
+    public static void setAgentToken(Context context, String token) {
+        prefs(context).edit().putString(KEY_AGENT_TOKEN, token).apply();
+    }
+
+    public static String regenerateAgentToken(Context context) {
+        String token = generateToken();
+        prefs(context).edit().putString(KEY_AGENT_TOKEN, token).apply();
+        return token;
+    }
+
+    private static String generateToken() {
+        byte[] bytes = new byte[16];
+        RANDOM.nextBytes(bytes);
+        StringBuilder sb = new StringBuilder(bytes.length * 2);
+        for (byte b : bytes) {
+            sb.append(Character.forDigit((b >> 4) & 0xF, 16));
+            sb.append(Character.forDigit(b & 0xF, 16));
+        }
+        return sb.toString();
+    }
+}

@@ -1,0 +1,110 @@
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version tag to release (e.g. v7.2.0)"
+        required: true
+        type: string
+      version_code:
+        description: "Android versionCode (optional, defaults to 150)"
+        required: false
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Build and publish release
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          lfs: true
+
+      - name: Validate version tag
+        env:
+          VERSION: ${{ inputs.version }}
+          VERSION_CODE: ${{ inputs.version_code }}
+        run: |
+          if [[ ! "$VERSION" =~ ^v[0-9]+\.[0-9]+\.[0-9]+([.-][0-9A-Za-z.-]+)?$ ]]; then
+            echo "::error::Invalid version '$VERSION' — expected a tag like v7.2.0"
+            exit 1
+          fi
+          if [ -n "$VERSION_CODE" ] && [[ ! "$VERSION_CODE" =~ ^[0-9]+$ ]]; then
+            echo "::error::version_code must be a number, got '$VERSION_CODE'"
+            exit 1
+          fi
+          if git ls-remote --exit-code --tags origin "refs/tags/$VERSION" >/dev/null 2>&1; then
+            echo "::error::Tag '$VERSION' already exists on origin"
+            exit 1
+          fi
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v5
+        with:
+          java-version: 17
+          distribution: temurin
+
+      - name: Set environmental variables
+        shell: bash
+        env:
+          JSON_CONTENT: ${{ secrets.GOOGLE_SERVICES_JSON }}
+        if: ${{ env.JSON_CONTENT != '' }}
+        run: |
+          printf 'GOOGLE_SERVICES_JSON<<EOF\n%s\nEOF\n' "$JSON_CONTENT" >> $GITHUB_ENV
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v5
+
+      - name: Build split release APKs
+        env:
+          SKETCHUB_API_KEY: ${{ secrets.SKETCHUB_API_KEY }}
+          VERSION: ${{ inputs.version }}
+          VERSION_CODE: ${{ inputs.version_code }}
+        run: |
+          ARGS=(-PsplitAbis "-PversionName=$VERSION")
+          if [ -n "$VERSION_CODE" ]; then
+            ARGS+=("-PversionCode=$VERSION_CODE")
+          fi
+          gradle assembleRelease "${ARGS[@]}"
+
+      - name: Rename APKs
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          cd app/build/outputs/apk/release
+          echo "::notice::APK outputs: $(ls -1 | tr '\n' ' ')"
+          failed=0
+          for abi in armeabi-v7a arm64-v8a; do
+            src=$(find . -maxdepth 1 -type f -name "*${abi}*.apk" -printf '%f\n' | head -n 1)
+            if [ -z "$src" ]; then
+              echo "::error::No ${abi} APK found. Directory contains: $(ls -1 | tr '\n' ' ')"
+              failed=1
+              continue
+            fi
+            mv "$src" "Sketchware-Pro-$VERSION-$abi.apk" || failed=1
+            echo "renamed $src -> Sketchware-Pro-$VERSION-$abi.apk"
+          done
+          if [ "$failed" -ne 0 ]; then
+            exit 1
+          fi
+          ls -la *.apk
+
+      - name: Create tag and GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ inputs.version }}
+        run: |
+          git tag "$VERSION"
+          git push origin "$VERSION"
+          gh release create "$VERSION" \
+            app/build/outputs/apk/release/*.apk \
+            --title "$VERSION" \
+            --generate-notes

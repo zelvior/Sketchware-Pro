@@ -1,0 +1,187 @@
+import org.gradle.api.attributes.java.TargetJvmEnvironment
+
+def secrets = System.getenv("GOOGLE_SERVICES_JSON")
+
+apply plugin: "com.android.application"
+apply plugin: "com.google.gms.google-services"
+apply plugin: "com.google.firebase.crashlytics"
+
+android {
+    compileSdk = 37
+
+    def gitCommitHash = providers.exec {
+        commandLine("git", "rev-parse", "HEAD")
+        ignoreExitValue = true
+    }.standardOutput.asText.get().trim()
+
+    defaultConfig {
+        applicationId = "pro.sketchware"
+        namespace = "pro.sketchware"
+        //noinspection ExpiredTargetSdkVersion since we don't target getting Sketchware Pro on Google Play.
+        targetSdk = 28
+        minSdk = 24
+        // Overridable by the release workflow: -PversionCode=151 -PversionName=v7.2.0
+        versionCode = project.hasProperty("versionCode")
+                ? project.property("versionCode").toInteger()
+                : 150
+        versionName = project.hasProperty("versionName")
+                ? project.property("versionName").toString()
+                : "v7.1.0"
+
+        buildConfigField("String", "GIT_HASH", "\"${gitCommitHash}\"")
+
+        buildConfigField("String", "SKETCHUB_API_KEY", "\"${System.getenv("SKETCHUB_API_KEY")}\"")
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+            signingConfig = signingConfigs.debug
+        }
+        // R8 shrinking is required at minSdk 24: several bundled JVM jars (guava-jre,
+        // bundletool, kotlinc-android, log4j-core) contain MethodHandle.invoke call sites
+        // that D8 refuses to dex below API 26 unless unused code is stripped first.
+        // proguard-rules.pro uses -dontobfuscate, so this is shrink-only (names preserved).
+        debug {
+            minifyEnabled = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+        }
+    }
+
+    // ABI splits for GitHub Releases (armeabi-v7a + arm64-v8a);
+    // enabled only for release builds via -PsplitAbis.
+    if (project.hasProperty("splitAbis")) {
+        splits {
+            abi {
+                enable true
+                reset()
+                include "armeabi-v7a", "arm64-v8a"
+                universalApk false
+            }
+        }
+    }
+
+    packaging {
+        resources.excludes += "license/*"
+        resources.excludes += "META-INF/DEPENDENCIES"
+        resources.pickFirsts += "api_database/*"
+    }
+
+    compileOptions {
+        coreLibraryDesugaringEnabled = true
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+
+    signingConfigs {
+        debug {
+            storeFile = file("../testkey.keystore")
+            storePassword = "testkey"
+            keyAlias = "testkey"
+            keyPassword = "testkey"
+        }
+    }
+
+    buildFeatures {
+        viewBinding = true
+        buildConfig = true
+    }
+
+
+    lint {
+        checkReleaseBuilds = false
+        abortOnError = false
+    }
+
+    configurations.implementation {
+        exclude group: 'javax.inject', module: 'javax.inject'
+        exclude group: "org.jetbrains.kotlin", module: "kotlin-scripting-compiler-embeddable"
+        exclude group: "org.jetbrains.kotlin", module: "kotlin-scripting-common"
+        exclude group: "org.jetbrains.kotlin", module: "kotlin-scripting-jvm"
+        exclude group: "org.jetbrains.kotlin", module: "kotlin-script-runtime"
+    }
+}
+
+configurations.configureEach { configuration ->
+    if (!configuration.name.toLowerCase().contains("lint")) {
+        configuration.exclude group: "xmlpull", module: "xmlpull"
+        configuration.exclude group: "net.sf.kxml", module: "kxml2"
+    }
+    // bundletool is compiled against guava-jre (where Predicate extends java.util.function.Predicate);
+    // without preferring jreRuntimeElements, guava-android wins and throws IncompatibleClassChangeError at runtime.
+    configuration.resolutionStrategy.force "com.google.guava:guava:33.6.0-jre"
+    configuration.resolutionStrategy.capabilitiesResolution.withCapability("com.google.guava:guava") {
+        def jre = candidates.find { it.variantName.startsWith("jre") }
+        if (jre != null) {
+            select(jre)
+        }
+    }
+}
+
+dependencies {
+    implementation fileTree(dir: "libs", include: ["*.jar", "*.aar"])
+
+    implementation libs.bundles.ui
+
+    implementation libs.bundles.image
+
+    implementation platform(libs.sora.editor)
+    implementation libs.bundles.editor.and.lang
+
+    implementation libs.bundles.coil
+
+    implementation libs.bundles.bundletool
+    implementation(libs.sdklib) {
+        exclude group: "com.intellij", module: "annotations"
+    }
+
+    implementation libs.bundles.shrinker
+    implementation libs.zipalign.java
+    implementation libs.apksig
+    implementation libs.conscrypt.android
+    implementation libs.androidsvg
+
+    implementation libs.asm
+    implementation libs.stringfog.core
+    implementation libs.stringfog.interface
+    implementation libs.stringfog.xor
+
+    implementation libs.gson
+    implementation libs.scpkix.jdk15on
+
+    implementation libs.markwon
+
+    implementation libs.bundles.networking
+
+    implementation libs.ecj
+
+    implementation libs.bundles.kotlin.compiler
+    compileOnly libs.kotlin.compiler
+
+    implementation libs.dependencyresolver
+    implementation libs.filepicker
+
+    implementation libs.libsu
+    implementation libs.libadb
+    implementation libs.insetter
+
+    implementation("com.google.guava:guava:33.6.0-jre") {
+        attributes {
+            attribute(TargetJvmEnvironment.TARGET_JVM_ENVIRONMENT_ATTRIBUTE,
+                    objects.named(TargetJvmEnvironment, TargetJvmEnvironment.STANDARD_JVM))
+        }
+    }
+
+    implementation(libs.javaparser.symbol.solver) {
+        exclude group: "com.google.guava", module: "guava"
+    }
+
+    implementation platform(libs.firebase.bom)
+    implementation libs.bundles.firebase
+
+    coreLibraryDesugaring libs.desugar.jdk.libs.nio
+}
+
+apply from: "$rootDir/gradle/custom-tasks.gradle"
+
