@@ -46,6 +46,7 @@ public class AssistantActivity extends BaseAppCompatActivity {
     private boolean agentMode;
     private volatile boolean stopRequested;
     private java.util.concurrent.ExecutorService agentExecutor;
+    private String sc_id;
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
