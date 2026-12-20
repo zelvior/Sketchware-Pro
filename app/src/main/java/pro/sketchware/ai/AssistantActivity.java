@@ -329,6 +329,7 @@ public class AssistantActivity extends BaseAppCompatActivity {
                 Markwon markwon = Markwon.create(holder.itemView.getContext());
                 markwon.setMarkdown(holder.itemBinding.messageText, message.content);
             }
+        }
 
         @Override
         public int getItemCount() {
