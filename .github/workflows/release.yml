@@ -80,8 +80,21 @@ jobs:
           VERSION: ${{ inputs.version }}
         run: |
           cd app/build/outputs/apk/release
-          mv app-release-armeabi-v7a.apk "Sketchware-Pro-$VERSION-armeabi-v7a.apk"
-          mv app-release-arm64-v8a.apk "Sketchware-Pro-$VERSION-arm64-v8a.apk"
+          echo "::notice::APK outputs: $(ls -1 | tr '\n' ' ')"
+          failed=0
+          for abi in armeabi-v7a arm64-v8a; do
+            src=$(find . -maxdepth 1 -type f -name "*${abi}*.apk" -printf '%f\n' | head -n 1)
+            if [ -z "$src" ]; then
+              echo "::error::No ${abi} APK found. Directory contains: $(ls -1 | tr '\n' ' ')"
+              failed=1
+              continue
+            fi
+            mv "$src" "Sketchware-Pro-$VERSION-$abi.apk" || failed=1
+            echo "renamed $src -> Sketchware-Pro-$VERSION-$abi.apk"
+          done
+          if [ "$failed" -ne 0 ]; then
+            exit 1
+          fi
           ls -la *.apk
 
       - name: Create tag and GitHub Release
