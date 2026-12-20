@@ -50,6 +50,24 @@ Sketchware Pro can expose a local **Agent Bridge** so external AI agents (script
   }
   ```
 
+## Stanley AI Agent & App Builder
+
+Sketchware Pro features **Stanley**, an advanced in-app AI coding agent (Claude-Code-style) capable of building complete apps and executing complex tasks entirely through natural language prompts.
+
+### Key Capabilities
+- **Universal In-App Access**: Access Stanley instantly from anywhere in the app, including `DesignActivity` and `LogicEditorActivity` via toolbar and menu options.
+- **Three Execution Modes**:
+  - `normal`: Standard interactive mode with user confirmation prompts for tool actions.
+  - `plan`: Formulates structured implementation plans before executing project modifications.
+  - `plan_bypass`: **DANGEROUS** autonomous mode executing tools and mutations swiftly without prompting.
+- **Library & App Building Tools**:
+  - `install_library`: Installs local libraries/JARs from URLs, Maven coordinates (`g:a:v`), or searches for known library names (Gson, Retrofit, OkHttp, Picasso, Glide, Fastjson).
+  - `create_project`: Initializes new Sketchware projects and manifests.
+  - `add_component` & `add_block`: Adds UI views, components, and event logic blocks.
+  - `enable_library` & `backend_call`: Integrates cloud backends (Supabase, Neon, Postgres, SheetDB, Firebase, GitHub).
+  - `run_build`: Triggers build pipelines to compile APKs.
+- **Sharp System Prompt**: Fully aware of Sketchware Pro architecture (`BlockBean`, `ViewBean`, `ComponentBean`, `EventBean`, `sc_id`), local libraries, and build workflows.
+
 The bridge is opt-in, displays an ongoing notification while active, and can be turned off at any time from settings.
 
 ## Preloaded Resources
