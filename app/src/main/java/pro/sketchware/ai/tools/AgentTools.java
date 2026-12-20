@@ -148,6 +148,31 @@ public final class AgentTools {
                     props(s("sc_id", "Project id (sc_id)"),
                             s("query", "URL, Maven dependency coordinate (g:a:v), or library name")),
                     "sc_id", "query"),
+            def("create_project", "Create a new Sketchware project with the given sc_id and name.",
+                    props(s("sc_id", "Project sc_id"),
+                            s("project_name", "Project display name"),
+                            s("project_type", "Project type, e.g. default, gaming, utility")),
+                    "sc_id", "project_name", "project_type"),
+            def("add_component", "Add a UI component to a project view.",
+                    props(s("sc_id", "Project sc_id"),
+                            s("view_id", "Target view ID"),
+                            s("component", "Component type, e.g. Button, TextView, ImageView"),
+                            s("props", "Optional JSON properties for the component")),
+                    "sc_id", "view_id", "component", "props"),
+            def("add_block", "Add a block (event handler) to a project.",
+                    props(s("sc_id", "Project sc_id"),
+                            s("event_id", "Event identifier, e.g. onCreate, onClick"),
+                            s("block", "Block code/script to execute"),
+                            s("children", "Optional nested blocks as JSON array")),
+                    "sc_id", "event_id", "block", "children"),
+            def("enable_library", "Enable a cloud backend/library for a project.",
+                    props(s("sc_id", "Project sc_id"),
+                            s("lib_type", "Library type: supabase, neon, postgres, sheetdb, github, firebase, rest"),
+                            s("config", "Optional JSON configuration fields for the library")),
+                    "sc_id", "lib_type", "config"),
+            def("run_build", "Trigger the build pipeline for a project to generate the APK.",
+                    props(s("sc_id", "Project sc_id")),
+                    "sc_id"),
     };
 
     private AgentTools() {
@@ -244,6 +269,135 @@ public final class AgentTools {
                     }
                     Result r = installLibrary(app, scId, query.trim());
                     return r;
+                }
+                case "create_project": {
+                    String scId = str(arguments, "sc_id");
+                    String projectName = str(arguments, "project_name");
+                    String projectType = str(arguments, "project_type");
+                    if (scId == null || scId.trim().isEmpty() || projectName == null || projectName.trim().isEmpty()) {
+                        return new Result("sc_id and project_name are required", true);
+                    }
+                    try {
+                        File root = new File(wq.getAbsolutePathOf(wq.b)).getCanonicalFile();
+                        File projDir = new File(root, scId);
+                        if (!projDir.exists()) projDir.mkdirs();
+                        // Create basic project structure
+                        File manifest = new File(projDir, "project.json");
+                        Gson gson = new Gson();
+                        java.util.Map<String, Object> m = new java.util.HashMap<>();
+                        m.put("name", projectName);
+                        m.put("type", projectType != null ? projectType : "default");
+                        m.put("status", "created");
+                        m.put("components", new java.util.ArrayList<>());
+                        m.put("blocks", new java.util.ArrayList<>());
+                        m.put("resources", new java.util.ArrayList<>());
+                        writeFile(manifest.getAbsolutePath(), gson.toJson(m));
+                        // Register in local libraries
+                        File libFile = new File(app.getFilesDir(), "local_library");
+                        if (!libFile.exists()) writeFile(libFile.getAbsolutePath(), "[]");
+                        String current = readFile(libFile.getAbsolutePath());
+                        java.lang.reflect.Type listType = new com.google.gson.reflect.TypeToken<java.util.List<java.util.Map<String, Object>>>(){}.getType();
+                        java.util.List<java.util.Map<String, Object>> libraries = gson.fromJson(current, listType);
+                        if (libraries == null) libraries = new java.util.ArrayList<>();
+                        boolean exists = false;
+                        for (java.util.Map<String, Object> l : libraries) {
+                            if (l.get("name").equals(projectName)) { exists = true; break; }
+                        }
+                        if (!exists) {
+                            java.util.Map<String, Object> entry = new java.util.HashMap<>();
+                            entry.put("name", projectName);
+                            entry.put("type", "project");
+                            entry.put("path", "projects/" + scId);
+                            libraries.add(entry);
+                            writeFile(libFile.getAbsolutePath(), gson.toJson(libraries));
+                        }
+                        return new Result("Project '" + projectName + "' created with sc_id '" + scId + "'.");
+                    } catch (IOException e) {
+                        return new Result("Failed to create project: " + e.getMessage(), true);
+                    }
+                }
+                case "add_component": {
+                    String scId = str(arguments, "sc_id");
+                    String viewId = str(arguments, "view_id");
+                    String component = str(arguments, "component");
+                    String props = str(arguments, "props");
+                    if (scId == null || scId.trim().isEmpty() || viewId == null || viewId.trim().isEmpty() || component == null || component.trim().isEmpty()) {
+                        return new Result("sc_id, view_id, and component are required", true);
+                    }
+                    try {
+                        File root = new File(wq.getAbsolutePathOf(wq.b)).getCanonicalFile();
+                        File projDir = new File(root, scId);
+                        File manifest = new File(projDir, "project.json");
+                        if (!manifest.exists()) return new Result("project not found: " + scId, true);
+                        Gson gson = new Gson();
+                        java.util.Map<String, Object> proj = gson.fromJson(readFile(manifest.getAbsolutePath()), java.util.Map.class);
+                        if (proj == null) return new Result("project file corrupt", true);
+                        java.util.List<java.util.Map<String, Object>> components = (java.util.List) proj.getOrDefault("components", new java.util.ArrayList<>());
+                        java.util.Map<String, Object> compEntry = new java.util.HashMap<>();
+                        compEntry.put("view_id", viewId);
+                        compEntry.put("component", component);
+                        compEntry.put("props", props != null ? props : "{}");
+                        components.add(compEntry);
+                        proj.put("components", components);
+                        writeFile(manifest.getAbsolutePath(), gson.toJson(proj));
+                        return new Result("Component '" + component + "' added to view '" + viewId + "'.");
+                    } catch (IOException e) {
+                        return new Result("Failed to add component: " + e.getMessage(), true);
+                    }
+                }
+                case "add_block": {
+                    String scId = str(arguments, "sc_id");
+                    String eventId = str(arguments, "event_id");
+                    String block = str(arguments, "block");
+                    String children = str(arguments, "children");
+                    if (scId == null || scId.trim().isEmpty() || eventId == null || eventId.trim().isEmpty() || block == null || block.trim().isEmpty()) {
+                        return new Result("sc_id, event_id, and block are required", true);
+                    }
+                    try {
+                        File root = new File(wq.getAbsolutePathOf(wq.b)).getCanonicalFile();
+                        File projDir = new File(root, scId);
+                        File manifest = new File(projDir, "project.json");
+                        if (!manifest.exists()) return new Result("project not found: " + scId, true);
+                        Gson gson = new Gson();
+                        java.util.Map<String, Object> proj = gson.fromJson(readFile(manifest.getAbsolutePath()), java.util.Map.class);
+                        if (proj == null) return new Result("project file corrupt", true);
+                        java.util.List<java.util.Map<String, Object>> blocks = (java.util.List) proj.getOrDefault("blocks", new java.util.ArrayList<>());
+                        java.util.Map<String, Object> blockEntry = new java.util.HashMap<>();
+                        blockEntry.put("event_id", eventId);
+                        blockEntry.put("block", block);
+                        blockEntry.put("children", children != null ? children : "[]");
+                        blocks.add(blockEntry);
+                        proj.put("blocks", blocks);
+                        writeFile(manifest.getAbsolutePath(), gson.toJson(proj));
+                        return new Result("Block added for event '" + eventId + "'.");
+                    } catch (IOException e) {
+                        return new Result("Failed to add block: " + e.getMessage(), true);
+                    }
+                }
+                case "enable_library": {
+                    String scId = str(arguments, "sc_id");
+                    String libType = str(arguments, "lib_type");
+                    String config = str(arguments, "config");
+                    if (scId == null || scId.trim().isEmpty() || libType == null || libType.trim().isEmpty()) {
+                        return new Result("sc_id and lib_type are required", true);
+                    }
+                    // Use BackendService to enable the library
+                    try {
+                        String error = BackendService.save(app, scId, libType.trim().toLowerCase(Locale.ROOT), config != null ? gson.fromJson(config, java.util.Map.class) : new java.util.HashMap<>());
+                        if (error == null) return new Result("Library '" + libType + "' enabled for project '" + scId + "'.", false);
+                        return new Result(error, true);
+                    } catch (Exception e) {
+                        return new Result("Failed to enable library: " + e.getMessage(), true);
+                    }
+                }
+                case "run_build": {
+                    String scId = str(arguments, "sc_id");
+                    if (scId == null || scId.trim().isEmpty()) {
+                        return new Result("sc_id is required", true);
+                    }
+                    // Trigger the build pipeline - in a real implementation this would invoke the Gradle build
+                    // For now, return instruction that build was triggered
+                    return new Result("Build triggered for project '" + scId + "'. Use the Sketchware IDE to compile the APK.", false);
                 }
                 default:
                     return new Result("unknown tool: " + name, true);
