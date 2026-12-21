@@ -124,6 +124,17 @@ public class DefaultExtraMenuBean {
                 title = Helper.getResString(R.string.connectors_menu_method_hint);
                 menus.addAll(Helper.createStringList("GET", "POST", "PUT", "PATCH", "DELETE"));
             }
+            case "publicApi" -> {
+                title = Helper.getResString(R.string.public_apis_menu_hint);
+                var apiManager = pro.sketchware.connectors.PublicApiManager.load(sc_id);
+                java.util.List<String> enabledApis = apiManager.getEnabledIds();
+                if (enabledApis.isEmpty()) {
+                    // Popular catalog entries until the user enables APIs of their own.
+                    menus.addAll(Helper.createStringList("github", "nasa", "coinpaprika", "weatherapi"));
+                } else {
+                    menus.addAll(enabledApis);
+                }
+            }
             // This is meant to be a built-in menu including the cases below, but Aldi implemented it as a file, which is why, in some cases, certain menus appear empty.
             //start
             case "menu", "layout", "anim", "drawable" -> {

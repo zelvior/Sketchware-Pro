@@ -37,13 +37,14 @@ public final class ConnectorCodegen {
      * @param manager       per-project connector state
      */
     public static void writeToJavaSourceDir(@NonNull File javaFilesPath, @NonNull ConnectorManager manager) throws IOException {
+        PublicApiManager publicApis = PublicApiManager.load(manager.getProjectId());
         byte[] buildKey = SecureVault.newBuildKey();
         File packageDir = new File(javaFilesPath, RUNTIME_PACKAGE_PATH);
         Files.createDirectories(packageDir.toPath());
         Files.writeString(new File(packageDir, CREDENTIALS_CLASS_NAME + ".java").toPath(),
-                generateSecureCredentials(manager, buildKey), StandardCharsets.UTF_8);
+                generateSecureCredentials(manager, publicApis, buildKey), StandardCharsets.UTF_8);
         Files.writeString(new File(packageDir, CONNECTORS_CLASS_NAME + ".java").toPath(),
-                generateCloudConnectors(manager), StandardCharsets.UTF_8);
+                generateCloudConnectors(manager, publicApis), StandardCharsets.UTF_8);
         Files.writeString(new File(packageDir, "CloudClient.java").toPath(),
                 generateCloudClient(), StandardCharsets.UTF_8);
     }
@@ -53,7 +54,9 @@ public final class ConnectorCodegen {
     // ------------------------------------------------------------------
 
     @NonNull
-    private static String generateSecureCredentials(@NonNull ConnectorManager manager, @NonNull byte[] buildKey) {
+    private static String generateSecureCredentials(@NonNull ConnectorManager manager,
+                                                    @NonNull PublicApiManager publicApis,
+                                                    @NonNull byte[] buildKey) {
         StringBuilder slots = new StringBuilder();
         StringBuilder entries = new StringBuilder();
         int slot = 0;
@@ -62,14 +65,14 @@ public final class ConnectorCodegen {
             if (connector == null) continue;
             Map<String, String> values = manager.getResolvedValues(connectorId);
             for (Map.Entry<String, String> entry : values.entrySet()) {
-                String sealed = SecureVault.obfuscateForBuild(entry.getValue(), buildKey, slot);
-                String partA = sealed.substring(0, sealed.length() / 2);
-                String partB = sealed.substring(sealed.length() / 2);
-                slots.append("        putSlot(").append(slot).append(", \"")
-                        .append(partA).append("\", \"").append(partB).append("\");\n");
-                entries.append("        putEntry(\"").append(connectorId).append("\", \"")
-                        .append(entry.getKey()).append("\", ").append(slot).append(");\n");
-                slot++;
+                appendSealedEntry(slots, entries, connectorId + "." + entry.getKey(),
+                        entry.getValue(), buildKey, slot++);
+            }
+        }
+        for (String apiId : publicApis.getEnabledIds()) {
+            String auth = publicApis.getAuthValue(apiId);
+            if (!auth.isEmpty()) {
+                appendSealedEntry(slots, entries, "api_" + apiId + ".auth", auth, buildKey, slot++);
             }
         }
         if (slot == 0) {
@@ -190,6 +193,24 @@ public final class ConnectorCodegen {
                 + "}\n";
     }
 
+    private static void appendSealedEntry(@NonNull StringBuilder slots,
+                                          @NonNull StringBuilder entries,
+                                          @NonNull String key,
+                                          @NonNull String value,
+                                          @NonNull byte[] buildKey,
+                                          int slot) {
+        String sealed = SecureVault.obfuscateForBuild(value, buildKey, slot);
+        String partA = sealed.substring(0, sealed.length() / 2);
+        String partB = sealed.substring(sealed.length() / 2);
+        slots.append("        putSlot(").append(slot).append(", \"")
+                .append(partA).append("\", \"").append(partB).append("\");\n");
+        int split = key.lastIndexOf('.');
+        String service = key.substring(0, split);
+        String field = key.substring(split + 1);
+        entries.append("        putEntry(\"").append(service).append("\", \"")
+                .append(field).append("\", ").append(slot).append(");\n");
+    }
+
     private static String bytesLiteral(byte[] bytes) {
         StringBuilder sb = new StringBuilder();
         for (int i = 0; i < bytes.length; i++) {
@@ -204,8 +225,15 @@ public final class ConnectorCodegen {
     // ------------------------------------------------------------------
 
     @NonNull
-    private static String generateCloudConnectors(@NonNull ConnectorManager manager) {
+    private static String generateCloudConnectors(@NonNull ConnectorManager manager, @NonNull PublicApiManager publicApis) {
         StringBuilder services = new StringBuilder();
+        StringBuilder publicApisInit = new StringBuilder();
+        for (String apiId : publicApis.getEnabledIds()) {
+            PublicApiCatalog.PublicApi api = PublicApiCatalog.byId(apiId);
+            if (api == null || api.host == null || api.host.isEmpty()) continue;
+            publicApisInit.append("        PUBLIC_APIS.put(\"").append(apiId).append("\", \"")
+                    .append(escape(api.host)).append("\");\n");
+        }
         for (String connectorId : manager.getEnabledIds()) {
             ConnectorCatalog.Connector connector = ConnectorCatalog.byId(connectorId);
             if (connector == null || !manager.isConfigured(connectorId)) continue;
@@ -270,12 +298,14 @@ public final class ConnectorCodegen {
                 + "    }\n"
                 + "\n"
                 + "    private static final Map<String, ServiceDef> SERVICES = new HashMap<>();\n"
+                + "    private static final Map<String, String> PUBLIC_APIS = new HashMap<>();\n"
                 + "    private static final Map<String, Object[]> RESPONSES = new ConcurrentHashMap<>();\n"
                 + "    private static final ExecutorService POOL = Executors.newCachedThreadPool();\n"
                 + "    private static final Handler MAIN = new Handler(Looper.getMainLooper());\n"
                 + "\n"
                 + "    static {\n"
                 + services
+                + publicApisInit
                 + "    }\n"
                 + "\n"
                 + "    private CloudConnectors() {\n"
@@ -394,6 +424,43 @@ public final class ConnectorCodegen {
                 + "        String error = \"\";\n"
                 + "    }\n"
                 + "\n"
+                + "    public static void callPublic(final String apiId, final String method, final String path,\n"
+                + "                                  final String bodyJson, final String tag, final Callback callback) {\n"
+                + "        POOL.execute(new Runnable() {\n"
+                + "            @Override\n"
+                + "            public void run() {\n"
+                + "                String host = PUBLIC_APIS.get(apiId);\n"
+                + "                final Result result;\n"
+                + "                if (host == null || host.isEmpty()) {\n"
+                + "                    result = new Result();\n"
+                + "                    result.status = -1;\n"
+                + "                    result.error = \"Public API not enabled in this project: \" + apiId;\n"
+                + "                } else {\n"
+                + "                    String auth = SecureCredentials.get(\"api_\" + apiId, \"auth\");\n"
+                + "                    String base = host.startsWith(\"http\") ? host : \"https://\" + host;\n"
+                + "                    String[][] headers = auth == null || auth.isEmpty()\n"
+                + "                            ? new String[][] { new String[] {\"\", \"\"} }\n"
+                + "                            : new String[][] { new String[] {\"Authorization\", auth} };\n"
+                + "                    result = execute(new ServiceDef(base, headers), method, path, bodyJson, null, false);\n"
+                + "                }\n"
+                + "                store(tag, result);\n"
+                + "                if (callback != null) {\n"
+                + "                    MAIN.post(new Runnable() {\n"
+                + "                        @Override\n"
+                + "                        public void run() {\n"
+                + "                            callback.done(tag, result.status, result.ok, result.body, result.error);\n"
+                + "                        }\n"
+                + "                    });\n"
+                + "                }\n"
+                + "            }\n"
+                + "        });\n"
+                + "    }\n"
+                + "\n"
+                + "    public static String publicApiUrl(String apiId) {\n"
+                + "        String host = PUBLIC_APIS.get(apiId);\n"
+                + "        return host == null ? \"\" : (host.startsWith(\"http\") ? host : \"https://\" + host);\n"
+                + "    }\n"
+                + "\n"
                 + "    private static void store(String tag, Result result) {\n"
                 + "        if (tag != null && !tag.isEmpty()) {\n"
                 + "            RESPONSES.put(tag, new Object[] {result.status, result.ok, result.body, result.error});\n"
@@ -402,14 +469,20 @@ public final class ConnectorCodegen {
                 + "\n"
                 + "    private static Result execute(String service, String method, String path,\n"
                 + "                                  String bodyJson, String filePath, boolean multipart) {\n"
+                + "        ServiceDef def = SERVICES.get(service);\n"
+                + "        if (def == null) {\n"
+                + "            Result result = new Result();\n"
+                + "            result.error = \"Connector not enabled: \" + service;\n"
+                + "            return result;\n"
+                + "        }\n"
+                + "        return execute(def, method, path, bodyJson, filePath, multipart);\n"
+                + "    }\n"
+                + "\n"
+                + "    private static Result execute(ServiceDef def, String method, String path,\n"
+                + "                                  String bodyJson, String filePath, boolean multipart) {\n"
                 + "        Result result = new Result();\n"
                 + "        HttpURLConnection connection = null;\n"
                 + "        try {\n"
-                + "            ServiceDef def = SERVICES.get(service);\n"
-                + "            if (def == null) {\n"
-                + "                result.error = \"Connector not enabled: \" + service;\n"
-                + "                return result;\n"
-                + "            }\n"
                 + "            String base = resolve(def.baseUrl);\n"
                 + "            String target = path == null || path.isEmpty() ? base\n"
                 + "                    : (base + (path.startsWith(\"/\") || base.endsWith(\"/\") ? \"\" : \"/\") + path);\n"

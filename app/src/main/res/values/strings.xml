@@ -214,6 +214,16 @@ You must enter the API key to operate the map normally."</string>
     <string name="connectors_status_off">OFF</string>
     <string name="connectors_menu_service_hint">Select a cloud service</string>
     <string name="connectors_menu_method_hint">Select an HTTP method</string>
+    <string name="public_apis_title">Public APIs</string>
+    <string name="public_apis_search_hint">Search 2800+ public APIs</string>
+    <string name="public_apis_empty_hint">The full public-apis.org catalog ships inside the app.\nSearch above, or enable APIs to use them from the Cloud blocks.</string>
+    <string name="public_apis_enabled_header">Enabled in this project</string>
+    <string name="public_apis_results_header">Search results</string>
+    <string name="public_apis_auth_hint">Auth header value (sent as Authorization)</string>
+    <string name="public_apis_configure_auth">Set auth token</string>
+    <string name="public_apis_docs">Open documentation</string>
+    <string name="public_apis_menu_hint">Select a public API</string>
+    <string name="connectors_public_apis">Public APIs</string>
     <string name="design_manager_image_description_guide_add_image">"If you add an image here
  You can use it as an Icon or ImageView"</string>
     <string name="design_manager_image_hint_enter_image_name">Enter image name</string>

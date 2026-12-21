@@ -35,6 +35,8 @@ public class ConnectorsActivity extends BaseAppCompatActivity
 
     public static final String EXTRA_SC_ID = "sc_id";
 
+    private static final int MENU_PUBLIC_APIS = 100;
+
     private ActivityConnectorsBinding binding;
     private ConnectorManager manager;
     private ConnectorsAdapter adapter;
@@ -68,6 +70,24 @@ public class ConnectorsActivity extends BaseAppCompatActivity
     @Override
     public void onConnectorClicked(@NonNull ConnectorCatalog.Connector connector) {
         showConfigureDialog(connector);
+    }
+
+    @Override
+    public boolean onCreateOptionsMenu(android.view.Menu menu) {
+        menu.add(0, MENU_PUBLIC_APIS, 0, R.string.connectors_public_apis)
+                .setShowAsAction(android.view.MenuItem.SHOW_AS_ACTION_NEVER);
+        return true;
+    }
+
+    @Override
+    public boolean onOptionsItemSelected(android.view.MenuItem item) {
+        if (item.getItemId() == MENU_PUBLIC_APIS) {
+            Intent intent = new Intent(this, PublicApisActivity.class);
+            intent.putExtra(EXTRA_SC_ID, sc_id);
+            startActivity(intent);
+            return true;
+        }
+        return super.onOptionsItemSelected(item);
     }
 
     @Override

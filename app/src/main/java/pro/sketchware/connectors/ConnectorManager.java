@@ -154,6 +154,12 @@ public final class ConnectorManager {
         }
     }
 
+    /** The project id this manager is bound to (used by the code generator). */
+    @NonNull
+    public String getProjectId() {
+        return sc_id;
+    }
+
     private static String valueKey(String connectorId, String fieldId) {
         return connectorId + "." + fieldId;
     }

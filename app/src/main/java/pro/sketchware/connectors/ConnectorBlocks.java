@@ -46,11 +46,11 @@ public final class ConnectorBlocks {
 
         add(list, "cloudUpload", " ",
                 "cloud %m.cloudService upload file %s to path %s tag %s",
-                "pro.sketchware.cloud.CloudConnectors.upload(\"%1$s\", %2$s, %3$s, %4$s);");
+                "pro.sketchware.cloud.CloudConnectors.upload(\"%1$s\", %3$s, %2$s, %4$s);");
 
         add(list, "cloudUploadThen", "c",
                 "cloud %m.cloudService upload file %s to path %s tag %s then",
-                "pro.sketchware.cloud.CloudConnectors.upload(\"%1$s\", %2$s, %3$s, %4$s, "
+                "pro.sketchware.cloud.CloudConnectors.upload(\"%1$s\", %3$s, %2$s, %4$s, "
                         + "new pro.sketchware.cloud.CloudConnectors.Callback() {\n"
                         + "@Override\n"
                         + "public void done(String _tag, int _status, boolean _ok, String _body, String _error) {\n"
@@ -75,6 +75,23 @@ public final class ConnectorBlocks {
 
         add(list, "cloudCredential", "s", "cloud %m.cloudService credential %s",
                 "pro.sketchware.cloud.SecureCredentials.get(\"%1$s\", %2$s)");
+
+        add(list, "publicApiCall", " ",
+                "public api %m.publicApi %m.httpMethod path %s body %s tag %s",
+                "pro.sketchware.cloud.CloudConnectors.callPublic(\"%1$s\", \"%2$s\", %3$s, %4$s, %5$s, null);");
+
+        add(list, "publicApiCallThen", "c",
+                "public api %m.publicApi %m.httpMethod path %s body %s tag %s then",
+                "pro.sketchware.cloud.CloudConnectors.callPublic(\"%1$s\", \"%2$s\", %3$s, %4$s, %5$s, "
+                        + "new pro.sketchware.cloud.CloudConnectors.Callback() {\n"
+                        + "@Override\n"
+                        + "public void done(String _tag, int _status, boolean _ok, String _body, String _error) {\n"
+                        + "%6$s\n"
+                        + "}\n"
+                        + "});");
+
+        add(list, "publicApiUrl", "s", "public api %m.publicApi url",
+                "pro.sketchware.cloud.CloudConnectors.publicApiUrl(\"%1$s\")");
     }
 
     private static void add(@NonNull ArrayList<HashMap<String, Object>> list,
@@ -109,5 +126,9 @@ public final class ConnectorBlocks {
         logicEditor.a("", " ", "", "cloudReset");
         logicEditor.a("Credentials", 0xff00897B);
         logicEditor.a("", "s", "", "cloudCredential");
+        logicEditor.a("Public APIs", 0xff00897B);
+        logicEditor.a("", " ", "", "publicApiCall");
+        logicEditor.a("", "c", "", "publicApiCallThen");
+        logicEditor.a("", "s", "", "publicApiUrl");
     }
 }
