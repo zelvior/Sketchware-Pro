@@ -36,13 +36,14 @@ hr{border:0;border-top:1px solid var(--border);margin:10px 0}
 #topbar{height:48px;display:flex;align-items:center;gap:10px;padding:0 14px;border-bottom:1px solid var(--border);background:var(--panel)}
 #logo{font-weight:900;letter-spacing:3px;font-size:15px}
 #logo span{color:var(--accent2);font-weight:400;letter-spacing:1px;font-size:11px;margin-left:6px}
+#panelToggles{display:none;gap:6px}
 #main{display:flex;height:calc(100% - 48px - 26px)}
 #left{width:216px;border-right:1px solid var(--border);background:var(--panel);overflow-y:auto;padding:12px}
 #center{flex:1;display:flex;flex-direction:column;min-width:0}
 #canvasWrap{flex:1;overflow:auto;display:flex;align-items:center;justify-content:center;
   background-image:radial-gradient(#1c1c20 1px,transparent 1px);background-size:22px 22px;position:relative}
-#deviceFrame{background:#0e0e11;border:1px solid var(--border2);border-radius:22px;padding:18px;box-shadow:0 30px 80px rgba(0,0,0,.6)}
-#stage{width:340px;min-height:300px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:16px}
+#deviceFrame{background:#0e0e11;border:1px solid var(--border2);border-radius:22px;padding:18px;box-shadow:0 30px 80px rgba(0,0,0,.6);max-width:calc(100vw - 24px)}
+#stage{width:min(340px, 82vw);min-height:300px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:16px}
 #right{width:312px;border-left:1px solid var(--border);background:var(--panel);display:flex;flex-direction:column}
 #tabs{display:flex;border-bottom:1px solid var(--border)}
 #tabs button{flex:1;border:0;border-radius:0;background:transparent;padding:10px 4px;font-size:11px;color:var(--dim);border-bottom:2px solid transparent}
@@ -66,6 +67,35 @@ hr{border:0;border-top:1px solid var(--border);margin:10px 0}
 .swatches{display:flex;flex-wrap:wrap;gap:5px}
 .sw{width:22px;height:22px;border-radius:6px;cursor:pointer;border:1px solid #333}
 .help{font-size:10px;color:#5c5c66;line-height:1.5;margin-top:6px}
+.drawerScrim{display:none;position:fixed;inset:48px 0 26px 0;background:rgba(0,0,0,.55);z-index:39}
+.drawerScrim.show{display:block}
+
+/* ---------- responsive: phone & small tablet ---------- */
+@media (max-width: 980px) {
+  #panelToggles{display:flex}
+  #left,#right{position:fixed;top:48px;bottom:26px;z-index:40;transition:transform .22s ease;box-shadow:0 0 60px rgba(0,0,0,.7)}
+  #left{left:0;width:min(280px, 84vw);transform:translateX(-105%)}
+  #right{right:0;width:min(320px, 88vw);transform:translateX(105%)}
+  #left.open,#right.open{transform:translateX(0)}
+  #main{flex-direction:column}
+  #center{width:100%}
+  #canvasWrap{padding:12px}
+  #deviceFrame{padding:12px;border-radius:16px}
+  #exportHead{flex-wrap:wrap}
+  #exportHead select{width:100%}
+  #exportOut{max-height:34vh}
+}
+@media (max-width: 560px) {
+  #topbar{gap:6px;padding:0 8px}
+  #logo{font-size:13px;letter-spacing:1.5px}
+  #logo span{display:none}
+  #topbar button{padding:5px 7px;font-size:11px}
+  #typeBadge{display:none}
+  .kv{flex-wrap:wrap}
+  .kv>div{width:100%}
+  #stage{width:min(340px, 90vw)}
+  .grid3{grid-template-columns:1fr}
+}
 .toggle{position:relative;width:34px;height:18px;display:inline-block}
 .toggle input{opacity:0;width:0;height:0}
 .toggle i{position:absolute;inset:0;background:#2a2a30;border-radius:999px;transition:.15s;cursor:pointer}
@@ -83,6 +113,10 @@ hr{border:0;border-top:1px solid var(--border);margin:10px 0}
   <span class="badge" id="typeBadge">button</span>
   <span class="badge" id="projBadge" style="display:none">project</span>
   <div style="flex:1"></div>
+  <div id="panelToggles">
+    <button class="ghost" id="btnLeftPanel">Elements</button>
+    <button class="ghost" id="btnRightPanel">Properties</button>
+  </div>
   <button class="ghost" id="btnUndo" title="Ctrl+Z">Undo</button>
   <button class="ghost" id="btnRedo" title="Ctrl+Y">Redo</button>
   <button class="ghost" id="btnLoadSpec">Load spec</button>
@@ -93,6 +127,10 @@ hr{border:0;border-top:1px solid var(--border);margin:10px 0}
 <div id="main">
   <!-- ================= LEFT ================= -->
   <div id="left">
+    <div class="sectionTitle">View id</div>
+    <input type="text" id="viewName" value="zui_view" spellcheck="false">
+    <div class="help">Used for export names and saved file names.</div>
+
     <div class="sectionTitle">Element</div>
     <div class="presets" id="elementGrid"></div>
 
@@ -167,6 +205,7 @@ hr{border:0;border-top:1px solid var(--border);margin:10px 0}
   <span id="sbHint">Ctrl+C copy · Ctrl+Z undo · bridge: —</span>
 </div>
 <div id="toast"></div>
+<div class="drawerScrim" id="drawerScrim"></div>
 
 <input type="file" id="specFile" accept=".json" style="display:none">
 
@@ -267,7 +306,7 @@ function radiusCss() {
   const pick = (v) => (v < 0 ? a : v);
   return [pick(c.tl), pick(c.tr), pick(c.br), pick(c.bl)].map(v => v >= 999 ? "999px" : v + "px").join(" ");
 }
-function backgroundCss(st) {
+function backgroundCss() {
   const f = state.fill;
   if (f.mode === "solid") return f.solid;
   if (f.mode === "radial") return `radial-gradient(circle at 50% 40%, ${f.colors.join(", ")})`;
@@ -316,7 +355,6 @@ function renderPreview() {
     if (state.shadow.enabled) {
       el.style.boxShadow = `${state.shadow.dx}px ${state.shadow.dy}px ${s.shadow.blur}px ${state.shadow.color}`;
     }
-    if (state.fill.mode === "radial") el.style.background = backgroundCss();
 
     const t = document.createElement("span");
     t.textContent = state.text.content || id || "";
@@ -365,7 +403,7 @@ function numInput(path, value, min, max) {
   return `<input type="number" data-path="${path}" value="${value}" min="${min}" max="${max}">`;
 }
 function rangeInput(path, value, min, max, unit) {
-  return `<div class="row" style="margin:0"><input type="range" data-path="${path}" value="${value}" min="${min}" max="${max}" style="flex:1"><span style="width:44px;text-align:right;color:#9b9ba3;font-size:10px" data-echo="${path}">${value}${unit || ""}</span></div>`;
+  return `<div class="row" style="margin:0"><input type="range" data-path="${path}" value="${value}" min="${min}" max="${max}" style="flex:1"><span style="width:44px;text-align:right;color:#9b9ba3;font-size:10px" data-echo="${path}" data-unit="${unit || ""}">${value}${unit || ""}</span></div>`;
 }
 
 function renderTab(tab) {
@@ -459,10 +497,14 @@ function bindTabInputs() {
     const ev = (inp.type === "checkbox") ? "change" : "input";
     inp.addEventListener(ev, () => {
       const raw = inp.type === "checkbox" ? inp.checked : inp.value;
-      setPath(path, inp.type === "number" || inp.type === "range" ? parseFloat(raw) : raw);
+      const isNum = inp.type === "number" || inp.type === "range";
+      const num = parseFloat(raw);
+      if (isNum && (raw === "" || isNaN(num))) return; // don't poison state with NaN
+      setPath(path, isNum ? num : raw);
       const echo = document.querySelector(`[data-echo="${path}"]`);
-      if (echo) echo.textContent = raw + echo.textContent.replace(/[-\d.]+/, "").replace(/^[^%°px]*/, m => m) ? raw + (echo.textContent.match(/[%°px]+$/) || [""])[0] : raw;
+      if (echo) echo.textContent = raw + (echo.dataset.unit || "");
       renderPreview();
+      refreshExport();
       if (ev === "change") pushHistory();
     });
     if (inp.type !== "text") inp.addEventListener("change", pushHistory);
@@ -556,7 +598,7 @@ function genXmlLayout(id) {
 
 function genJava(id) {
   const r = (v) => v >= 999 ? "Float.MAX_VALUE" : (v < 0 ? state.corners.all : v);
-  return `// ${id} — programmatic Android view background (ZUI PRO STUDIO)\nGradientDrawable ${id}Bg = new GradientDrawable();\n${state.fill.mode === "solid"
+  return `// ${id} — programmatic Android view background (ZUI PRO STUDIO)\nfloat density = getResources().getDisplayMetrics().density;\nGradientDrawable ${id}Bg = new GradientDrawable();\n${state.fill.mode === "solid"
     ? `${id}Bg.setColor(Color.parseColor("${state.fill.solid}"));`
     : `${id}Bg.setColors(new int[]{\n        Color.parseColor("${state.fill.colors[0]}"),\n        ${state.fill.colors.slice(1).map(c => `Color.parseColor("${c}")`).join(",\n        ")}\n    });\n    ${id}Bg.setOrientation(GradientDrawable.Orientation.TL_BR);`}\n${id}Bg.setCornerRadii(new float[]{${r(state.corners.tl)}f, ${r(state.corners.tl)}f, ${r(state.corners.tr)}f, ${r(state.corners.tr)}f, ${r(state.corners.br)}f, ${r(state.corners.br)}f, ${r(state.corners.bl)}f, ${r(state.corners.bl)}f});\n${state.stroke.width > 0 ? `${id}Bg.setStroke((int) (${state.stroke.width} * density), Color.parseColor("${state.stroke.color}"));\n` : ""}${state.shadow.enabled ? `// shadow\nelevation = ${state.shadow.dy} * density;\n` : ""}${state.ripple.enabled
     ? `RippleDrawable ${id}Ripple = new RippleDrawable(\n        ColorStateList.valueOf(Color.parseColor("${state.ripple.color}")), ${id}Bg, null);\nview.setBackground(${id}Ripple);` : `view.setBackground(${id}Bg);`}\nview.setPadding(${state.padding.l} * density, ${state.padding.t} * density, ${state.padding.r} * density, ${state.padding.b} * density);\n`;
@@ -565,13 +607,13 @@ function genJava(id) {
 function genKotlin(id) {
   return `// ${id} — Kotlin (ZUI PRO STUDIO)\nval ${id}Bg = GradientDrawable().apply {\n    ${state.fill.mode === "solid"
       ? `setColor(Color.parseColor("${state.fill.solid}"))`
-      : `colors = intArrayOf(${state.fill.colors.map(c => `Color.parseColor("${c}")`).join(", ")})\n    orientation = GradientDrawable.Orientation.TL_BR`}\n    cornerRadii = floatArrayOf(${[state.corners.tl, state.corners.tr, state.corners.br, state.corners.bl].map(v => (v < 0 ? state.corners.all : v) + ".f").join(", ").replace(/(\d+)\.f/g, "$1f")}, ${[state.corners.bl, state.corners.tl].map(v => (v < 0 ? state.corners.all : v) + "f").join(", ")})\n    ${state.stroke.width > 0 ? `setStroke(${state.stroke.width}.dp, Color.parseColor("${state.stroke.color}"))` : ""}\n}\nview.background = ${state.ripple.enabled
+      : `colors = intArrayOf(${state.fill.colors.map(c => `Color.parseColor("${c}")`).join(", ")})\n    orientation = GradientDrawable.Orientation.TL_BR`}\n    cornerRadii = floatArrayOf(${[state.corners.tl, state.corners.tr, state.corners.br, state.corners.bl].map(v => { const n = (v < 0 ? state.corners.all : v); return n + "f"; }).reduce((acc, cur) => acc ? acc + ", " + cur + ", " + cur : cur + ", " + cur, "")})\n    ${state.stroke.width > 0 ? `setStroke(${state.stroke.width}.dp, Color.parseColor("${state.stroke.color}"))` : ""}\n}\nview.background = ${state.ripple.enabled
     ? `RippleDrawable(ColorStateList.valueOf(Color.parseColor("${state.ripple.color}")), ${id}Bg, null)` : `${id}Bg`}\n`;
 }
 
 function genCompose(id) {
   const shape = state.corners.all >= 999 ? "CircleShape" : `RoundedCornerShape(${state.corners.all}.dp)`;
-  return `// ${id} — Jetpack Compose (ZUI PRO STUDIO)\nBox(\n    modifier = Modifier\n        ${state.size.w > 0 ? `.width(${state.size.w}.dp)` : ""}\n        ${state.size.h > 0 ? `.height(${state.size.h}.dp)` : ""}\n        .clip(${shape})\n        .background(\n            brush = Brush.linearGradient(\n                colors = listOf(${state.fill.colors.map(c => `Color(0xFF${(c.length === 9 ? "#" + c.slice(3) : c).replace("#", "").toUpperCase()})`).join(", ")})\n            )\n        )\n        ${state.shadow.enabled ? `.shadow(${state.shadow.blur}.dp, ${shape}, ambientColor = Color(0x${state.shadow.color.replace("#", "").toUpperCase()}), spotColor = Color(0x${state.shadow.color.replace("#", "").toUpperCase()}))` : ""}\n        ${state.stroke.width > 0 ? `.border(${state.stroke.width}.dp, Color(0xFF${state.stroke.color.replace("#", "").toUpperCase()}), ${shape})` : ""}\n        .clickable { /* TODO */ }\n        .padding(horizontal = ${state.padding.l}.dp, vertical = ${state.padding.t}.dp),\n    contentAlignment = Alignment.${({ left: "CenterStart", center: "Center", right: "CenterEnd" })[state.text.align]}\n) {\n    Text(\n        text = "${state.text.content.replace(/"/g, "\\\"")}",\n        color = Color(0xFF${state.text.color.replace("#", "").toUpperCase()}),\n        fontSize = ${state.text.size}.sp,\n        fontWeight = FontWeight.${state.text.bold ? "Bold" : "Normal"},\n        letterSpacing = ${state.text.spacing}.sp\n    )\n}\n`;
+  return `// ${id} — Jetpack Compose (ZUI PRO STUDIO)\nBox(\n    modifier = Modifier\n        ${state.size.w > 0 ? `.width(${state.size.w}.dp)` : ""}\n        ${state.size.h > 0 ? `.height(${state.size.h}.dp)` : ""}\n        ${state.shadow.enabled ? `.shadow(${state.shadow.blur}.dp, ${shape}, ambientColor = Color(0x${state.shadow.color.replace("#", "").toUpperCase()}), spotColor = Color(0x${state.shadow.color.replace("#", "").toUpperCase()}))` : ""}\n        .clip(${shape})\n        .background(\n            brush = Brush.linearGradient(\n                colors = listOf(${state.fill.colors.map(c => `Color(0xFF${(c.length === 9 ? "#" + c.slice(3) : c).replace("#", "").toUpperCase()})`).join(", ")})\n            )\n        )\n        ${state.stroke.width > 0 ? `.border(${state.stroke.width}.dp, Color(0xFF${state.stroke.color.replace("#", "").toUpperCase()}), ${shape})` : ""}\n        .clickable { /* TODO */ }\n        .padding(horizontal = ${state.padding.l}.dp, vertical = ${state.padding.t}.dp),\n    contentAlignment = Alignment.${({ left: "CenterStart", center: "Center", right: "CenterEnd" })[state.text.align]}\n) {\n    Text(\n        text = "${state.text.content.replace(/"/g, "\\\"")}",\n        color = Color(0xFF${state.text.color.replace("#", "").toUpperCase()}),\n        fontSize = ${state.text.size}.sp,\n        fontWeight = FontWeight.${state.text.bold ? "Bold" : "Normal"},\n        letterSpacing = ${state.text.spacing}.sp\n    )\n}\n`;
 }
 
 function genFlutter(id) {
@@ -581,7 +623,7 @@ function genFlutter(id) {
 }
 
 function genSwiftUI(id) {
-  return `// ${id} — SwiftUI (ZUI PRO STUDIO)\nstruct ${id.split(/[_-]/).map(w => w.charAt(0).toUpperCase() + w.slice(1)).join("")}View: View {\n    var body: some View {\n        Text("${state.text.content.replace(/"/g, "\\\"")}")\n            .font(.system(size: ${state.text.size}, weight: .${state.text.bold ? "bold" : "regular"}))\n            .foregroundColor(Color(hex: "${state.text.color.slice(0, 7)}"))\n            .kerning(${state.text.spacing})\n            .padding(.horizontal, ${state.padding.l})\n            .padding(.vertical, ${state.padding.t})\n            .background(\n                ${state.fill.mode === "solid"
+  return `// ${id} — SwiftUI (ZUI PRO STUDIO)\n// Helper: Color(hex:) initializer — add once in your project\n// extension Color { init(hex: String) { let s = Scanner(string: hex.hasPrefix(\"#\") ? String(hex.dropFirst()) : hex); var v: UInt64 = 0; s.scanHexInt64(&v); self.init(red: Double((v >> 16) & 0xFF) / 255.0, green: Double((v >> 8) & 0xFF) / 255.0, blue: Double(v & 0xFF) / 255.0) } }\nstruct ${id.split(/[_-]/).map(w => w.charAt(0).toUpperCase() + w.slice(1)).join("")}View: View {\n    var body: some View {\n        Text("${state.text.content.replace(/"/g, "\\\"")}")\n            .font(.system(size: ${state.text.size}, weight: .${state.text.bold ? "bold" : "regular"}))\n            .foregroundColor(Color(hex: "${state.text.color.slice(0, 7)}"))\n            .kerning(${state.text.spacing})\n            .padding(.horizontal, ${state.padding.l})\n            .padding(.vertical, ${state.padding.t})\n            .background(\n                ${state.fill.mode === "solid"
                   ? `Color(hex: "${state.fill.solid.slice(0, 7)}")`
                   : `LinearGradient(\n                    colors: [${state.fill.colors.map(c => `Color(hex: "${c.slice(0, 7)}")`).join(", ")}],\n                    startPoint: .topLeading, endPoint: .bottomTrailing\n                )`}\n            )\n            .cornerRadius(${state.corners.all >= 999 ? 999 : state.corners.all})\n            ${state.stroke.width > 0 ? `.overlay(RoundedRectangle(cornerRadius: ${state.corners.all >= 999 ? 999 : state.corners.all}).stroke(Color(hex: "${state.stroke.color.slice(0, 7)}"), lineWidth: ${state.stroke.width}))` : ""}\n            ${state.shadow.enabled ? `.shadow(color: Color(hex: "${state.shadow.color.slice(0, 7)}").opacity(${state.shadow.color.length === 9 ? pad2(parseInt(state.shadow.color.slice(1, 3), 16) / 255) : 0.4}), radius: ${state.shadow.blur}, x: ${state.shadow.dx}, y: ${state.shadow.dy})` : ""}\n    }\n}\n`;
 }
@@ -598,14 +640,14 @@ function genCss(id) {
 }
 
 function genReactNative(id) {
-  return `// ${id} — React Native (ZUI PRO STUDIO)\nconst styles = StyleSheet.create({\n  ${id}: {\n    ${state.fill.mode === "solid" ? `backgroundColor: "${state.fill.solid}",` : `background: "linear-gradient(${state.fill.angle}deg, ${state.fill.colors.join(", ")})", // use expo-linear-gradient for real gradients`}\n    borderRadius: ${state.corners.all >= 999 ? 999 : state.corners.all},\n    ${state.stroke.width > 0 ? `borderWidth: ${state.stroke.width}, borderColor: "${state.stroke.color}",` : ""}\n    paddingVertical: ${state.padding.t}, paddingHorizontal: ${state.padding.l},\n    ${state.shadow.enabled ? `shadowColor: "${state.shadow.color}", shadowOffset: { width: ${state.shadow.dx}, height: ${state.shadow.dy} }, shadowOpacity: 0.6, shadowRadius: ${state.shadow.blur}, elevation: ${Math.max(1, Math.round(state.shadow.blur / 4))},` : ""}\n    alignSelf: "stretch" === "x" ? "stretch" : "flex-start",\n    alignItems: "${({ left: "flex-start", center: "center", right: "flex-end" })[state.text.align]}",\n  },\n  label: { color: "${state.text.color}", fontSize: ${state.text.size}, fontWeight: "${state.text.bold ? "800" : "400"}", letterSpacing: ${state.text.spacing} },\n});\n`;
+  return `// ${id} — React Native (ZUI PRO STUDIO)\nconst styles = StyleSheet.create({\n  ${id}: {\n    ${state.fill.mode === "solid" ? `backgroundColor: "${state.fill.solid}",` : `background: "linear-gradient(${state.fill.angle}deg, ${state.fill.colors.join(", ")})", // use expo-linear-gradient for real gradients`}\n    borderRadius: ${state.corners.all >= 999 ? 999 : state.corners.all},\n    ${state.stroke.width > 0 ? `borderWidth: ${state.stroke.width}, borderColor: "${state.stroke.color}",` : ""}\n    paddingVertical: ${state.padding.t}, paddingHorizontal: ${state.padding.l},\n    ${state.shadow.enabled ? `shadowColor: "${state.shadow.color}", shadowOffset: { width: ${state.shadow.dx}, height: ${state.shadow.dy} }, shadowOpacity: 0.6, shadowRadius: ${state.shadow.blur}, elevation: ${Math.max(1, Math.round(state.shadow.blur / 4))},` : ""}\n    alignSelf: "flex-start",\n    alignItems: "${({ left: "flex-start", center: "center", right: "flex-end" })[state.text.align]}",\n  },\n  label: { color: "${state.text.color}", fontSize: ${state.text.size}, fontWeight: "${state.text.bold ? "800" : "400"}", letterSpacing: ${state.text.spacing} },\n});\n`;
 }
 
 function genSvg(id) {
   const w = state.size.w > 0 ? state.size.w : 240, h = state.size.h > 0 ? state.size.h : 64;
   const rx = state.corners.all >= 999 ? Math.min(w, h) / 2 : state.corners.all;
   const gradId = id + "Grad";
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">\n  <defs>\n    <${state.fill.mode === "radial" ? "radialGradient" : "linearGradient"} id="${gradId}" ${state.fill.mode === "linear" ? `gradientTransform="rotate(${state.fill.angle - 90} .5 .5)"` : ""}>\n      ${state.fill.colors.map((c, i) => `<stop offset="${Math.round(i / (state.fill.colors.length - 1) * 100)}%" stop-color="${c}"/>`).join("\n      ")}\n    </${state.fill.mode === "radial" ? "radialGradient" : "linearGradient"}>\n  </defs>\n  ${state.shadow.enabled ? `<rect x="${state.shadow.dx}" y="${state.shadow.dy}" width="${w}" height="${h}" rx="${rx}" fill="${state.shadow.color}"/>` : ""}\n  <rect width="${w}" height="${h}" rx="${rx}" fill="${state.fill.mode === "solid" ? state.fill.solid : `url(#${gradId})`}" ${state.stroke.width > 0 ? `stroke="${state.stroke.color}" stroke-width="${state.stroke.width}"` : ""}/>\n  ${state.text.content ? `<text x="${w / 2 + ({ left: -w / 2 + state.padding.l + 8, center: 0, right: w / 2 - state.padding.r - 8 })[state.text.align]}" y="${h / 2 + state.text.size / 3}" text-anchor="${({ left: "start", center: "middle", right: "end" })[state.text.align]}" fill="${state.text.color}" font-size="${state.text.size}" font-weight="${state.text.bold ? 800 : 400}" letter-spacing="${state.text.spacing}" font-family="sans-serif">${state.text.content.replace(/[<>&]/g, "")}</text>` : ""}\n</svg>\n`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">\n  <defs>\n    <${state.fill.mode === "radial" ? "radialGradient" : "linearGradient"} id="${gradId}" ${state.fill.mode === "linear" ? `gradientTransform="rotate(${state.fill.angle - 90} .5 .5)"` : ""}>\n      ${state.fill.colors.map((c, i) => `<stop offset="${Math.round(i / (state.fill.colors.length - 1) * 100)}%" stop-color="${c}"/>`).join("\n      ")}\n    </${state.fill.mode === "radial" ? "radialGradient" : "linearGradient"}>\n  </defs>\n  ${state.shadow.enabled ? `<rect x="${state.shadow.dx}" y="${state.shadow.dy}" width="${w}" height="${h}" rx="${rx}" fill="${state.shadow.color}"/>` : ""}\n  <rect width="${w}" height="${h}" rx="${rx}" fill="${state.fill.mode === "solid" ? state.fill.solid : `url(#${gradId})`}" ${state.stroke.width > 0 ? `stroke="${state.stroke.color}" stroke-width="${state.stroke.width}"` : ""}/>\n  ${state.text.content ? `<text x="${w / 2 + ({ left: -w / 2 + state.padding.l + 8, center: 0, right: w / 2 - state.padding.r - 8 })[state.text.align]}" y="${h / 2 + state.text.size / 3}" text-anchor="${({ left: "start", center: "middle", right: "end" })[state.text.align]}" fill="${state.text.color}" font-size="${state.text.size}" font-weight="${state.text.bold ? 800 : 400}" letter-spacing="${state.text.spacing}" font-family="sans-serif">${state.text.content.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")}</text>` : ""}\n</svg>\n`;
 }
 
 function genJson() {
@@ -802,6 +844,10 @@ function renderSwatches() {
 /* ---------------- master render ---------------- */
 function renderAll() {
   $("typeBadge").textContent = state.type;
+  const nameInput = $("viewName");
+  if (nameInput && nameInput.value !== state.name && document.activeElement !== nameInput) {
+    nameInput.value = state.name;
+  }
   renderPreview();
   renderTab(currentTab);
   refreshExport();
@@ -843,6 +889,29 @@ $("btnDownload").onclick = () => {
   a.click();
 };
 $("batchIds").addEventListener("input", () => { renderPreview(); refreshExport(); });
+$("viewName").addEventListener("input", () => {
+  const v = $("viewName").value.trim().replace(/[^a-zA-Z0-9_\-]/g, "_");
+  state.name = v || "zui_view";
+  renderPreview(); refreshExport();
+});
+
+/* responsive drawers */
+function closeDrawers() {
+  $("left").classList.remove("open");
+  $("right").classList.remove("open");
+  $("drawerScrim").classList.remove("show");
+}
+$("btnLeftPanel").addEventListener("click", () => {
+  const open = $("left").classList.contains("open");
+  closeDrawers();
+  if (!open) { $("left").classList.add("open"); $("drawerScrim").classList.add("show"); }
+});
+$("btnRightPanel").addEventListener("click", () => {
+  const open = $("right").classList.contains("open");
+  closeDrawers();
+  if (!open) { $("right").classList.add("open"); $("drawerScrim").classList.add("show"); }
+});
+$("drawerScrim").addEventListener("click", closeDrawers);
 $("specFile").addEventListener("change", (e) => {
   const file = e.target.files[0];
   if (!file) return;
@@ -865,11 +934,13 @@ $("specFile").addEventListener("change", (e) => {
   };
 });
 document.addEventListener("keydown", (e) => {
-  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "c" && !["INPUT", "TEXTAREA"].includes(document.activeElement.tagName)) {
+  const tag = document.activeElement ? document.activeElement.tagName : "";
+  const typing = ["INPUT", "TEXTAREA", "SELECT"].includes(tag);
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "c" && !typing) {
     e.preventDefault(); copyExport();
   }
-  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") { e.preventDefault(); undo(); }
-  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "y") { e.preventDefault(); redo(); }
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z" && !typing) { e.preventDefault(); undo(); }
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "y" && !typing) { e.preventDefault(); redo(); }
 });
 
 /* ---------------- boot ---------------- */
