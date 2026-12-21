@@ -105,5 +105,12 @@ public class SketchApplication extends Application {
                 Log.e("FileUtil", "Startup storage sweep failed", t);
             }
         }).start();
+        new Thread(() -> {
+            try {
+                pro.sketchware.connectors.ConnectorBlocks.seedCustomBlockFiles();
+            } catch (Throwable t) {
+                Log.e("ConnectorBlocks", "Startup block seeding failed", t);
+            }
+        }, "CloudBlocks-Seed").start();
     }
 }

@@ -260,6 +260,10 @@ public class BlocksManager extends BaseAppCompatActivity {
     }
 
     private void readSettings() {
+        // Make sure the bundled Cloud Connectors blocks are present in the
+        // custom-block files before showing them (idempotent, usually a no-op).
+        pro.sketchware.connectors.ConnectorBlocks.seedCustomBlockFiles();
+
         pallet_dir = FileUtil.getExternalStorageDir() + ConfigActivity.getStringSettingValueOrSetAndGet(ConfigActivity.SETTING_BLOCKMANAGER_DIRECTORY_PALETTE_FILE_PATH,
                 (String) ConfigActivity.getDefaultValue(ConfigActivity.SETTING_BLOCKMANAGER_DIRECTORY_PALETTE_FILE_PATH));
         blocks_dir = FileUtil.getExternalStorageDir() + ConfigActivity.getStringSettingValueOrSetAndGet(ConfigActivity.SETTING_BLOCKMANAGER_DIRECTORY_BLOCK_FILE_PATH,

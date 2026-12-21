@@ -20,6 +20,9 @@ import java.util.HashMap;
 public final class ConnectorBlocks {
 
     public static final String CLOUD_PALETTE_ID = "-2";
+    /** Name shown in Block Manager and the custom-palette drawer. */
+    public static final String PALETTE_NAME = "Cloud Connectors";
+    private static volatile boolean seeded = false;
     private static final String CLOUD_COLOR = "#00897B";
 
     private ConnectorBlocks() {
@@ -27,6 +30,13 @@ public final class ConnectorBlocks {
 
     /** Registers all Cloud blocks in the custom-block data set. */
     public static void registerBlocks(@NonNull ArrayList<HashMap<String, Object>> list) {
+        list.addAll(definitions());
+    }
+
+    /** The shared Cloud block definitions (built-in registration and file seeding). */
+    @NonNull
+    public static ArrayList<HashMap<String, Object>> definitions() {
+        ArrayList<HashMap<String, Object>> list = new ArrayList<>();
         add(list, "cloudReset", " ", "cloud responses reset",
                 "pro.sketchware.cloud.CloudConnectors.reset();");
 
@@ -92,6 +102,114 @@ public final class ConnectorBlocks {
 
         add(list, "publicApiUrl", "s", "public api %m.publicApi url",
                 "pro.sketchware.cloud.CloudConnectors.publicApiUrl(\"%1$s\")");
+        return list;
+    }
+
+    /**
+     * Idempotently appends the Cloud blocks to the custom-block JSON files
+     * that Block Manager and the custom palettes read
+     * ({@code palette.json} / {@code block.json}). The blocks are registered
+     * in code as well; this only makes them visible and editable in Block
+     * Manager alongside the user's own block packs, under the palette name
+     * {@value #PALETTE_NAME}. Existing entries are never modified; on the
+     * rare overwrite the previous file is kept as {@code .bak}.
+     */
+    public static synchronized void seedCustomBlockFiles() {
+        if (seeded) {
+            return;
+        }
+        try {
+            // Same resolution Block Manager uses (configurable paths)...
+            String prefix = pro.sketchware.utility.FileUtil.getExternalStorageDir();
+            String configPalette = prefix + mod.hilal.saif.activities.tools.ConfigActivity
+                    .getStringSettingValueOrSetAndGet(
+                            mod.hilal.saif.activities.tools.ConfigActivity.SETTING_BLOCKMANAGER_DIRECTORY_PALETTE_FILE_PATH,
+                            (String) mod.hilal.saif.activities.tools.ConfigActivity.getDefaultValue(
+                                    mod.hilal.saif.activities.tools.ConfigActivity.SETTING_BLOCKMANAGER_DIRECTORY_PALETTE_FILE_PATH));
+            String configBlocks = prefix + mod.hilal.saif.activities.tools.ConfigActivity
+                    .getStringSettingValueOrSetAndGet(
+                            mod.hilal.saif.activities.tools.ConfigActivity.SETTING_BLOCKMANAGER_DIRECTORY_BLOCK_FILE_PATH,
+                            (String) mod.hilal.saif.activities.tools.ConfigActivity.getDefaultValue(
+                                    mod.hilal.saif.activities.tools.ConfigActivity.SETTING_BLOCKMANAGER_DIRECTORY_BLOCK_FILE_PATH));
+            seedPair(configPalette, configBlocks);
+
+            // ...plus the hard-coded pair the editor pipeline reads, when different.
+            String fixedPalette = dev.aldi.sayuti.block.ExtraBlockFile.EXTRA_BLOCKS_PALETTE_FILE.getAbsolutePath();
+            String fixedBlocks = dev.aldi.sayuti.block.ExtraBlockFile.EXTRA_BLOCKS_DATA_FILE.getAbsolutePath();
+            if (!fixedPalette.equals(configPalette) || !fixedBlocks.equals(configBlocks)) {
+                seedPair(fixedPalette, fixedBlocks);
+            }
+        } catch (Throwable ignored) {
+            // Seeding is best-effort; the built-in registration still works.
+        } finally {
+            seeded = true;
+        }
+    }
+
+    private static void seedPair(@NonNull String palettePath, @NonNull String blocksPath) {
+        String blocksRaw = pro.sketchware.utility.FileUtil.isExistFile(blocksPath)
+                ? pro.sketchware.utility.FileUtil.readFile(blocksPath) : "";
+        // Cheap idempotency guard: skip entirely when already seeded.
+        if (blocksRaw.contains("\"cloudCall\"")) {
+            return;
+        }
+        String paletteRaw = pro.sketchware.utility.FileUtil.isExistFile(palettePath)
+                ? pro.sketchware.utility.FileUtil.readFile(palettePath) : "";
+
+        com.google.gson.Gson gson = new com.google.gson.Gson();
+        java.util.ArrayList<HashMap<String, Object>> palettes =
+                paletteRaw.isEmpty() ? new ArrayList<>()
+                        : gson.fromJson(paletteRaw, mod.hey.studios.util.Helper.TYPE_MAP_LIST);
+        if (palettes == null) {
+            palettes = new ArrayList<>();
+        }
+        int position = -1;
+        for (int i = 0; i < palettes.size(); i++) {
+            Object name = palettes.get(i).get("name");
+            if (name != null && PALETTE_NAME.equals(name.toString())) {
+                position = i;
+                break;
+            }
+        }
+        if (position == -1) {
+            HashMap<String, Object> palette = new HashMap<>();
+            palette.put("name", PALETTE_NAME);
+            palette.put("color", CLOUD_COLOR);
+            palettes.add(palette);
+            position = palettes.size() - 1;
+        }
+        // Palette rows are indexed from 9 in Block Manager and the editors.
+        String paletteIndex = String.valueOf(position + 9);
+
+        java.util.ArrayList<HashMap<String, Object>> blocks =
+                blocksRaw.isEmpty() ? new ArrayList<>()
+                        : gson.fromJson(blocksRaw, mod.hey.studios.util.Helper.TYPE_MAP_LIST);
+        if (blocks == null) {
+            blocks = new ArrayList<>();
+        }
+        for (HashMap<String, Object> definition : definitions()) {
+            boolean exists = false;
+            for (HashMap<String, Object> existing : blocks) {
+                Object name = existing.get("name");
+                if (name != null && name.toString().equals(definition.get("name"))) {
+                    exists = true;
+                    break;
+                }
+            }
+            if (!exists) {
+                definition.put("palette", paletteIndex);
+                blocks.add(definition);
+            }
+        }
+
+        if (!blocksRaw.isEmpty()) {
+            pro.sketchware.utility.FileUtil.writeFile(blocksPath + ".bak", blocksRaw);
+        }
+        if (!paletteRaw.isEmpty()) {
+            pro.sketchware.utility.FileUtil.writeFile(palettePath + ".bak", paletteRaw);
+        }
+        pro.sketchware.utility.FileUtil.writeFile(blocksPath, gson.toJson(blocks));
+        pro.sketchware.utility.FileUtil.writeFile(palettePath, gson.toJson(palettes));
     }
 
     private static void add(@NonNull ArrayList<HashMap<String, Object>> list,
