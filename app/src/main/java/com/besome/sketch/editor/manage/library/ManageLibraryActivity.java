@@ -171,6 +171,9 @@ public class ManageLibraryActivity extends BaseAppCompatActivity implements View
         if (type == ProjectLibraryBean.PROJECT_LIB_TYPE_EXCLUDE_BUILTIN_LIBRARIES) {
             libraryItemView = new ExcludeBuiltInLibrariesLibraryItemView(this, sc_id);
             libraryItemView.setData(null);
+        } else if (type == ProjectLibraryBean.PROJECT_LIB_TYPE_CLOUD_CONNECTORS) {
+            libraryItemView = new pro.sketchware.connectors.CloudConnectorsLibraryItemView(this, sc_id);
+            libraryItemView.setData(null);
         } else {
             libraryItemView = new Material3LibraryItemView(this);
             libraryItemView.setData(compatLibraryBean);
@@ -318,6 +321,10 @@ public class ManageLibraryActivity extends BaseAppCompatActivity implements View
 
                     case ProjectLibraryBean.PROJECT_LIB_TYPE_MATERIAL3:
                         toMaterial3Activity();
+                        break;
+
+                    case ProjectLibraryBean.PROJECT_LIB_TYPE_CLOUD_CONNECTORS:
+                        launchActivity(pro.sketchware.connectors.ConnectorsActivity.class);
                 }
             }
         }
@@ -419,6 +426,9 @@ public class ManageLibraryActivity extends BaseAppCompatActivity implements View
         LibraryCategoryView externalCategory = addCategoryItem("External libraries");
         addLibraryItem(new ProjectLibraryBean(ProjectLibraryBean.PROJECT_LIB_TYPE_LOCAL_LIB), externalCategory);
         addLibraryItem(new ProjectLibraryBean(ProjectLibraryBean.PROJECT_LIB_TYPE_NATIVE_LIB), externalCategory, false);
+
+        LibraryCategoryView cloudCategory = addCategoryItem("Cloud");
+        addCustomLibraryItem(ProjectLibraryBean.PROJECT_LIB_TYPE_CLOUD_CONNECTORS, cloudCategory, false);
 
         LibraryCategoryView advancedCategory = addCategoryItem("Advanced");
         addCustomLibraryItem(ProjectLibraryBean.PROJECT_LIB_TYPE_EXCLUDE_BUILTIN_LIBRARIES, advancedCategory, false);

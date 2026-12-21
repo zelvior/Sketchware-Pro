@@ -53,6 +53,8 @@ public class DefaultExtraMenuBean {
             case "cv_language" -> "Language";
             case "import" -> "Import";
             case "permissions" -> "Permissions";
+            case "cloudService" -> "Cloud Service";
+            case "httpMethod" -> "HTTP Method";
             default -> menuName;
         };
     }
@@ -104,6 +106,23 @@ public class DefaultExtraMenuBean {
                                 "find-replace",
                                 "find-replace-first",
                                 "find-replace-all"));
+            }
+            case "cloudService" -> {
+                title = Helper.getResString(R.string.connectors_menu_service_hint);
+                var connectorManager = pro.sketchware.connectors.ConnectorManager.load(sc_id);
+                java.util.List<String> enabledConnectors = connectorManager.getEnabledIds();
+                if (enabledConnectors.isEmpty()) {
+                    for (pro.sketchware.connectors.ConnectorCatalog.Connector connector
+                            : pro.sketchware.connectors.ConnectorCatalog.getAll()) {
+                        menus.add(connector.id);
+                    }
+                } else {
+                    menus.addAll(enabledConnectors);
+                }
+            }
+            case "httpMethod" -> {
+                title = Helper.getResString(R.string.connectors_menu_method_hint);
+                menus.addAll(Helper.createStringList("GET", "POST", "PUT", "PATCH", "DELETE"));
             }
             // This is meant to be a built-in menu including the cases below, but Aldi implemented it as a file, which is why, in some cases, certain menus appear empty.
             //start

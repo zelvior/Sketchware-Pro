@@ -34,6 +34,7 @@ public class BlocksHandler {
 
     public static void builtInBlocks(ArrayList<HashMap<String, Object>> arrayList) {
         ExtraBlocks.extraBlocks(arrayList);
+        pro.sketchware.connectors.ConnectorBlocks.registerBlocks(arrayList);
 
         HashMap<String, Object> hashMap = new HashMap<>();
         hashMap.put("name", "CommandBlockJava");
