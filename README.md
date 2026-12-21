@@ -9,6 +9,10 @@
 
 Sketchware Pro is a visual Android app builder with a block-based editor — now evolving with an in-app Generative AI assistant and AI-agent connectivity built right into the app.
 
+## Development Status
+
+> **Status (Waves 1–5 — done):** Wave 1 restored the full built-in icon library (2,122 Material icons × 5 styles with category metadata and pack versioning) with multi-select batch icon import and multi-image gallery import, and removed the project store plus all social/SwAssist drawer links. Wave 2 shipped the Cloud Connectors framework: a 33-connector catalog (Supabase, Neon, SheetDB, GitHub, MongoDB, Appwrite, PocketBase, Backendless, Airtable, Baserow, NocoDB, Google Apps Script, Cloudinary, ImageKit, ImgBB, Cloudflare R2, Backblaze B2, Turso, Xata, Upstash, OneSignal, Brevo, Resend, Stripe and more) with a Library Manager entry, enable/configure UI, generated runtime + client components, a Cloud block palette (request/upload/response blocks with completion callbacks), and build-time credential sealing that mixes the signing certificate into the decrypt key so repackaged APKs recover nothing while signed builds keep working. Wave 3 imported the full public-apis.org catalog (2,833 APIs, 52 categories) as searchable, per-project enable/disable entries with sealed auth tokens and public API Cloud blocks. Wave 4 upgraded Agent Stanley into a proper autonomous agent: precise file CRUD (find/replace edit, delete, rename, mkdir) across project sources and metadata, whole-app screen control, an autonomous plan/act/verify loop with a fixed wrap-up path, and a cleaner chat UI (role bubbles, timestamps, compact progress, no janky animations). Wave 5 delivered the performance evaluation (docs/performance-evaluation.md): recommend against broad Rust conversion (build pipeline and crypto are already native) in favor of profiling first, one targeted native kernel for icon thumbnail rasterization, and low-risk JVM wins (thumbnail caching, lazy parsing, generator reuse). All five waves are complete on this PR.
+
 ## AI Features
 
 ### Generative AI Assistant

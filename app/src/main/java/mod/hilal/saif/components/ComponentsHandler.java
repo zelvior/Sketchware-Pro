@@ -56,6 +56,11 @@ public class ComponentsHandler {
             return 36;
         }
 
+        int connectorComponentId = pro.sketchware.connectors.ConnectorComponents.idByName(name);
+        if (connectorComponentId != -1) {
+            return connectorComponentId;
+        }
+
         for (int i = 0; i < cachedCustomComponents.size(); i++) {
             HashMap<String, Object> component = cachedCustomComponents.get(i);
             if (component != null) {
@@ -94,6 +99,11 @@ public class ComponentsHandler {
     public static String typeName(int id) {
         if (id == 36) {
             return "AsyncTask";
+        }
+
+        String connectorTypeName = pro.sketchware.connectors.ConnectorComponents.typeNameById(id);
+        if (connectorTypeName != null) {
+            return connectorTypeName;
         }
 
         for (int i = 0; i < cachedCustomComponents.size(); i++) {
@@ -138,6 +148,11 @@ public class ComponentsHandler {
             return "AsyncTask";
         }
 
+        String connectorName = pro.sketchware.connectors.ConnectorComponents.displayNameById(id);
+        if (connectorName != null) {
+            return connectorName;
+        }
+
         for (int i = 0; i < cachedCustomComponents.size(); i++) {
             HashMap<String, Object> component = cachedCustomComponents.get(i);
             if (component != null) {
@@ -177,6 +192,10 @@ public class ComponentsHandler {
     public static int icon(int id) {
         if (id == 36) {
             return R.drawable.ic_cycle_color_48dp;
+        }
+
+        if (pro.sketchware.connectors.ConnectorComponents.isConnectorComponentId(id)) {
+            return pro.sketchware.connectors.ConnectorComponents.iconById(id);
         }
 
         for (int i = 0; i < cachedCustomComponents.size(); i++) {
@@ -234,6 +253,11 @@ public class ComponentsHandler {
      * @return Component description of a Custom Component
      */
     public static String description2(int id) {
+        String connectorDescription = pro.sketchware.connectors.ConnectorComponents.descriptionById(id);
+        if (connectorDescription != null) {
+            return connectorDescription;
+        }
+
         for (int i = 0; i < cachedCustomComponents.size(); i++) {
             HashMap<String, Object> component = cachedCustomComponents.get(i);
             if (component != null) {
@@ -272,6 +296,11 @@ public class ComponentsHandler {
      */
     // √give id and return docs url
     public static String docs(int id) {
+        String connectorDocs = pro.sketchware.connectors.ConnectorComponents.docsById(id);
+        if (connectorDocs != null) {
+            return connectorDocs;
+        }
+
         if (id != 36) {
             for (int i = 0; i < cachedCustomComponents.size(); i++) {
                 HashMap<String, Object> component = cachedCustomComponents.get(i);
@@ -312,6 +341,11 @@ public class ComponentsHandler {
     public static String getBuildClassById(int id) {
         if (id == 36) {
             return "AsyncTask";
+        }
+
+        String connectorBuildClass = pro.sketchware.connectors.ConnectorComponents.buildClassById(id);
+        if (connectorBuildClass != null) {
+            return connectorBuildClass;
         }
 
         for (int i = 0; i < cachedCustomComponents.size(); i++) {
@@ -357,6 +391,7 @@ public class ComponentsHandler {
     //structure : list.add(new ComponentBean(27));
     public static void add(ArrayList<ComponentBean> list) {
         list.add(new ComponentBean(36));
+        pro.sketchware.connectors.ConnectorComponents.addAll(list);
 
         for (int i = 0; i < cachedCustomComponents.size(); i++) {
             HashMap<String, Object> component = cachedCustomComponents.get(i);
@@ -385,6 +420,11 @@ public class ComponentsHandler {
     public static String getTypeName(int id) {
         if (id == 36) {
             return "#";
+        }
+
+        String connectorTypeName = pro.sketchware.connectors.ConnectorComponents.typeNameById(id);
+        if (connectorTypeName != null) {
+            return connectorTypeName;
         }
 
         for (int i = 0; i < cachedCustomComponents.size(); i++) {
@@ -425,6 +465,11 @@ public class ComponentsHandler {
      * @return The Custom Component's {@code varName}
      */
     public static String getVarName(String componentTypeName) {
+        String connectorVarName = pro.sketchware.connectors.ConnectorComponents.varNameByTypeName(componentTypeName);
+        if (connectorVarName != null) {
+            return connectorVarName;
+        }
+
         for (int i = 0; i < cachedCustomComponents.size(); i++) {
             HashMap<String, Object> component = cachedCustomComponents.get(i);
             if (component != null) {
@@ -459,6 +504,11 @@ public class ComponentsHandler {
     public static String getClassByTypeName(@NonNull String name) {
         if (name.equals("AsyncTask")) {
             return "Component.AsyncTask";
+        }
+
+        String connectorClass = pro.sketchware.connectors.ConnectorComponents.classByTypeName(name);
+        if (connectorClass != null) {
+            return connectorClass;
         }
 
         for (int i = 0, customComponentsSize = cachedCustomComponents.size(); i < customComponentsSize; i++) {
@@ -498,6 +548,11 @@ public class ComponentsHandler {
      * @return The code with additional variables if any
      */
     public static String extraVar(String name, String code, String varName) {
+        String connectorExtraVar = pro.sketchware.connectors.ConnectorComponents.extraVarByTypeName(name, code);
+        if (connectorExtraVar != null) {
+            return connectorExtraVar;
+        }
+
         for (int i = 0; i < cachedCustomComponents.size(); i++) {
             HashMap<String, Object> component = cachedCustomComponents.get(i);
             if (component != null) {
@@ -538,6 +593,11 @@ public class ComponentsHandler {
      * @return The code to define additional variables
      */
     public static String defineExtraVar(String name, String varName) {
+        String connectorInit = pro.sketchware.connectors.ConnectorComponents.defineExtraVarByTypeName(name, varName);
+        if (connectorInit != null) {
+            return connectorInit;
+        }
+
         for (int i = 0; i < cachedCustomComponents.size(); i++) {
             HashMap<String, Object> component = cachedCustomComponents.get(i);
             if (component != null) {
@@ -576,6 +636,8 @@ public class ComponentsHandler {
      * @param arrayList The list to add imports to
      */
     public static void getImports(String name, ArrayList<String> arrayList) {
+        pro.sketchware.connectors.ConnectorComponents.addImportsByTypeName(name, arrayList);
+
         for (int i = 0; i < cachedCustomComponents.size(); i++) {
             HashMap<String, Object> component = cachedCustomComponents.get(i);
             if (component != null) {

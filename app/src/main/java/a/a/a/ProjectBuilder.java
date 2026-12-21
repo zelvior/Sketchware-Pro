@@ -482,6 +482,14 @@ public class ProjectBuilder {
             }
         }
 
+        try {
+            pro.sketchware.connectors.ConnectorCodegen.writeToJavaSourceDir(
+                    new File(yq.javaFilesPath),
+                    pro.sketchware.connectors.ConnectorManager.load(yq.sc_id));
+        } catch (IOException e) {
+            throw new IOException("Failed to generate the Cloud Connectors runtime", e);
+        }
+
         class EclipseOutOutputStream extends OutputStream {
 
             private final StringBuffer mBuffer = new StringBuffer();

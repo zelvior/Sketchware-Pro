@@ -82,6 +82,32 @@ public class ProjectImagesFragment extends qA {
         if (result.getResultCode() == Activity.RESULT_OK) {
             var data = result.getData();
             assert data != null;
+            int selectedColor = data.getIntExtra("iconColor", -1);
+            String selectedColorHex = data.getStringExtra("iconColorHex");
+
+            ArrayList<String> iconNames = data.getStringArrayListExtra("iconNames");
+            ArrayList<String> iconPaths = data.getStringArrayListExtra("iconPaths");
+            if (iconNames != null && iconPaths != null && !iconNames.isEmpty()
+                    && iconNames.size() == iconPaths.size()) {
+                // Multi-icon batch import from the icon library.
+                int startIndex = images.size();
+                for (int i = 0; i < iconNames.size(); i++) {
+                    ProjectResourceBean icon = new ProjectResourceBean(
+                            ProjectResourceBean.PROJECT_RES_TYPE_FILE,
+                            iconNames.get(i), iconPaths.get(i)
+                    );
+                    icon.savedPos = 2;
+                    icon.isNew = true;
+                    addNewColorFilterInfo(selectedColorHex, selectedColor, startIndex + i);
+                    images.add(icon);
+                }
+                adapter.notifyItemRangeInserted(startIndex, iconNames.size());
+                updateGuideVisibility();
+                ((ManageImageActivity) requireActivity()).l().refreshData();
+                bB.a(requireActivity(), getString(R.string.design_manager_message_add_complete), bB.TOAST_NORMAL).show();
+                return;
+            }
+
             ProjectResourceBean icon = new ProjectResourceBean(
                     ProjectResourceBean.PROJECT_RES_TYPE_FILE,
                     data.getStringExtra("iconName"), data.getStringExtra("iconPath")
@@ -89,8 +115,6 @@ public class ProjectImagesFragment extends qA {
             icon.savedPos = 2;
             icon.isNew = true;
 
-            int selectedColor = data.getIntExtra("iconColor", -1);
-            String selectedColorHex = data.getStringExtra("iconColorHex");
             addNewColorFilterInfo(selectedColorHex, selectedColor, images.size());
 
             addImage(icon);

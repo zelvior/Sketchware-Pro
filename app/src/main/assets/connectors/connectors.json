@@ -1,0 +1,1026 @@
+{
+ "version": 1,
+ "connectors": [
+  {
+   "id": "supabase",
+   "name": "Supabase",
+   "description": "Postgres database, auth, storage and realtime",
+   "category": "database",
+   "docsUrl": "https://supabase.com/docs",
+   "authType": "bearer_key",
+   "credentialFields": [
+    {
+     "id": "url",
+     "label": "Project URL",
+     "hint": "https://xyz.supabase.co",
+     "secret": false,
+     "placeholder": ""
+    },
+    {
+     "id": "anon_key",
+     "label": "Anon (public) API key",
+     "hint": "",
+     "secret": true,
+     "placeholder": ""
+    },
+    {
+     "id": "service_key",
+     "label": "Service role key (optional)",
+     "hint": "",
+     "secret": true,
+     "placeholder": ""
+    }
+   ],
+   "baseUrlTemplate": "{url}/rest/v1",
+   "defaultHeaders": {
+    "apikey": "{anon_key}",
+    "Authorization": "Bearer {anon_key}"
+   },
+   "sampleEndpoints": [
+    "/users",
+    "/profiles?select=*"
+   ]
+  },
+  {
+   "id": "neon",
+   "name": "Neon",
+   "description": "Serverless Postgres database",
+   "category": "database",
+   "docsUrl": "https://neon.tech/docs",
+   "authType": "connection_string",
+   "credentialFields": [
+    {
+     "id": "connection_string",
+     "label": "Neon connection string",
+     "hint": "postgresql://user:pass@host/db",
+     "secret": true,
+     "placeholder": ""
+    },
+    {
+     "id": "api_key",
+     "label": "Neon API key (optional)",
+     "hint": "",
+     "secret": true,
+     "placeholder": ""
+    }
+   ],
+   "baseUrlTemplate": "https://console.neon.tech/api/v2",
+   "defaultHeaders": {
+    "Authorization": "Bearer {api_key}"
+   },
+   "sampleEndpoints": []
+  },
+  {
+   "id": "mongodb",
+   "name": "MongoDB Atlas",
+   "description": "MongoDB Atlas Data API and management",
+   "category": "database",
+   "docsUrl": "https://www.mongodb.com/docs/atlas/api",
+   "authType": "api_key",
+   "credentialFields": [
+    {
+     "id": "data_api_url",
+     "label": "Data API URL",
+     "hint": "https://data.mongodb-api.com/app/<app-id>/endpoint/data/v1",
+     "secret": false,
+     "placeholder": ""
+    },
+    {
+     "id": "api_key",
+     "label": "Data API key",
+     "hint": "",
+     "secret": true,
+     "placeholder": ""
+    },
+    {
+     "id": "cluster",
+     "label": "Cluster name",
+     "hint": "",
+     "secret": false,
+     "placeholder": ""
+    }
+   ],
+   "baseUrlTemplate": "{data_api_url}",
+   "defaultHeaders": {
+    "api-key": "{api_key}",
+    "Content-Type": "application/ejson"
+   },
+   "sampleEndpoints": []
+  },
+  {
+   "id": "appwrite",
+   "name": "Appwrite",
+   "description": "Open-source backend: database, auth, storage",
+   "category": "database",
+   "docsUrl": "https://appwrite.io/docs",
+   "authType": "bearer_key",
+   "credentialFields": [
+    {
+     "id": "endpoint",
+     "label": "Endpoint",
+     "hint": "https://cloud.appwrite.io/v1",
+     "secret": false,
+     "placeholder": ""
+    },
+    {
+     "id": "project_id",
+     "label": "Project ID",
+     "hint": "",
+     "secret": false,
+     "placeholder": ""
+    },
+    {
+     "id": "api_key",
+     "label": "API key",
+     "hint": "",
+     "secret": true,
+     "placeholder": ""
+    }
+   ],
+   "baseUrlTemplate": "{endpoint}",
+   "defaultHeaders": {
+    "X-Appwrite-Project": "{project_id}",
+    "X-Appwrite-Key": "{api_key}"
+   },
+   "sampleEndpoints": []
+  },
+  {
+   "id": "pocketbase",
+   "name": "PocketBase",
+   "description": "Open-source backend in one file",
+   "category": "database",
+   "docsUrl": "https://pocketbase.io/docs",
+   "authType": "auth_token",
+   "credentialFields": [
+    {
+     "id": "url",
+     "label": "Base URL",
+     "hint": "https://pb.example.com",
+     "secret": false,
+     "placeholder": ""
+    },
+    {
+     "id": "auth_token",
+     "label": "Admin/auth token",
+     "hint": "",
+     "secret": true,
+     "placeholder": ""
+    }
+   ],
+   "baseUrlTemplate": "{url}/api",
+   "defaultHeaders": {
+    "Authorization": "Bearer {auth_token}"
+   },
+   "sampleEndpoints": []
+  },
+  {
+   "id": "backendless",
+   "name": "Backendless",
+   "description": "Low-code backend platform",
+   "category": "database",
+   "docsUrl": "https://backendless.com/docs",
+   "authType": "app_id_key",
+   "credentialFields": [
+    {
+     "id": "app_id",
+     "label": "Application ID",
+     "hint": "",
+     "secret": false,
+     "placeholder": ""
+    },
+    {
+     "id": "api_key",
+     "label": "REST API key",
+     "hint": "",
+     "secret": true,
+     "placeholder": ""
+    }
+   ],
+   "baseUrlTemplate": "https://api.backendless.com/{api_key}/{app_id}",
+   "defaultHeaders": {},
+   "sampleEndpoints": [
+    "/data/<table>"
+   ]
+  },
+  {
+   "id": "airtable",
+   "name": "Airtable",
+   "description": "Spreadsheet-database with REST API",
+   "category": "database",
+   "docsUrl": "https://airtable.com/api",
+   "authType": "bearer_key",
+   "credentialFields": [
+    {
+     "id": "api_key",
+     "label": "Personal access token",
+     "hint": "pat...",
+     "secret": true,
+     "placeholder": ""
+    },
+    {
+     "id": "base_id",
+     "label": "Base ID",
+     "hint": "app...",
+     "secret": false,
+     "placeholder": ""
+    }
+   ],
+   "baseUrlTemplate": "https://api.airtable.com/v0/{base_id}",
+   "defaultHeaders": {
+    "Authorization": "Bearer {api_key}"
+   },
+   "sampleEndpoints": []
+  },
+  {
+   "id": "baserow",
+   "name": "Baserow",
+   "description": "Open-source no-code database",
+   "category": "database",
+   "docsUrl": "https://baserow.io/docs",
+   "authType": "token_key",
+   "credentialFields": [
+    {
+     "id": "url",
+     "label": "Instance URL",
+     "hint": "https://api.baserow.io",
+     "secret": false,
+     "placeholder": ""
+    },
+    {
+     "id": "token",
+     "label": "API token",
+     "hint": "",
+     "secret": true,
+     "placeholder": ""
+    },
+    {
+     "id": "table_id",
+     "label": "Table ID",
+     "hint": "",
+     "secret": false,
+     "placeholder": ""
+    }
+   ],
+   "baseUrlTemplate": "{url}/api/database/rows/table/{table_id}/",
+   "defaultHeaders": {
+    "Authorization": "Token {token}"
+   },
+   "sampleEndpoints": []
+  },
+  {
+   "id": "nocodb",
+   "name": "NocoDB",
+   "description": "Open-source Airtable alternative",
+   "category": "database",
+   "docsUrl": "https://nocodb.com/docs",
+   "authType": "token_key",
+   "credentialFields": [
+    {
+     "id": "url",
+     "label": "Instance URL",
+     "hint": "https://app.nocodb.com",
+     "secret": false,
+     "placeholder": ""
+    },
+    {
+     "id": "token",
+     "label": "API token",
+     "hint": "",
+     "secret": true,
+     "placeholder": ""
+    },
+    {
+     "id": "table_id",
+     "label": "Table ID",
+     "hint": "",
+     "secret": false,
+     "placeholder": ""
+    }
+   ],
+   "baseUrlTemplate": "{url}/api/v2/tables/{table_id}/records",
+   "defaultHeaders": {
+    "xc-token": "{token}"
+   },
+   "sampleEndpoints": []
+  },
+  {
+   "id": "turso",
+   "name": "Turso",
+   "description": "Edge SQLite database (libSQL)",
+   "category": "database",
+   "docsUrl": "https://docs.turso.tech",
+   "authType": "auth_token",
+   "credentialFields": [
+    {
+     "id": "database_url",
+     "label": "Database URL",
+     "hint": "libsql://<db>.turso.io",
+     "secret": false,
+     "placeholder": ""
+    },
+    {
+     "id": "auth_token",
+     "label": "Auth token",
+     "hint": "",
+     "secret": true,
+     "placeholder": ""
+    }
+   ],
+   "baseUrlTemplate": "{database_url}",
+   "defaultHeaders": {
+    "Authorization": "Bearer {auth_token}"
+   },
+   "sampleEndpoints": []
+  },
+  {
+   "id": "xata",
+   "name": "Xata",
+   "description": "Serverless Postgres with search",
+   "category": "database",
+   "docsUrl": "https://xata.io/docs",
+   "authType": "bearer_key",
+   "credentialFields": [
+    {
+     "id": "db_url",
+     "label": "Database URL",
+     "hint": "https://<workspace>.xata.sh/db/<db>",
+     "secret": false,
+     "placeholder": ""
+    },
+    {
+     "id": "api_key",
+     "label": "API key",
+     "hint": "",
+     "secret": true,
+     "placeholder": ""
+    },
+    {
+     "id": "branch",
+     "label": "Branch",
+     "hint": "main",
+     "secret": false,
+     "placeholder": ""
+    }
+   ],
+   "baseUrlTemplate": "{db_url}:{branch}",
+   "defaultHeaders": {
+    "Authorization": "Bearer {api_key}"
+   },
+   "sampleEndpoints": []
+  },
+  {
+   "id": "upstash",
+   "name": "Upstash",
+   "description": "Serverless Redis and QStash messaging",
+   "category": "database",
+   "docsUrl": "https://upstash.com/docs",
+   "authType": "token_key",
+   "credentialFields": [
+    {
+     "id": "redis_url",
+     "label": "Redis REST URL",
+     "hint": "https://<name>.upstash.io",
+     "secret": false,
+     "placeholder": ""
+    },
+    {
+     "id": "redis_token",
+     "label": "Redis REST token",
+     "hint": "",
+     "secret": true,
+     "placeholder": ""
+    }
+   ],
+   "baseUrlTemplate": "{redis_url}",
+   "defaultHeaders": {
+    "Authorization": "Bearer {redis_token}"
+   },
+   "sampleEndpoints": []
+  },
+  {
+   "id": "sheetdb",
+   "name": "SheetDB",
+   "description": "Turn Google Sheets into a REST API",
+   "category": "database",
+   "docsUrl": "https://sheetdb.io/docs",
+   "authType": "api_key",
+   "credentialFields": [
+    {
+     "id": "api_url",
+     "label": "SheetDB API URL",
+     "hint": "https://sheetdb.io/api/v1/<id>",
+     "secret": false,
+     "placeholder": ""
+    },
+    {
+     "id": "api_key",
+     "label": "API key (optional)",
+     "hint": "",
+     "secret": true,
+     "placeholder": ""
+    }
+   ],
+   "baseUrlTemplate": "{api_url}",
+   "defaultHeaders": {
+    "Authorization": "Bearer {api_key}"
+   },
+   "sampleEndpoints": []
+  },
+  {
+   "id": "google_apps_script",
+   "name": "Google Apps Script",
+   "description": "Call Google Apps Script web apps",
+   "category": "automation",
+   "docsUrl": "https://developers.google.com/apps-script",
+   "authType": "none",
+   "credentialFields": [
+    {
+     "id": "web_app_url",
+     "label": "Web app URL",
+     "hint": "https://script.google.com/macros/s/<id>/exec",
+     "secret": false,
+     "placeholder": ""
+    }
+   ],
+   "baseUrlTemplate": "{web_app_url}",
+   "defaultHeaders": {},
+   "sampleEndpoints": []
+  },
+  {
+   "id": "github",
+   "name": "GitHub",
+   "description": "GitHub REST API v3: repos, issues, actions",
+   "category": "developer",
+   "docsUrl": "https://docs.github.com/en/rest",
+   "authType": "bearer_key",
+   "credentialFields": [
+    {
+     "id": "token",
+     "label": "Personal access token",
+     "hint": "ghp_...",
+     "secret": true,
+     "placeholder": ""
+    },
+    {
+     "id": "owner",
+     "label": "Default owner (optional)",
+     "hint": "",
+     "secret": false,
+     "placeholder": ""
+    },
+    {
+     "id": "repo",
+     "label": "Default repo (optional)",
+     "hint": "",
+     "secret": false,
+     "placeholder": ""
+    }
+   ],
+   "baseUrlTemplate": "https://api.github.com",
+   "defaultHeaders": {
+    "Authorization": "Bearer {token}",
+    "Accept": "application/vnd.github+json"
+   },
+   "sampleEndpoints": []
+  },
+  {
+   "id": "cloudinary",
+   "name": "Cloudinary",
+   "description": "Media upload, transform and delivery",
+   "category": "storage",
+   "docsUrl": "https://cloudinary.com/documentation",
+   "authType": "basic_signed",
+   "credentialFields": [
+    {
+     "id": "cloud_name",
+     "label": "Cloud name",
+     "hint": "",
+     "secret": false,
+     "placeholder": ""
+    },
+    {
+     "id": "api_key",
+     "label": "API key",
+     "hint": "",
+     "secret": false,
+     "placeholder": ""
+    },
+    {
+     "id": "api_secret",
+     "label": "API secret",
+     "hint": "",
+     "secret": true,
+     "placeholder": ""
+    }
+   ],
+   "baseUrlTemplate": "https://api.cloudinary.com/v1_1/{cloud_name}",
+   "defaultHeaders": {
+    "Authorization": "Basic {api_key}:{api_secret}"
+   },
+   "sampleEndpoints": []
+  },
+  {
+   "id": "imagekit",
+   "name": "ImageKit",
+   "description": "Image upload, optimization and CDN",
+   "category": "storage",
+   "docsUrl": "https://docs.imagekit.io",
+   "authType": "basic_private",
+   "credentialFields": [
+    {
+     "id": "public_key",
+     "label": "Public key",
+     "hint": "",
+     "secret": false,
+     "placeholder": ""
+    },
+    {
+     "id": "private_key",
+     "label": "Private key",
+     "hint": "",
+     "secret": true,
+     "placeholder": ""
+    },
+    {
+     "id": "url_endpoint",
+     "label": "URL endpoint",
+     "hint": "https://ik.imagekit.io/<id>",
+     "secret": false,
+     "placeholder": ""
+    }
+   ],
+   "baseUrlTemplate": "https://api.imagekit.io/v1",
+   "defaultHeaders": {
+    "Authorization": "Basic {private_key}"
+   },
+   "sampleEndpoints": []
+  },
+  {
+   "id": "imgbb",
+   "name": "ImgBB",
+   "description": "Free image hosting and sharing API",
+   "category": "storage",
+   "docsUrl": "https://api.imgbb.com",
+   "authType": "api_key",
+   "credentialFields": [
+    {
+     "id": "api_key",
+     "label": "API key",
+     "hint": "",
+     "secret": true,
+     "placeholder": ""
+    }
+   ],
+   "baseUrlTemplate": "https://api.imgbb.com/1",
+   "defaultHeaders": {},
+   "sampleEndpoints": []
+  },
+  {
+   "id": "cloudflare_r2",
+   "name": "Cloudflare R2",
+   "description": "S3-compatible object storage",
+   "category": "storage",
+   "docsUrl": "https://developers.cloudflare.com/r2",
+   "authType": "s3_sigv4",
+   "credentialFields": [
+    {
+     "id": "account_id",
+     "label": "Account ID",
+     "hint": "",
+     "secret": false,
+     "placeholder": ""
+    },
+    {
+     "id": "access_key_id",
+     "label": "Access key ID",
+     "hint": "",
+     "secret": false,
+     "placeholder": ""
+    },
+    {
+     "id": "secret_access_key",
+     "label": "Secret access key",
+     "hint": "",
+     "secret": true,
+     "placeholder": ""
+    },
+    {
+     "id": "bucket",
+     "label": "Bucket name",
+     "hint": "",
+     "secret": false,
+     "placeholder": ""
+    }
+   ],
+   "baseUrlTemplate": "https://{account_id}.r2.cloudflarestorage.com/{bucket}",
+   "defaultHeaders": {},
+   "sampleEndpoints": []
+  },
+  {
+   "id": "backblaze_b2",
+   "name": "Backblaze B2",
+   "description": "S3-compatible cloud storage",
+   "category": "storage",
+   "docsUrl": "https://www.backblaze.com/b2/docs",
+   "authType": "app_key",
+   "credentialFields": [
+    {
+     "id": "key_id",
+     "label": "Application key ID",
+     "hint": "",
+     "secret": false,
+     "placeholder": ""
+    },
+    {
+     "id": "app_key",
+     "label": "Application key",
+     "hint": "",
+     "secret": true,
+     "placeholder": ""
+    },
+    {
+     "id": "bucket",
+     "label": "Bucket name",
+     "hint": "",
+     "secret": false,
+     "placeholder": ""
+    }
+   ],
+   "baseUrlTemplate": "https://api.backblazeb2.com/b2api/v2",
+   "defaultHeaders": {
+    "Authorization": "Basic {key_id}:{app_key}"
+   },
+   "sampleEndpoints": []
+  },
+  {
+   "id": "onesignal",
+   "name": "OneSignal",
+   "description": "Push notifications for mobile and web",
+   "category": "messaging",
+   "docsUrl": "https://documentation.onesignal.com/docs",
+   "authType": "rest_key",
+   "credentialFields": [
+    {
+     "id": "app_id",
+     "label": "OneSignal App ID",
+     "hint": "",
+     "secret": false,
+     "placeholder": ""
+    },
+    {
+     "id": "rest_api_key",
+     "label": "REST API key",
+     "hint": "",
+     "secret": true,
+     "placeholder": ""
+    }
+   ],
+   "baseUrlTemplate": "https://onesignal.com/api/v1",
+   "defaultHeaders": {
+    "Authorization": "Basic {rest_api_key}"
+   },
+   "sampleEndpoints": [
+    "/notifications"
+   ]
+  },
+  {
+   "id": "telegram_bot",
+   "name": "Telegram Bot",
+   "description": "Send messages via Telegram bots",
+   "category": "messaging",
+   "docsUrl": "https://core.telegram.org/bots/api",
+   "authType": "bot_token",
+   "credentialFields": [
+    {
+     "id": "bot_token",
+     "label": "Bot token",
+     "hint": "123456:ABC-DEF...",
+     "secret": true,
+     "placeholder": ""
+    }
+   ],
+   "baseUrlTemplate": "https://api.telegram.org/bot{bot_token}",
+   "defaultHeaders": {},
+   "sampleEndpoints": [
+    "/sendMessage"
+   ]
+  },
+  {
+   "id": "discord_webhook",
+   "name": "Discord Webhook",
+   "description": "Post messages to Discord channels",
+   "category": "messaging",
+   "docsUrl": "https://discord.com/developers/docs/resources/webhook",
+   "authType": "webhook_url",
+   "credentialFields": [
+    {
+     "id": "webhook_url",
+     "label": "Webhook URL",
+     "hint": "https://discord.com/api/webhooks/...",
+     "secret": true,
+     "placeholder": ""
+    }
+   ],
+   "baseUrlTemplate": "{webhook_url}",
+   "defaultHeaders": {},
+   "sampleEndpoints": []
+  },
+  {
+   "id": "twilio",
+   "name": "Twilio",
+   "description": "SMS, voice and WhatsApp messaging",
+   "category": "messaging",
+   "docsUrl": "https://www.twilio.com/docs/sms/api",
+   "authType": "basic_sid",
+   "credentialFields": [
+    {
+     "id": "account_sid",
+     "label": "Account SID",
+     "hint": "",
+     "secret": false,
+     "placeholder": ""
+    },
+    {
+     "id": "auth_token",
+     "label": "Auth token",
+     "hint": "",
+     "secret": true,
+     "placeholder": ""
+    },
+    {
+     "id": "from_number",
+     "label": "From number",
+     "hint": "+15550001111",
+     "secret": false,
+     "placeholder": ""
+    }
+   ],
+   "baseUrlTemplate": "https://api.twilio.com/2010-04-01/Accounts/{account_sid}",
+   "defaultHeaders": {
+    "Authorization": "Basic {account_sid}:{auth_token}"
+   },
+   "sampleEndpoints": []
+  },
+  {
+   "id": "brevo",
+   "name": "Brevo",
+   "description": "Transactional email and SMS (Sendinblue)",
+   "category": "email",
+   "docsUrl": "https://developers.brevo.com",
+   "authType": "api_key",
+   "credentialFields": [
+    {
+     "id": "api_key",
+     "label": "API key",
+     "hint": "",
+     "secret": true,
+     "placeholder": ""
+    }
+   ],
+   "baseUrlTemplate": "https://api.brevo.com/v3",
+   "defaultHeaders": {
+    "api-key": "{api_key}"
+   },
+   "sampleEndpoints": []
+  },
+  {
+   "id": "resend",
+   "name": "Resend",
+   "description": "Transactional email API for developers",
+   "category": "email",
+   "docsUrl": "https://resend.com/docs",
+   "authType": "bearer_key",
+   "credentialFields": [
+    {
+     "id": "api_key",
+     "label": "API key",
+     "hint": "re_...",
+     "secret": true,
+     "placeholder": ""
+    }
+   ],
+   "baseUrlTemplate": "https://api.resend.com",
+   "defaultHeaders": {
+    "Authorization": "Bearer {api_key}"
+   },
+   "sampleEndpoints": []
+  },
+  {
+   "id": "sendgrid",
+   "name": "SendGrid",
+   "description": "Email delivery and marketing",
+   "category": "email",
+   "docsUrl": "https://docs.sendgrid.com/api-reference",
+   "authType": "bearer_key",
+   "credentialFields": [
+    {
+     "id": "api_key",
+     "label": "API key",
+     "hint": "SG....",
+     "secret": true,
+     "placeholder": ""
+    }
+   ],
+   "baseUrlTemplate": "https://api.sendgrid.com/v3",
+   "defaultHeaders": {
+    "Authorization": "Bearer {api_key}"
+   },
+   "sampleEndpoints": []
+  },
+  {
+   "id": "mailgun",
+   "name": "Mailgun",
+   "description": "Email automation and delivery",
+   "category": "email",
+   "docsUrl": "https://documentation.mailgun.com",
+   "authType": "basic_key",
+   "credentialFields": [
+    {
+     "id": "api_key",
+     "label": "API key",
+     "hint": "",
+     "secret": true,
+     "placeholder": ""
+    },
+    {
+     "id": "domain",
+     "label": "Sending domain",
+     "hint": "",
+     "secret": false,
+     "placeholder": ""
+    }
+   ],
+   "baseUrlTemplate": "https://api.mailgun.net/v3/{domain}",
+   "defaultHeaders": {
+    "Authorization": "Basic api:{api_key}"
+   },
+   "sampleEndpoints": []
+  },
+  {
+   "id": "stripe",
+   "name": "Stripe",
+   "description": "Payments, subscriptions and invoices",
+   "category": "payments",
+   "docsUrl": "https://stripe.com/docs/api",
+   "authType": "bearer_key",
+   "credentialFields": [
+    {
+     "id": "secret_key",
+     "label": "Secret key",
+     "hint": "sk_live_... or sk_test_...",
+     "secret": true,
+     "placeholder": ""
+    },
+    {
+     "id": "publishable_key",
+     "label": "Publishable key (optional)",
+     "hint": "pk_...",
+     "secret": false,
+     "placeholder": ""
+    }
+   ],
+   "baseUrlTemplate": "https://api.stripe.com/v1",
+   "defaultHeaders": {
+    "Authorization": "Bearer {secret_key}"
+   },
+   "sampleEndpoints": []
+  },
+  {
+   "id": "paypal",
+   "name": "PayPal",
+   "description": "Payments and orders REST API",
+   "category": "payments",
+   "docsUrl": "https://developer.paypal.com/docs/api",
+   "authType": "basic_oauth",
+   "credentialFields": [
+    {
+     "id": "client_id",
+     "label": "Client ID",
+     "hint": "",
+     "secret": false,
+     "placeholder": ""
+    },
+    {
+     "id": "client_secret",
+     "label": "Client secret",
+     "hint": "",
+     "secret": true,
+     "placeholder": ""
+    },
+    {
+     "id": "sandbox",
+     "label": "Use sandbox (true/false)",
+     "hint": "true",
+     "secret": false,
+     "placeholder": ""
+    }
+   ],
+   "baseUrlTemplate": "https://api-m.paypal.com/v1",
+   "defaultHeaders": {
+    "Authorization": "Basic {client_id}:{client_secret}"
+   },
+   "sampleEndpoints": []
+  },
+  {
+   "id": "openai",
+   "name": "OpenAI-compatible AI",
+   "description": "Chat and embeddings via OpenAI-compatible APIs",
+   "category": "ai",
+   "docsUrl": "https://platform.openai.com/docs",
+   "authType": "bearer_key",
+   "credentialFields": [
+    {
+     "id": "base_url",
+     "label": "Base URL",
+     "hint": "https://api.openai.com/v1",
+     "secret": false,
+     "placeholder": ""
+    },
+    {
+     "id": "api_key",
+     "label": "API key",
+     "hint": "sk-...",
+     "secret": true,
+     "placeholder": ""
+    },
+    {
+     "id": "model",
+     "label": "Default model",
+     "hint": "gpt-4o-mini",
+     "secret": false,
+     "placeholder": ""
+    }
+   ],
+   "baseUrlTemplate": "{base_url}",
+   "defaultHeaders": {
+    "Authorization": "Bearer {api_key}"
+   },
+   "sampleEndpoints": []
+  },
+  {
+   "id": "sentry",
+   "name": "Sentry",
+   "description": "Error monitoring and crash reporting",
+   "category": "developer",
+   "docsUrl": "https://docs.sentry.io/api",
+   "authType": "bearer_key",
+   "credentialFields": [
+    {
+     "id": "auth_token",
+     "label": "Auth token",
+     "hint": "sntr_...",
+     "secret": true,
+     "placeholder": ""
+    },
+    {
+     "id": "organization",
+     "label": "Organization slug",
+     "hint": "",
+     "secret": false,
+     "placeholder": ""
+    },
+    {
+     "id": "project",
+     "label": "Project slug",
+     "hint": "",
+     "secret": false,
+     "placeholder": ""
+    }
+   ],
+   "baseUrlTemplate": "https://sentry.io/api/0",
+   "defaultHeaders": {
+    "Authorization": "Bearer {auth_token}"
+   },
+   "sampleEndpoints": []
+  },
+  {
+   "id": "rest_generic",
+   "name": "Generic REST API",
+   "description": "Any REST/JSON API with custom headers",
+   "category": "developer",
+   "docsUrl": "https://developer.mozilla.org/en-US/docs/Web/HTTP",
+   "authType": "custom",
+   "credentialFields": [
+    {
+     "id": "base_url",
+     "label": "Base URL",
+     "hint": "https://api.example.com",
+     "secret": false,
+     "placeholder": ""
+    },
+    {
+     "id": "auth_header",
+     "label": "Auth header value (optional)",
+     "hint": "Bearer ...",
+     "secret": true,
+     "placeholder": ""
+    }
+   ],
+   "baseUrlTemplate": "{base_url}",
+   "defaultHeaders": {
+    "Authorization": "{auth_header}"
+   },
+   "sampleEndpoints": []
+  }
+ ]
+}

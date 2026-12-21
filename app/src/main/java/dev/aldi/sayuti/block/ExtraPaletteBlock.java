@@ -409,6 +409,9 @@ public class ExtraPaletteBlock {
         }
 
         switch (paletteId) {
+            case -2:
+                pro.sketchware.connectors.ConnectorBlocks.render(logicEditor);
+                return;
             case -1:
                 String filePath = FileUtil.getExternalStorageDir().concat("/.sketchware/data/").concat(sc_id.concat("/files/resource/values/strings.xml"));
                 ArrayList<HashMap<String, Object>> StringsListMap = new ArrayList<>();

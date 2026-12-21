@@ -8,11 +8,13 @@ import android.content.Intent;
 import android.content.res.Configuration;
 import android.graphics.Color;
 import android.graphics.PorterDuff;
+import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
 import android.util.Log;
 import android.util.Pair;
+import android.view.ActionMode;
 import android.view.Gravity;
 import android.view.Menu;
 import android.view.MenuItem;
@@ -32,7 +34,6 @@ import com.besome.sketch.lib.ui.ColorPickerDialog;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 import com.google.gson.JsonElement;
-import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 
 import java.io.BufferedReader;
@@ -40,14 +41,18 @@ import java.io.File;
 import java.io.FileReader;
 import java.io.IOException;
 import java.lang.ref.WeakReference;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 import java.util.stream.Stream;
 
 import a.a.a.KB;
@@ -62,18 +67,23 @@ import pro.sketchware.R;
 import pro.sketchware.activities.importicon.adapters.IconAdapter;
 import pro.sketchware.activities.resourceseditor.components.utils.ColorsEditorManager;
 import pro.sketchware.databinding.DialogFilterIconsLayoutBinding;
+import pro.sketchware.databinding.DialogImportIconsBatchBinding;
 import pro.sketchware.databinding.DialogSaveIconBinding;
 import pro.sketchware.databinding.ImportIconBinding;
 import pro.sketchware.utility.PropertiesUtil;
 import pro.sketchware.utility.SvgUtils;
 
-public class ImportIconActivity extends BaseAppCompatActivity implements IconAdapter.OnIconSelectedListener {
+public class ImportIconActivity extends BaseAppCompatActivity implements IconAdapter.OnIconActionListener {
 
     private static final String ICON_TYPE_OUTLINE = "outline";
     private static final String ICON_TYPE_SHARP = "sharp";
     private static final String ICON_TYPE_TWO_TONE = "twotone";
     private static final String ICON_TYPE_ROUND = "round";
     private static final String ICON_TYPE_BASELINE = "baseline";
+
+    /** Bump this when the bundled icon pack changes, to force re-extraction. */
+    private static final String PACK_VERSION = "2";
+
     private String iconName;
     private ResNameValidator iconNameValidator;
     private MenuItem search;
@@ -111,12 +121,29 @@ public class ImportIconActivity extends BaseAppCompatActivity implements IconAda
     private boolean isLoading = false;
     private boolean isLastPage = false;
 
+    private ActionMode multiSelectActionMode;
+
     private int getGridLayoutColumnCount() {
         return (int) (getResources().getDisplayMetrics().widthPixels / getResources().getDisplayMetrics().density) / 80;
     }
 
     private boolean doExtractedIconsExist() {
         return new oB().e(wq.getExtractedIconPackStoreLocation());
+    }
+
+    /**
+     * @return Whether the extracted icon pack matches the bundled pack version,
+     * so outdated (or missing) extractions are replaced on start-up.
+     */
+    private boolean isIconPackUpToDate() {
+        File versionFile = new File(wq.getExtractedIconPackStoreLocation(), "pack_version.txt");
+        if (!versionFile.isFile()) return false;
+        try {
+            String content = new String(Files.readAllBytes(versionFile.toPath()), StandardCharsets.UTF_8).trim();
+            return PACK_VERSION.equals(content);
+        } catch (IOException e) {
+            return false;
+        }
     }
 
     private void extractIcons() {
@@ -511,16 +538,224 @@ public class ImportIconActivity extends BaseAppCompatActivity implements IconAda
         dialog.show();
     }
 
+    // ------------------------------------------------------------------
+    // Multi-select batch import
+    // ------------------------------------------------------------------
+
     @Override
     public void onIconSelected(int position) {
-        if (!UiUtils.a()) {
-            if (adapter == null || position < 0 || position >= adapter.getCurrentList().size()) {
-                return;
-            }
-            selectedIconPosition = position;
-            setIconName(position);
-            showSaveDialog(position);
+        if (UiUtils.a()) return;
+        if (adapter == null || position < 0 || position >= adapter.getCurrentList().size()) {
+            return;
         }
+        if (adapter.isSelectionMode()) {
+            adapter.toggleSelection(adapter.getCurrentList().get(position).first);
+            adapter.notifyItemChanged(position);
+            if (adapter.getSelectedNames().isEmpty()) {
+                exitMultiSelectMode();
+            } else if (multiSelectActionMode != null) {
+                multiSelectActionMode.setTitle(getString(R.string.import_icon_multi_selected_count, adapter.getSelectedNames().size()));
+                multiSelectActionMode.invalidate();
+            }
+            return;
+        }
+        selectedIconPosition = position;
+        setIconName(position);
+        showSaveDialog(position);
+    }
+
+    @Override
+    public void onIconLongPressed(int position) {
+        if (UiUtils.a()) return;
+        if (adapter == null || position < 0 || position >= adapter.getCurrentList().size()) {
+            return;
+        }
+        if (!adapter.isSelectionMode()) {
+            adapter.setSelectionMode(true);
+            multiSelectActionMode = startActionMode(new MultiSelectActionMode());
+        }
+        String name = adapter.getCurrentList().get(position).first;
+        if (!adapter.isNameSelected(name)) {
+            adapter.selectName(name);
+            adapter.notifyItemChanged(position);
+        }
+        if (multiSelectActionMode != null) {
+            multiSelectActionMode.setTitle(getString(R.string.import_icon_multi_selected_count, adapter.getSelectedNames().size()));
+            multiSelectActionMode.invalidate();
+        }
+    }
+
+    private void exitMultiSelectMode() {
+        if (multiSelectActionMode != null) {
+            multiSelectActionMode.finish();
+        } else if (adapter != null && adapter.isSelectionMode()) {
+            adapter.setSelectionMode(false);
+        }
+    }
+
+    private class MultiSelectActionMode implements ActionMode.Callback {
+        @Override
+        public boolean onCreateActionMode(ActionMode mode, Menu menu) {
+            getMenuInflater().inflate(R.menu.menu_import_icon_multi, menu);
+            mode.setTitle(getString(R.string.import_icon_multi_selected_count, adapter.getSelectedNames().size()));
+            return true;
+        }
+
+        @Override
+        public boolean onPrepareActionMode(ActionMode mode, Menu menu) {
+            return false;
+        }
+
+        @Override
+        public boolean onActionItemClicked(ActionMode mode, MenuItem item) {
+            int id = item.getItemId();
+            if (id == R.id.menu_select_all) {
+                adapter.selectAllVisible();
+                mode.setTitle(getString(R.string.import_icon_multi_selected_count, adapter.getSelectedNames().size()));
+                return true;
+            } else if (id == R.id.menu_import_selected) {
+                if (!adapter.getSelectedNames().isEmpty()) {
+                    showBatchSaveDialog(new ArrayList<>(adapter.getSelectedNames()));
+                }
+                return true;
+            }
+            return false;
+        }
+
+        @Override
+        public void onDestroyActionMode(ActionMode mode) {
+            multiSelectActionMode = null;
+            if (adapter != null && adapter.isSelectionMode()) {
+                adapter.setSelectionMode(false);
+            }
+        }
+    }
+
+    /**
+     * Offers a naming strategy for the selected icons and returns the batch to
+     * the caller as {@code iconNames} / {@code iconPaths} extras.
+     */
+    private void showBatchSaveDialog(ArrayList<String> selectedNames) {
+        if (selectedNames.isEmpty()) return;
+
+        DialogImportIconsBatchBinding dialogBinding = DialogImportIconsBatchBinding.inflate(getLayoutInflater());
+        dialogBinding.batchSummary.setText(getString(R.string.import_icon_batch_title, selectedNames.size()));
+
+        GradientDrawable swatch = new GradientDrawable();
+        swatch.setShape(GradientDrawable.OVAL);
+        swatch.setColor(selected_color);
+        dialogBinding.colorSwatch.setBackground(swatch);
+        dialogBinding.colorLabel.setText(getString(R.string.import_icon_batch_color_label, selected_color_hex));
+
+        dialogBinding.namingChips.setOnCheckedStateChangeListener((group, checkedIds) -> {
+            if (checkedIds.isEmpty()) return;
+            boolean baseNaming = checkedIds.get(0) == R.id.chip_naming_base;
+            dialogBinding.tiBaseName.setVisibility(baseNaming ? View.VISIBLE : View.GONE);
+        });
+
+        var dialog = new MaterialAlertDialogBuilder(this)
+                .setView(dialogBinding.getRoot())
+                .setTitle(R.string.import_icon_multi_import)
+                .setNegativeButton(R.string.common_word_cancel, (dialogInterface, i) -> dialogInterface.dismiss())
+                .setPositiveButton(R.string.common_word_save, null)
+                .create();
+
+        dialog.setOnShowListener(dialogInterface -> {
+            Button positiveButton = ((AlertDialog) dialogInterface).getButton(DialogInterface.BUTTON_POSITIVE);
+            positiveButton.setOnClickListener(view -> {
+                boolean baseNaming = dialogBinding.namingChips.getCheckedChipId() == R.id.chip_naming_base;
+                String baseName = Helper.getText(dialogBinding.inputBaseName);
+                if (baseNaming && (baseName == null || baseName.trim().isEmpty())) {
+                    dialogBinding.tiBaseName.setError(Helper.getResString(R.string.import_icon_batch_error_base_name));
+                    return;
+                }
+
+                Set<String> usedNames = new LinkedHashSet<>();
+                if (alreadyAddedImageNames != null) {
+                    for (String name : alreadyAddedImageNames) {
+                        if (name != null) usedNames.add(name);
+                    }
+                }
+
+                ArrayList<String> resultNames = new ArrayList<>();
+                ArrayList<String> resultPaths = new ArrayList<>();
+                int index = 1;
+                for (String iconNameKey : selectedNames) {
+                    Pair<String, String> iconPair = findIconByName(iconNameKey);
+                    if (iconPair == null) continue;
+                    String rawName = baseNaming
+                            ? baseName.trim() + (index == 1 ? "" : "_" + index)
+                            : "icon_" + iconNameKey + "_" + selected_icon_type;
+                    String finalName = makeUniqueName(sanitizeResourceName(rawName), usedNames);
+                    usedNames.add(finalName);
+                    resultNames.add(finalName);
+                    resultPaths.add(iconPair.second + File.separator + selected_icon_type + ".svg");
+                    index++;
+                }
+
+                if (resultNames.isEmpty()) {
+                    dialogInterface.dismiss();
+                    return;
+                }
+
+                Intent intent = new Intent();
+                intent.putStringArrayListExtra("iconNames", resultNames);
+                intent.putStringArrayListExtra("iconPaths", resultPaths);
+                intent.putExtra("iconColor", selected_color);
+                intent.putExtra("iconColorHex", selected_color_hex);
+                setResult(Activity.RESULT_OK, intent);
+                dialogInterface.dismiss();
+                finish();
+            });
+        });
+
+        dialog.show();
+    }
+
+    private Pair<String, String> findIconByName(String name) {
+        if (adapter == null) return null;
+        for (Pair<String, String> pair : adapter.getCurrentList()) {
+            if (name.equals(pair.first)) return pair;
+        }
+        return null;
+    }
+
+    /**
+     * Normalizes an arbitrary string into a valid Android resource name
+     * ({@code [a-z][a-z0-9_]*}).
+     */
+    private String sanitizeResourceName(String raw) {
+        String name = raw.trim().toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9_]", "_");
+        name = name.replaceAll("_+", "_");
+        if (name.isEmpty()) {
+            name = "icon";
+        }
+        if (!Character.isLetter(name.charAt(0))) {
+            name = "icon_" + name;
+        }
+        if (name.length() > 50) {
+            name = name.substring(0, 50);
+        }
+        return name;
+    }
+
+    private String makeUniqueName(String base, Set<String> usedNames) {
+        String candidate = base;
+        int suffix = 2;
+        while (usedNames.contains(candidate)) {
+            candidate = base + "_" + suffix;
+            suffix++;
+        }
+        return candidate;
+    }
+
+    @Override
+    public void onDestroy() {
+        if (multiSelectActionMode != null) {
+            multiSelectActionMode.finish();
+            multiSelectActionMode = null;
+        }
+        super.onDestroy();
     }
 
     private static class InitialIconLoader extends MA {
@@ -542,7 +777,8 @@ public class ImportIconActivity extends BaseAppCompatActivity implements IconAda
         @Override
         public void b() {
             var activity = this.activity.get();
-            if (!activity.doExtractedIconsExist()) {
+            if (!activity.doExtractedIconsExist() || !activity.isIconPackUpToDate()) {
+                new oB().b(wq.getExtractedIconPackStoreLocation());
                 activity.extractIcons();
             }
         }

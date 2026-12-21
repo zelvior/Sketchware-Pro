@@ -231,8 +231,8 @@ public final class AiClient {
             }
         }
         // Cap reached: ask for a final wrap-up without more tools.
-        return agentStep(context, transcript).content == null ? "(stopped at step limit)"
-                : agentStep(context, transcript).content;
+        AgentStepResponse wrapUp = agentStep(context, transcript);
+        return wrapUp.content == null || wrapUp.content.isEmpty() ? "(stopped at step limit)" : wrapUp.content;
     }
 
     /** One chat-completion request that also carries the tool schemas. */
