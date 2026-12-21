@@ -1021,6 +1021,12 @@ ACTION_VIEW
     <string name="ai_settings_saved">AI settings saved</string>
     <string name="ai_save">Save</string>
     <string name="ai_token_regenerated">New access token generated</string>
+    <string name="ai_fetch_models">Fetch models</string>
+    <string name="ai_system_prompt_hint">Your extra instructions. Stanley\'s built-in agent brief is added automatically and never shown here.</string>
+    <string name="ai_models_fetching">Fetching models…</string>
+    <string name="ai_models_none">This provider returned no models. Type a model id manually.</string>
+    <string name="ai_models_error">Could not fetch models: %1$s</string>
+    <string name="ai_models_pick">Pick a model</string>
 
     <!--  Agent connectivity bridge  -->
     <string name="ai_agent_section">Agent connectivity</string>
@@ -1032,4 +1038,5 @@ ACTION_VIEW
     <string name="ai_agent_running">Bridge running on port %1$d</string>
     <string name="ai_agent_stopped">Bridge not running</string>
     <string name="ai_port_invalid">Port must be between 1024 and 65535</string>
+    <string name="ai_agent_connect_info">Endpoint: %1$s\nAuthorization: Bearer %2$s\n\nPoint any MCP-compatible agent at %3$s (HTTP transport). The same endpoint also serves /api/chat, /api/projects and /health.</string>
 </resources>

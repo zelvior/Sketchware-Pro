@@ -40,13 +40,18 @@ public class AiSettingsActivity extends BaseAppCompatActivity {
         binding.baseUrlInput.setText(AiSettings.getBaseUrl(this));
         binding.apiKeyInput.setText(AiSettings.getApiKey(this));
         binding.modelInput.setText(AiSettings.getModel(this));
-        binding.systemPromptInput.setText(AiSettings.getSystemPrompt(this));
+        // Only the user's own instructions belong in this field; the built-in
+        // agent brief is added automatically. Storing the combined prompt here
+        // used to double it on every save.
+        binding.systemPromptInput.setText(AiSettings.getUserSystemPrompt(this));
         binding.agentEnabledSwitch.setChecked(AiSettings.isAgentEnabled(this));
         binding.agentPortInput.setText(String.valueOf(AiSettings.getAgentPort(this)));
         binding.agentTokenInput.setText(AiSettings.getAgentToken(this));
         refreshAgentStatus();
 
         setupPresetPicker();
+
+        binding.fetchModelsButton.setOnClickListener(v -> fetchModels());
 
         binding.regenerateTokenButton.setOnClickListener(v -> {
             String token = AiSettings.regenerateAgentToken(this);
@@ -84,7 +89,7 @@ public class AiSettingsActivity extends BaseAppCompatActivity {
         AiSettings.setBaseUrl(this, baseUrl);
         AiSettings.setApiKey(this, textOf(binding.apiKeyInput.getText()));
         AiSettings.setModel(this, model);
-        AiSettings.setSystemPrompt(this, textOf(binding.systemPromptInput.getText()));
+        AiSettings.setUserSystemPrompt(this, textOf(binding.systemPromptInput.getText()));
 
         String token = textOf(binding.agentTokenInput.getText()).trim();
         if (!token.isEmpty()) {
@@ -119,18 +124,87 @@ public class AiSettingsActivity extends BaseAppCompatActivity {
             binding.baseUrlInput.setText(preset.baseUrl);
             binding.modelInput.setText(preset.model);
             if (!preset.apiKey.isEmpty()) binding.apiKeyInput.setText(preset.apiKey);
+            // Persist immediately so keyless presets take effect even if the
+            // user goes straight back to the chat instead of tapping Save.
+            AiSettings.setProviderName(this, preset.name);
+            AiSettings.setBaseUrl(this, preset.baseUrl);
+            AiSettings.setModel(this, preset.model);
+            if (!preset.apiKey.isEmpty()) AiSettings.setApiKey(this, preset.apiKey);
             SketchwareUtil.toast(preset.hint);
         });
     }
 
+    /** GET /models on a worker thread, then let the user pick a model id. */
+    private void fetchModels() {
+        // Use whatever is currently typed in, so un-saved edits still work.
+        String baseUrl = textOf(binding.baseUrlInput.getText()).trim();
+        String apiKey = textOf(binding.apiKeyInput.getText()).trim();
+        SketchwareUtil.toast(getString(R.string.ai_models_fetching));
+        new Thread(() -> {
+            java.util.List<String> models;
+            try {
+                models = AiClient.fetchModels(baseUrl, apiKey);
+            } catch (Exception e) {
+                String message = e.getMessage() == null ? "unknown error" : e.getMessage();
+                runOnUiThread(() -> {
+                    if (isFinishing() || isDestroyed()) return;
+                    SketchwareUtil.toastError(getString(R.string.ai_models_error, message));
+                });
+                return;
+            }
+            java.util.List<String> result = models;
+            runOnUiThread(() -> {
+                if (isFinishing() || isDestroyed()) return;
+                if (result.isEmpty()) {
+                    SketchwareUtil.toast(getString(R.string.ai_models_none));
+                    return;
+                }
+                String[] ids = result.toArray(new String[0]);
+                new com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
+                        .setTitle(R.string.ai_models_pick)
+                        .setItems(ids, (dialog, which) -> binding.modelInput.setText(ids[which]))
+                        .setNegativeButton(R.string.common_word_cancel, null)
+                        .show();
+            });
+        }, "AiFetchModels").start();
+    }
+
     private void refreshAgentStatus() {
         AgentBridgeServer server = AgentBridgeServer.get();
+        String host = deviceIpAddress();
+        int port = server.isRunning() ? server.getPort() : AiSettings.getAgentPort(this);
+        String endpoint = "http://" + (host.isEmpty() ? "<device-ip>" : host) + ":" + port + "/mcp";
         if (server.isRunning()) {
             binding.agentStatusText.setText(String.format(Locale.US,
                     getString(R.string.ai_agent_running), server.getPort()));
         } else {
             binding.agentStatusText.setText(getString(R.string.ai_agent_stopped));
         }
+        // Copyable connection block so external AI agents can be pointed at
+        // this device without guessing URLs or auth headers.
+        binding.agentConnectText.setText(getString(R.string.ai_agent_connect_info,
+                endpoint, AiSettings.getAgentToken(this), endpoint));
+    }
+
+    /** First non-loopback IPv4 address; empty when offline. */
+    private static String deviceIpAddress() {
+        try {
+            for (java.util.Enumeration<java.net.NetworkInterface> interfaces =
+                 java.net.NetworkInterface.getNetworkInterfaces();
+                 interfaces != null && interfaces.hasMoreElements(); ) {
+                java.net.NetworkInterface network = interfaces.nextElement();
+                for (java.net.Enumeration<java.net.InetAddress> addresses = network.getInetAddresses();
+                     addresses.hasMoreElements(); ) {
+                    java.net.InetAddress address = addresses.nextElement();
+                    if (!address.isLoopbackAddress() && address instanceof java.net.Inet4Address) {
+                        return address.getHostAddress();
+                    }
+                }
+            }
+        } catch (Exception ignored) {
+            // Fall through to the placeholder.
+        }
+        return "";
     }
 
     private static String textOf(CharSequence sequence) {
