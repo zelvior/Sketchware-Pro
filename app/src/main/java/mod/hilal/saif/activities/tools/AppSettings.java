@@ -97,6 +97,13 @@ public class AppSettings extends BaseAppCompatActivity {
         managersCategory.setTitle(getString(R.string.common_word_managers));
         preferences.add(managersCategory);
 
+        LibraryCategoryView studioCategory = new LibraryCategoryView(this);
+        studioCategory.setTitle(getString(R.string.app_settings_studio_category));
+        preferences.add(studioCategory);
+
+        studioCategory.addLibraryItem(createPreference(R.drawable.ic_mtrl_palette, getString(R.string.app_settings_zui_studio), getString(R.string.app_settings_zui_studio_desc), v -> openStudio("zui/index.html", getString(R.string.app_settings_zui_studio))), true);
+        studioCategory.addLibraryItem(createPreference(R.drawable.ic_mtrl_code, getString(R.string.app_settings_devkit), getString(R.string.app_settings_devkit_desc), v -> openStudio("devkit/index.html", getString(R.string.app_settings_devkit))), true);
+
         managersCategory.addLibraryItem(createPreference(R.drawable.ic_mtrl_block, getString(R.string.app_settings_block_manager), getString(R.string.app_settings_block_manager_desc), new ActivityLauncher(BlocksManager.class)), true);
         managersCategory.addLibraryItem(createPreference(R.drawable.ic_mtrl_pull_down, getString(R.string.app_settings_block_selector_menu_manager), getString(R.string.app_settings_block_selector_menu_manager_desc), openSettingsActivity(SettingsActivity.BLOCK_SELECTOR_MANAGER_FRAGMENT)), true);
         managersCategory.addLibraryItem(createPreference(R.drawable.ic_mtrl_component, getString(R.string.developer_tools_component_manager), getString(R.string.app_settings_component_manager_desc), new ActivityLauncher(ManageCustomComponentActivity.class)), true);
@@ -121,6 +128,13 @@ public class AppSettings extends BaseAppCompatActivity {
         deviceCategory.addLibraryItem(createPreference(R.drawable.ic_mtrl_folder, Helper.getResString(R.string.main_drawer_title_storage), getString(R.string.app_settings_storage_desc), new ActivityLauncher(StorageUsageActivity.class)), true);
 
         preferences.forEach(content::addView);
+    }
+
+    private void openStudio(String asset, String title) {
+        Intent intent = new Intent(this, pro.sketchware.studio.StudioWebActivity.class);
+        intent.putExtra(pro.sketchware.studio.StudioWebActivity.EXTRA_ASSET, asset);
+        intent.putExtra(pro.sketchware.studio.StudioWebActivity.EXTRA_TITLE, title);
+        startActivity(intent);
     }
 
     private View.OnClickListener openSettingsActivity(String fragmentTag) {

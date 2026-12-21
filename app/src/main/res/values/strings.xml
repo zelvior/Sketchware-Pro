@@ -648,6 +648,8 @@ ACTION_VIEW
     <string name="design_drawer_menu_customblocks_subtitle">Show used custom blocks</string>
     <string name="design_drawer_menu_title_logcat_reader">Logcat Reader Manager</string>
     <string name="design_drawer_menu_subtitle_logcat_reader">Read logs from enabled projects</string>
+    <string name="design_drawer_menu_title_zui_studio">ZUI Views Studio</string>
+    <string name="design_drawer_menu_subtitle_zui_studio">Design view styles &amp; drawables live and save them into this project</string>
     <string name="myprojects_list_menu_title_restore_projects">Restore Projects</string>
     <string name="code_shrinker_use_r8">Use R8</string>
     <string name="code_shrinker_obfuscate_def">Activating R8/ProGuard will minimize and obfuscate your project by renaming existing classes and methods on compilation time.</string>

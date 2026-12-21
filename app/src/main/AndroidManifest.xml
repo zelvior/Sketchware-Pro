@@ -256,6 +256,10 @@
         <activity android:name="pro.sketchware.connectors.ConnectorsActivity" />
         <activity android:name="pro.sketchware.connectors.PublicApisActivity" />
         <activity
+            android:name="pro.sketchware.studio.StudioWebActivity"
+            android:configChanges="orientation|screenSize"
+            android:hardwareAccelerated="true" />
+        <activity
             android:name="com.besome.sketch.editor.manage.view.PresetSettingActivity"
             android:configChanges="orientation|screenSize"
             android:theme="@style/Theme.AppCompat.Light.NoActionBar.Translucent"

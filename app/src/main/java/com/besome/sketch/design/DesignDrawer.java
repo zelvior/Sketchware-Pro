@@ -3,6 +3,7 @@ package com.besome.sketch.design;
 import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.content.Context;
+import android.content.Intent;
 import android.content.res.ColorStateList;
 import android.text.TextUtils;
 import android.util.AttributeSet;
@@ -72,6 +73,12 @@ public class DesignDrawer extends LinearLayout {
             designActivity.toXMLCommandManager();
         } else if (id == R.id.item_logcat_reader) {
             designActivity.toLogReader();
+        } else if (id == R.id.item_zui_studio) {
+            Intent studioIntent = new Intent(getContext(), pro.sketchware.studio.StudioWebActivity.class);
+            studioIntent.putExtra(pro.sketchware.studio.StudioWebActivity.EXTRA_ASSET, "zui/index.html");
+            studioIntent.putExtra(pro.sketchware.studio.StudioWebActivity.EXTRA_TITLE, "ZUI Views Studio");
+            studioIntent.putExtra(pro.sketchware.studio.StudioWebActivity.EXTRA_SC_ID, DesignActivity.sc_id);
+            getContext().startActivity(studioIntent);
         } else if (id == R.id.item_collection_manager) {
             designActivity.toCollectionManager();
         } else {
@@ -138,6 +145,7 @@ public class DesignDrawer extends LinearLayout {
         addDrawerItem(R.id.item_show_src, R.drawable.ic_mtrl_frame_source, R.string.design_drawer_menu_title_source_code, R.string.design_drawer_menu_description_source_code, content);
         addDrawerItem(R.id.item_xml_command_manager, R.drawable.ic_mtrl_code, R.string.design_drawer_menu_title_xml_command, R.string.design_drawer_menu_description_xml_command, content);
         addDrawerItem(R.id.item_logcat_reader, R.drawable.ic_mtrl_article, R.string.design_drawer_menu_title_logcat_reader, R.string.design_drawer_menu_subtitle_logcat_reader, content);
+        addDrawerItem(R.id.item_zui_studio, R.drawable.ic_mtrl_palette, R.string.design_drawer_menu_title_zui_studio, R.string.design_drawer_menu_subtitle_zui_studio, content);
 
         // if you want to show text "Global", uncomment next line
         // addDrawerSubheaderItem(R.string.design_drawer_menu_bottom_title, this);
