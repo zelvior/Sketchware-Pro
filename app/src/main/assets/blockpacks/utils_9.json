@@ -104,7 +104,7 @@
      "name": "eaySwapVars",
      "type": " ",
      "spec": "swap values of %s and %s",
-     "code": "Object __sw = %1$s; %1$s = %2$s; %2$s = __sw_%2$s;"
+     "code": "Object __sw_%2$s = %1$s; %1$s = %2$s; %2$s = __sw_%2$s;"
     },
     {
      "name": "eayDefaultVar",
@@ -172,37 +172,37 @@
      "name": "tggGetUserPhotos",
      "type": " ",
      "spec": "telegram get user photos user %s tag %s",
-     "code": "pro.sketchware.cloud.CloudConnectors.call(\"telegram\", \"POST\", \"/getUserProfilePhotos\", pro.sketchware.cloud.BlockKit.jsonOf(\"user_id\", %1$s), %2$s);"
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"telegram_bot\", \"POST\", \"/getUserProfilePhotos\", pro.sketchware.cloud.BlockKit.jsonOf(\"user_id\", %1$s), %2$s);"
     },
     {
      "name": "tggSetChatPhoto",
      "type": " ",
      "spec": "telegram set chat photo chat %s photo %s tag %s",
-     "code": "pro.sketchware.cloud.CloudConnectors.call(\"telegram\", \"POST\", \"/setChatPhoto\", pro.sketchware.cloud.BlockKit.jsonOf(\"chat_id\", %1$s, \"photo\", %2$s), %3$s);"
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"telegram_bot\", \"POST\", \"/setChatPhoto\", pro.sketchware.cloud.BlockKit.jsonOf(\"chat_id\", %1$s, \"photo\", %2$s), %3$s);"
     },
     {
      "name": "tggPinMessage",
      "type": " ",
      "spec": "telegram pin message %s in chat %s tag %s",
-     "code": "pro.sketchware.cloud.CloudConnectors.call(\"telegram\", \"POST\", \"/pinChatMessage\", pro.sketchware.cloud.BlockKit.jsonOf(\"chat_id\", %2$s, \"message_id\", %1$s), %3$s);"
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"telegram_bot\", \"POST\", \"/pinChatMessage\", pro.sketchware.cloud.BlockKit.jsonOf(\"chat_id\", %2$s, \"message_id\", %1$s), %3$s);"
     },
     {
      "name": "tggUnpinMessage",
      "type": " ",
      "spec": "telegram unpin all messages in chat %s tag %s",
-     "code": "pro.sketchware.cloud.CloudConnectors.call(\"telegram\", \"POST\", \"/unpinAllChatMessages\", pro.sketchware.cloud.BlockKit.jsonOf(\"chat_id\", %1$s), %2$s);"
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"telegram_bot\", \"POST\", \"/unpinAllChatMessages\", pro.sketchware.cloud.BlockKit.jsonOf(\"chat_id\", %1$s), %2$s);"
     },
     {
      "name": "tggSetChatTitle",
      "type": " ",
      "spec": "telegram set chat title %s for chat %s tag %s",
-     "code": "pro.sketchware.cloud.CloudConnectors.call(\"telegram\", \"POST\", \"/setChatTitle\", pro.sketchware.cloud.BlockKit.jsonOf(\"chat_id\", %2$s, \"title\", %1$s), %3$s);"
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"telegram_bot\", \"POST\", \"/setChatTitle\", pro.sketchware.cloud.BlockKit.jsonOf(\"chat_id\", %2$s, \"title\", %1$s), %3$s);"
     },
     {
      "name": "tggSendPoll",
      "type": " ",
      "spec": "telegram send poll to chat %s question %s options %s tag %s",
-     "code": "pro.sketchware.cloud.CloudConnectors.call(\"telegram\", \"POST\", \"/sendPoll\", pro.sketchware.cloud.BlockKit.jsonOf(\"chat_id\", %1$s, \"question\", %2$s, \"options\", %3$s), %4$s);"
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"telegram_bot\", \"POST\", \"/sendPoll\", pro.sketchware.cloud.BlockKit.jsonOf(\"chat_id\", %1$s, \"question\", %2$s, \"options\", %3$s), %4$s);"
     },
     {
      "type": "h",

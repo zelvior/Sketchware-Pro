@@ -104,85 +104,85 @@
      "name": "tgForward",
      "type": " ",
      "spec": "telegram forward message %s from chat %s to chat %s tag %s",
-     "code": "pro.sketchware.cloud.CloudConnectors.call(\"telegram\", \"POST\", \"/forwardMessage\", pro.sketchware.cloud.BlockKit.jsonOf(\"chat_id\", %3$s, \"from_chat_id\", %2$s, \"message_id\", %1$s), %4$s);"
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"telegram_bot\", \"POST\", \"/forwardMessage\", pro.sketchware.cloud.BlockKit.jsonOf(\"chat_id\", %3$s, \"from_chat_id\", %2$s, \"message_id\", %1$s), %4$s);"
     },
     {
      "name": "tgSendSticker",
      "type": " ",
      "spec": "telegram send sticker %s to chat %s tag %s",
-     "code": "pro.sketchware.cloud.CloudConnectors.call(\"telegram\", \"POST\", \"/sendSticker\", pro.sketchware.cloud.BlockKit.jsonOf(\"chat_id\", %2$s, \"sticker\", %1$s), %3$s);"
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"telegram_bot\", \"POST\", \"/sendSticker\", pro.sketchware.cloud.BlockKit.jsonOf(\"chat_id\", %2$s, \"sticker\", %1$s), %3$s);"
     },
     {
      "name": "tgSendVenue",
      "type": " ",
      "spec": "telegram send venue to chat %s lat %s lon %s title %s address %s tag %s",
-     "code": "pro.sketchware.cloud.CloudConnectors.call(\"telegram\", \"POST\", \"/sendVenue\", pro.sketchware.cloud.BlockKit.jsonOf(\"chat_id\", %1$s, \"latitude\", %2$s, \"longitude\", %3$s, \"title\", %4$s, \"address\", %5$s), %6$s);"
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"telegram_bot\", \"POST\", \"/sendVenue\", pro.sketchware.cloud.BlockKit.jsonOf(\"chat_id\", %1$s, \"latitude\", %2$s, \"longitude\", %3$s, \"title\", %4$s, \"address\", %5$s), %6$s);"
     },
     {
      "name": "tgSendContact",
      "type": " ",
      "spec": "telegram send contact to chat %s phone %s first name %s tag %s",
-     "code": "pro.sketchware.cloud.CloudConnectors.call(\"telegram\", \"POST\", \"/sendContact\", pro.sketchware.cloud.BlockKit.jsonOf(\"chat_id\", %1$s, \"phone_number\", %2$s, \"first_name\", %3$s), %4$s);"
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"telegram_bot\", \"POST\", \"/sendContact\", pro.sketchware.cloud.BlockKit.jsonOf(\"chat_id\", %1$s, \"phone_number\", %2$s, \"first_name\", %3$s), %4$s);"
     },
     {
      "name": "tgSendVoice",
      "type": " ",
      "spec": "telegram send voice to chat %s voice url %s caption %s tag %s",
-     "code": "pro.sketchware.cloud.CloudConnectors.call(\"telegram\", \"POST\", \"/sendVoice\", pro.sketchware.cloud.BlockKit.jsonOf(\"chat_id\", %1$s, \"voice\", %2$s, \"caption\", %3$s), %4$s);"
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"telegram_bot\", \"POST\", \"/sendVoice\", pro.sketchware.cloud.BlockKit.jsonOf(\"chat_id\", %1$s, \"voice\", %2$s, \"caption\", %3$s), %4$s);"
     },
     {
      "name": "tgSendVideo",
      "type": " ",
      "spec": "telegram send video to chat %s video url %s caption %s tag %s",
-     "code": "pro.sketchware.cloud.CloudConnectors.call(\"telegram\", \"POST\", \"/sendVideo\", pro.sketchware.cloud.BlockKit.jsonOf(\"chat_id\", %1$s, \"video\", %2$s, \"caption\", %3$s), %4$s);"
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"telegram_bot\", \"POST\", \"/sendVideo\", pro.sketchware.cloud.BlockKit.jsonOf(\"chat_id\", %1$s, \"video\", %2$s, \"caption\", %3$s), %4$s);"
     },
     {
      "name": "tgSendAnimation",
      "type": " ",
      "spec": "telegram send gif to chat %s animation url %s tag %s",
-     "code": "pro.sketchware.cloud.CloudConnectors.call(\"telegram\", \"POST\", \"/sendAnimation\", pro.sketchware.cloud.BlockKit.jsonOf(\"chat_id\", %1$s, \"animation\", %2$s), %3$s);"
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"telegram_bot\", \"POST\", \"/sendAnimation\", pro.sketchware.cloud.BlockKit.jsonOf(\"chat_id\", %1$s, \"animation\", %2$s), %3$s);"
     },
     {
      "name": "tgSendAudio",
      "type": " ",
      "spec": "telegram send audio to chat %s audio url %s tag %s",
-     "code": "pro.sketchware.cloud.CloudConnectors.call(\"telegram\", \"POST\", \"/sendAudio\", pro.sketchware.cloud.BlockKit.jsonOf(\"chat_id\", %1$s, \"audio\", %2$s), %3$s);"
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"telegram_bot\", \"POST\", \"/sendAudio\", pro.sketchware.cloud.BlockKit.jsonOf(\"chat_id\", %1$s, \"audio\", %2$s), %3$s);"
     },
     {
      "name": "tgSendDice",
      "type": " ",
      "spec": "telegram send dice to chat %s tag %s",
-     "code": "pro.sketchware.cloud.CloudConnectors.call(\"telegram\", \"POST\", \"/sendDice\", pro.sketchware.cloud.BlockKit.jsonOf(\"chat_id\", %1$s), %2$s);"
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"telegram_bot\", \"POST\", \"/sendDice\", pro.sketchware.cloud.BlockKit.jsonOf(\"chat_id\", %1$s), %2$s);"
     },
     {
      "name": "tgRestrictChat",
      "type": " ",
      "spec": "telegram restrict chat %s can send messages %s tag %s",
-     "code": "pro.sketchware.cloud.CloudConnectors.call(\"telegram\", \"POST\", \"/restrictChatMember\", pro.sketchware.cloud.BlockKit.jsonOf(\"chat_id\", %1$s, \"permissions\", pro.sketchware.cloud.BlockKit.jsonOf(\"can_send_messages\", %2$s)), %3$s);"
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"telegram_bot\", \"POST\", \"/restrictChatMember\", pro.sketchware.cloud.BlockKit.jsonOf(\"chat_id\", %1$s, \"permissions\", pro.sketchware.cloud.BlockKit.jsonOf(\"can_send_messages\", %2$s)), %3$s);"
     },
     {
      "name": "tgBanChat",
      "type": " ",
      "spec": "telegram ban user %s from chat %s tag %s",
-     "code": "pro.sketchware.cloud.CloudConnectors.call(\"telegram\", \"POST\", \"/banChatMember\", pro.sketchware.cloud.BlockKit.jsonOf(\"chat_id\", %2$s, \"user_id\", %1$s), %3$s);"
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"telegram_bot\", \"POST\", \"/banChatMember\", pro.sketchware.cloud.BlockKit.jsonOf(\"chat_id\", %2$s, \"user_id\", %1$s), %3$s);"
     },
     {
      "name": "tgUnbanChat",
      "type": " ",
      "spec": "telegram unban user %s from chat %s tag %s",
-     "code": "pro.sketchware.cloud.CloudConnectors.call(\"telegram\", \"POST\", \"/unbanChatMember\", pro.sketchware.cloud.BlockKit.jsonOf(\"chat_id\", %2$s, \"user_id\", %1$s), %3$s);"
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"telegram_bot\", \"POST\", \"/unbanChatMember\", pro.sketchware.cloud.BlockKit.jsonOf(\"chat_id\", %2$s, \"user_id\", %1$s), %3$s);"
     },
     {
      "name": "tgLeaveChat",
      "type": " ",
      "spec": "telegram leave chat %s tag %s",
-     "code": "pro.sketchware.cloud.CloudConnectors.call(\"telegram\", \"POST\", \"/leaveChat\", pro.sketchware.cloud.BlockKit.jsonOf(\"chat_id\", %1$s), %2$s);"
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"telegram_bot\", \"POST\", \"/leaveChat\", pro.sketchware.cloud.BlockKit.jsonOf(\"chat_id\", %1$s), %2$s);"
     },
     {
      "name": "tgChatInfoThen",
      "type": "c",
      "spec": "telegram chat info %s tag %s then",
-     "code": "pro.sketchware.cloud.CloudConnectors.call(\"telegram\", \"POST\", \"/getChat\", pro.sketchware.cloud.BlockKit.jsonOf(\"chat_id\", %1$s), %2$s, new pro.sketchware.cloud.CloudConnectors.Callback() {\n@Override\npublic void done(String _tag, int _status, boolean _ok, String _body, String _error) {\n%3$s\n}\n});"
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"telegram_bot\", \"POST\", \"/getChat\", pro.sketchware.cloud.BlockKit.jsonOf(\"chat_id\", %1$s), %2$s, new pro.sketchware.cloud.CloudConnectors.Callback() {\n@Override\npublic void done(String _tag, int _status, boolean _ok, String _body, String _error) {\n%3$s\n}\n});"
     },
     {
      "type": "h",

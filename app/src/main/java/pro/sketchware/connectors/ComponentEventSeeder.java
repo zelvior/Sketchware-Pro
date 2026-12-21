@@ -125,9 +125,16 @@ public final class ComponentEventSeeder {
         if (findByName(listeners, listenerName) == null) {
             HashMap<String, Object> listener = new HashMap<>();
             listener.put("name", listenerName);
-            listener.put("code", "###.setOn" + (success ? "Success" : "Error")
-                    + "Listener(new CloudClient.On" + (success ? "Success" : "Error")
-                    + "Listener() {\n%s\n});");
+            // Literal names keep the wiring greppable and auditable against
+            // the generated CloudClient methods (setOnSuccessListener /
+            // setOnErrorListener and their listener interfaces).
+            if (success) {
+                listener.put("code",
+                        "###.setOnSuccessListener(new CloudClient.OnSuccessListener() {\n%s\n});");
+            } else {
+                listener.put("code",
+                        "###.setOnErrorListener(new CloudClient.OnErrorListener() {\n%s\n});");
+            }
             listener.put("s", "false");
             listener.put("imports", "");
             listeners.add(listener);
