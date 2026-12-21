@@ -8,6 +8,11 @@
     <string name="app_settings">App settings</string>
     <string name="app_settings_block_manager">Block manager</string>
     <string name="app_settings_block_manager_desc">Manage your own blocks to use in Logic Editor</string>
+    <string name="app_settings_studio_category">Studio</string>
+    <string name="app_settings_zui_studio">ZUI views studio</string>
+    <string name="app_settings_zui_studio_desc">Design view styles and drawables live — export XML, Java, Kotlin, Compose, Flutter, CSS and more without leaving the app</string>
+    <string name="app_settings_devkit">DevKit utilities</string>
+    <string name="app_settings_devkit_desc">40+ offline developer tools — JSON, JWT, hashes, diffs, regex, colors, cron and more</string>
     <string name="app_settings_block_selector_menu_manager">Block selector menu manager</string>
     <string name="app_settings_block_selector_menu_manager_desc">Manage your own block selector menus</string>
     <string name="app_settings_component_manager_desc">Manage your own components</string>
