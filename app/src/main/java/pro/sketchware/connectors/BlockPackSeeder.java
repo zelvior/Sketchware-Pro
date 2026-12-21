@@ -37,6 +37,7 @@ public final class BlockPackSeeder {
         }
         try {
             seedAssetPacks();
+            ComponentEventSeeder.seedComponentEvents();
         } catch (Throwable ignored) {
             // Best-effort: the built-in Cloud blocks still work without seeding.
         } finally {
