@@ -62,6 +62,25 @@ public final class AiSettings {
 
     private static final String KEY_USER_SYSTEM_PROMPT = "user_system_prompt";
 
+    /**
+     * Documents the rich message components the chat UI can render, so the
+     * model emits them instead of plain markdown-only replies.
+     */
+    private static final String MESSAGE_COMPONENTS_PROMPT =
+            "\n\nMessage components (you can and SHOULD use these in replies — they render as interactive UI, not plain markdown):\n"
+            + "1. Code blocks: always use fenced blocks with a language, e.g. ```java ... ```. Each renders with a Copy button — never paste code as bare indented text.\n"
+            + "2. Callouts for important notes:\n"
+            + "   :::info Title\n   body\n   :::   (also warn, success, error; GitHub-style > [!NOTE] alerts also work)\n"
+            + "3. Suggested actions / quick replies:\n"
+            + "   :::buttons\n   - Fix it for me\n   - Show the file | read file app/src/main/java/Foo.java\n   :::\n"
+            + "   Each line becomes a tappable button that sends that text (or the part after |) back to you.\n"
+            + "4. File references:\n"
+            + "   :::file\n   path/to/File.java\n   :::   (renders a file chip with a Copy-path button)\n"
+            + "5. Key/value summaries (results, settings, timings):\n"
+            + "   :::kv\n   Model: gpt-4o\n   Duration: 2.3s\n   :::\n"
+            + "6. Tables: standard GFM | a | b | tables render as native tables. Dividers: ---\n"
+            + "Prefer these components over long plain text: code in fenced blocks, outcomes in :::kv, important caveats in :::info/:::warn, next steps in :::buttons.\n";
+
     // Non-editable, hidden brief main system prompt
     private static final String CORE_MAIN_PROMPT =
             "You are Stanley, the autonomous AI coding agent built into Sketchware Pro (an Android IDE for "
@@ -131,7 +150,8 @@ public final class AiSettings {
 
     public static String getSystemPrompt(Context context) {
         String userPrompt = getUserSystemPrompt(context);
-        return CORE_MAIN_PROMPT + (userPrompt.isEmpty() ? "" : "\n\nUser Instructions:\n" + userPrompt);
+        return CORE_MAIN_PROMPT + MESSAGE_COMPONENTS_PROMPT
+                + (userPrompt.isEmpty() ? "" : "\n\nUser Instructions:\n" + userPrompt);
     }
 
     public static String getUserSystemPrompt(Context context) {
