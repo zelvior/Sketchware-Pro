@@ -193,7 +193,7 @@ public class AiSettingsActivity extends BaseAppCompatActivity {
                  java.net.NetworkInterface.getNetworkInterfaces();
                  interfaces != null && interfaces.hasMoreElements(); ) {
                 java.net.NetworkInterface network = interfaces.nextElement();
-                for (java.net.Enumeration<java.net.InetAddress> addresses = network.getInetAddresses();
+                for (java.util.Enumeration<java.net.InetAddress> addresses = network.getInetAddresses();
                      addresses.hasMoreElements(); ) {
                     java.net.InetAddress address = addresses.nextElement();
                     if (!address.isLoopbackAddress() && address instanceof java.net.Inet4Address) {
