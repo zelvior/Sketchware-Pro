@@ -1,0 +1,516 @@
+{
+ "palettes": [
+  {
+   "name": "NowPayments",
+   "color": "#1B75BB",
+   "blocks": [
+    {
+     "type": "h",
+     "spec": "Invoices"
+    },
+    {
+     "name": "npCreateInvoice",
+     "type": " ",
+     "spec": "nowpayments create invoice amount %s currency %s order id %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"nowpayments\", \"POST\", \"/invoice\", pro.sketchware.cloud.BlockKit.jsonOf(\"price_amount\", %1$s, \"price_currency\", %2$s, \"order_id\", %3$s), %4$s);"
+    },
+    {
+     "name": "npCreateInvoiceThen",
+     "type": "c",
+     "spec": "nowpayments create invoice amount %s currency %s order id %s tag %s then",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"nowpayments\", \"POST\", \"/invoice\", pro.sketchware.cloud.BlockKit.jsonOf(\"price_amount\", %1$s, \"price_currency\", %2$s, \"order_id\", %3$s), %4$s, new pro.sketchware.cloud.CloudConnectors.Callback() {\n@Override\npublic void done(String _tag, int _status, boolean _ok, String _body, String _error) {\n%5$s\n}\n});"
+    },
+    {
+     "name": "npCreateInvoiceFull",
+     "type": " ",
+     "spec": "nowpayments create invoice amount %s currency %s pay currency %s order id %s description %s ipn url %s success url %s cancel url %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"nowpayments\", \"POST\", \"/invoice\", pro.sketchware.cloud.BlockKit.jsonOf(\"price_amount\", %1$s, \"price_currency\", %2$s, \"pay_currency\", %3$s, \"order_id\", %4$s, \"order_description\", %5$s, \"ipn_callback_url\", %6$s, \"success_url\", %7$s, \"cancel_url\", %8$s), %9$s);"
+    },
+    {
+     "name": "npCreateInvoiceFixed",
+     "type": " ",
+     "spec": "nowpayments create fixed-rate invoice amount %s currency %s pay currency %s order id %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"nowpayments\", \"POST\", \"/invoice\", pro.sketchware.cloud.BlockKit.jsonOf(\"price_amount\", %1$s, \"price_currency\", %2$s, \"pay_currency\", %3$s, \"order_id\", %4$s, \"is_fixed_rate\", \"true\"), %5$s);"
+    },
+    {
+     "name": "npGetInvoice",
+     "type": " ",
+     "spec": "nowpayments get invoice %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"nowpayments\", \"GET\", \"/invoice/\" + %1$s, null, %2$s);"
+    },
+    {
+     "name": "npGetInvoiceThen",
+     "type": "c",
+     "spec": "nowpayments get invoice %s tag %s then",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"nowpayments\", \"GET\", \"/invoice/\" + %1$s, null, %2$s, new pro.sketchware.cloud.CloudConnectors.Callback() {\n@Override\npublic void done(String _tag, int _status, boolean _ok, String _body, String _error) {\n%3$s\n}\n});"
+    },
+    {
+     "name": "npPayInvoice",
+     "type": " ",
+     "spec": "nowpayments pay invoice %s with currency %s purchase %s email %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"nowpayments\", \"POST\", \"/invoice-payment\", pro.sketchware.cloud.BlockKit.jsonOf(\"iid\", %1$s, \"pay_currency\", %2$s, \"purchase_id\", %3$s, \"customer_email\", %4$s), %5$s);"
+    },
+    {
+     "name": "npPayInvoicePayout",
+     "type": " ",
+     "spec": "nowpayments pay invoice %s with currency %s payout address %s payout currency %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"nowpayments\", \"POST\", \"/invoice-payment\", pro.sketchware.cloud.BlockKit.jsonOf(\"iid\", %1$s, \"pay_currency\", %2$s, \"payout_address\", %3$s, \"payout_currency\", %4$s), %5$s);"
+    },
+    {
+     "type": "h",
+     "spec": "Direct Payments"
+    },
+    {
+     "name": "npCreatePayment",
+     "type": " ",
+     "spec": "nowpayments create payment amount %s currency %s pay with %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"nowpayments\", \"POST\", \"/payment\", pro.sketchware.cloud.BlockKit.jsonOf(\"price_amount\", %1$s, \"price_currency\", %2$s, \"pay_currency\", %3$s), %4$s);"
+    },
+    {
+     "name": "npCreatePaymentThen",
+     "type": "c",
+     "spec": "nowpayments create payment amount %s currency %s pay with %s tag %s then",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"nowpayments\", \"POST\", \"/payment\", pro.sketchware.cloud.BlockKit.jsonOf(\"price_amount\", %1$s, \"price_currency\", %2$s, \"pay_currency\", %3$s), %4$s, new pro.sketchware.cloud.CloudConnectors.Callback() {\n@Override\npublic void done(String _tag, int _status, boolean _ok, String _body, String _error) {\n%5$s\n}\n});"
+    },
+    {
+     "name": "npCreatePaymentFull",
+     "type": " ",
+     "spec": "nowpayments create payment amount %s currency %s pay with %s order id %s description %s ipn url %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"nowpayments\", \"POST\", \"/payment\", pro.sketchware.cloud.BlockKit.jsonOf(\"price_amount\", %1$s, \"price_currency\", %2$s, \"pay_currency\", %3$s, \"order_id\", %4$s, \"order_description\", %5$s, \"ipn_callback_url\", %6$s), %7$s);"
+    },
+    {
+     "name": "npCreatePaymentFixed",
+     "type": " ",
+     "spec": "nowpayments create fixed-rate payment amount %s currency %s pay with %s order id %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"nowpayments\", \"POST\", \"/payment\", pro.sketchware.cloud.BlockKit.jsonOf(\"price_amount\", %1$s, \"price_currency\", %2$s, \"pay_currency\", %3$s, \"order_id\", %4$s, \"is_fixed_rate\", \"true\"), %5$s);"
+    },
+    {
+     "name": "npGetPayment",
+     "type": " ",
+     "spec": "nowpayments get payment %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"nowpayments\", \"GET\", \"/payment/\" + %1$s, null, %2$s);"
+    },
+    {
+     "name": "npGetPaymentThen",
+     "type": "c",
+     "spec": "nowpayments get payment %s tag %s then",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"nowpayments\", \"GET\", \"/payment/\" + %1$s, null, %2$s, new pro.sketchware.cloud.CloudConnectors.Callback() {\n@Override\npublic void done(String _tag, int _status, boolean _ok, String _body, String _error) {\n%3$s\n}\n});"
+    },
+    {
+     "name": "npListPayments",
+     "type": " ",
+     "spec": "nowpayments list payments token %s limit %s page %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.callWithHeaders(\"nowpayments\", \"GET\", \"/payment/?limit=\" + %2$s + \"&page=\" + %3$s, null, pro.sketchware.cloud.BlockKit.jsonOf(\"Authorization\", \"Bearer \" + %1$s), %4$s, null);"
+    },
+    {
+     "name": "npListPaymentsFiltered",
+     "type": " ",
+     "spec": "nowpayments list payments token %s from date %s to date %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.callWithHeaders(\"nowpayments\", \"GET\", \"/payment/?dateFrom=\" + %2$s + \"&dateTo=\" + %3$s, null, pro.sketchware.cloud.BlockKit.jsonOf(\"Authorization\", \"Bearer \" + %1$s), %4$s, null);"
+    },
+    {
+     "name": "npUpdateEstimate",
+     "type": " ",
+     "spec": "nowpayments update merchant estimate for payment %s amount %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"nowpayments\", \"POST\", \"/payment/\" + %1$s + \"/update-merchant-estimate\", pro.sketchware.cloud.BlockKit.jsonOf(\"pay_amount\", %2$s), %3$s);"
+    },
+    {
+     "type": "h",
+     "spec": "Estimates & Market"
+    },
+    {
+     "name": "npEstimate",
+     "type": " ",
+     "spec": "nowpayments estimate %s %s to %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"nowpayments\", \"GET\", \"/estimate?amount=\" + %1$s + \"&currency_from=\" + %2$s + \"&currency_to=\" + %3$s, null, %4$s);"
+    },
+    {
+     "name": "npEstimateThen",
+     "type": "c",
+     "spec": "nowpayments estimate %s %s to %s tag %s then",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"nowpayments\", \"GET\", \"/estimate?amount=\" + %1$s + \"&currency_from=\" + %2$s + \"&currency_to=\" + %3$s, null, %4$s, new pro.sketchware.cloud.CloudConnectors.Callback() {\n@Override\npublic void done(String _tag, int _status, boolean _ok, String _body, String _error) {\n%5$s\n}\n});"
+    },
+    {
+     "name": "npMinAmount",
+     "type": " ",
+     "spec": "nowpayments minimum payment %s %s to %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"nowpayments\", \"GET\", \"/min-amount?amount=\" + %1$s + \"&currency_from=\" + %2$s + \"&currency_to=\" + %3$s, null, %4$s);"
+    },
+    {
+     "name": "npCurrencies",
+     "type": " ",
+     "spec": "nowpayments list currencies tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"nowpayments\", \"GET\", \"/currencies\", null, %1$s);"
+    },
+    {
+     "name": "npCurrenciesFixed",
+     "type": " ",
+     "spec": "nowpayments list fixed-rate currencies tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"nowpayments\", \"GET\", \"/currencies?fixed_rate=true\", null, %1$s);"
+    },
+    {
+     "name": "npServiceStatus",
+     "type": " ",
+     "spec": "nowpayments service status tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"nowpayments\", \"GET\", \"/status\", null, %1$s);"
+    },
+    {
+     "type": "h",
+     "spec": "Payment Response Helpers"
+    },
+    {
+     "name": "npInvoiceUrl",
+     "type": "s",
+     "spec": "invoice url of response %s",
+     "code": "pro.sketchware.cloud.BlockKit.jsonAt(%1$s, \"invoice_url\")"
+    },
+    {
+     "name": "npInvoiceId",
+     "type": "s",
+     "spec": "invoice id of response %s",
+     "code": "pro.sketchware.cloud.BlockKit.jsonAt(%1$s, \"id\")"
+    },
+    {
+     "name": "npPaymentId",
+     "type": "s",
+     "spec": "payment id of response %s",
+     "code": "pro.sketchware.cloud.BlockKit.jsonAt(%1$s, \"payment_id\")"
+    },
+    {
+     "name": "npPayAddress",
+     "type": "s",
+     "spec": "pay address of response %s",
+     "code": "pro.sketchware.cloud.BlockKit.jsonAt(%1$s, \"pay_address\")"
+    },
+    {
+     "name": "npPayAmount",
+     "type": "s",
+     "spec": "pay amount of response %s",
+     "code": "pro.sketchware.cloud.BlockKit.jsonAt(%1$s, \"pay_amount\")"
+    },
+    {
+     "name": "npPayCurrency",
+     "type": "s",
+     "spec": "pay currency of response %s",
+     "code": "pro.sketchware.cloud.BlockKit.jsonAt(%1$s, \"pay_currency\")"
+    },
+    {
+     "name": "npPaymentStatus",
+     "type": "s",
+     "spec": "payment status of response %s",
+     "code": "pro.sketchware.cloud.BlockKit.jsonAt(%1$s, \"payment_status\")"
+    },
+    {
+     "name": "npOrderId",
+     "type": "s",
+     "spec": "order id of response %s",
+     "code": "pro.sketchware.cloud.BlockKit.jsonAt(%1$s, \"order_id\")"
+    },
+    {
+     "name": "npActuallyPaid",
+     "type": "s",
+     "spec": "actually paid of response %s",
+     "code": "pro.sketchware.cloud.BlockKit.jsonAt(%1$s, \"actually_paid\")"
+    },
+    {
+     "name": "npPriceAmount",
+     "type": "s",
+     "spec": "price amount of response %s",
+     "code": "pro.sketchware.cloud.BlockKit.jsonAt(%1$s, \"price_amount\")"
+    },
+    {
+     "name": "npExpiresAt",
+     "type": "s",
+     "spec": "expiration of response %s",
+     "code": "pro.sketchware.cloud.BlockKit.jsonAt(%1$s, \"expiration_estimate_date\")"
+    },
+    {
+     "type": "h",
+     "spec": "Status Checks"
+    },
+    {
+     "name": "npIsPaid",
+     "type": "b",
+     "spec": "payment status %s is paid (finished)",
+     "code": "pro.sketchware.cloud.BlockKit.npPaid(%1$s)"
+    },
+    {
+     "name": "npIsPending",
+     "type": "b",
+     "spec": "payment status %s is pending",
+     "code": "pro.sketchware.cloud.BlockKit.npPending(%1$s)"
+    },
+    {
+     "name": "npIsFailed",
+     "type": "b",
+     "spec": "payment status %s failed",
+     "code": "pro.sketchware.cloud.BlockKit.npFailed(%1$s)"
+    },
+    {
+     "type": "h",
+     "spec": "IPN Callbacks"
+    },
+    {
+     "name": "npVerifyIpn",
+     "type": "b",
+     "spec": "nowpayments IPN body %s signature %s secret %s is authentic",
+     "code": "pro.sketchware.cloud.BlockKit.nowpaymentsIpnValid(%1$s, %2$s, %3$s)"
+    },
+    {
+     "name": "npIpnSignature",
+     "type": "s",
+     "spec": "nowpayments IPN signature of body %s with secret %s",
+     "code": "pro.sketchware.cloud.BlockKit.nowpaymentsIpnSignature(%1$s, %2$s)"
+    },
+    {
+     "name": "npIpnStatus",
+     "type": "s",
+     "spec": "IPN payment status of body %s",
+     "code": "pro.sketchware.cloud.BlockKit.jsonAt(%1$s, \"payment_status\")"
+    },
+    {
+     "name": "npIpnPaymentId",
+     "type": "s",
+     "spec": "IPN payment id of body %s",
+     "code": "pro.sketchware.cloud.BlockKit.jsonAt(%1$s, \"payment_id\")"
+    },
+    {
+     "name": "npIpnOrderId",
+     "type": "s",
+     "spec": "IPN order id of body %s",
+     "code": "pro.sketchware.cloud.BlockKit.jsonAt(%1$s, \"order_id\")"
+    },
+    {
+     "name": "npIpnVerifyAndFinish",
+     "type": "c",
+     "spec": "if IPN body %s signature %s secret %s is authentic then",
+     "code": "if (pro.sketchware.cloud.BlockKit.nowpaymentsIpnValid(%1$s, %2$s, %3$s)) {\n%4$s\n}"
+    }
+   ]
+  },
+  {
+   "name": "NowPayments Payouts & Auth",
+   "color": "#0F4C81",
+   "blocks": [
+    {
+     "type": "h",
+     "spec": "Authentication (JWT, 5 min)"
+    },
+    {
+     "name": "npAuth",
+     "type": " ",
+     "spec": "nowpayments authenticate email %s password %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"nowpayments\", \"POST\", \"/auth\", pro.sketchware.cloud.BlockKit.jsonOf(\"email\", %1$s, \"password\", %2$s), %3$s);"
+    },
+    {
+     "name": "npAuthThen",
+     "type": "c",
+     "spec": "nowpayments authenticate email %s password %s tag %s then",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"nowpayments\", \"POST\", \"/auth\", pro.sketchware.cloud.BlockKit.jsonOf(\"email\", %1$s, \"password\", %2$s), %3$s, new pro.sketchware.cloud.CloudConnectors.Callback() {\n@Override\npublic void done(String _tag, int _status, boolean _ok, String _body, String _error) {\n%4$s\n}\n});"
+    },
+    {
+     "name": "npAuthToken",
+     "type": "s",
+     "spec": "auth token of response %s",
+     "code": "pro.sketchware.cloud.BlockKit.jsonAt(%1$s, \"token\")"
+    },
+    {
+     "name": "npBearerHeader",
+     "type": "s",
+     "spec": "bearer authorization of token %s",
+     "code": "\"Bearer \" + %1$s"
+    },
+    {
+     "type": "h",
+     "spec": "Account"
+    },
+    {
+     "name": "npBalance",
+     "type": " ",
+     "spec": "nowpayments account balance tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"nowpayments\", \"GET\", \"/balance\", null, %1$s);"
+    },
+    {
+     "name": "npBalanceThen",
+     "type": "c",
+     "spec": "nowpayments account balance tag %s then",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"nowpayments\", \"GET\", \"/balance\", null, %1$s, new pro.sketchware.cloud.CloudConnectors.Callback() {\n@Override\npublic void done(String _tag, int _status, boolean _ok, String _body, String _error) {\n%2$s\n}\n});"
+    },
+    {
+     "name": "npAuthGet",
+     "type": " ",
+     "spec": "nowpayments GET path %s with token %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.callWithHeaders(\"nowpayments\", \"GET\", %1$s, null, pro.sketchware.cloud.BlockKit.jsonOf(\"Authorization\", \"Bearer \" + %2$s), %3$s, null);"
+    },
+    {
+     "name": "npAuthPost",
+     "type": " ",
+     "spec": "nowpayments POST path %s body %s with token %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.callWithHeaders(\"nowpayments\", \"POST\", %1$s, %2$s, pro.sketchware.cloud.BlockKit.jsonOf(\"Authorization\", \"Bearer \" + %3$s), %4$s, null);"
+    },
+    {
+     "name": "npAuthGetThen",
+     "type": "c",
+     "spec": "nowpayments GET path %s with token %s tag %s then",
+     "code": "pro.sketchware.cloud.CloudConnectors.callWithHeaders(\"nowpayments\", \"GET\", %1$s, null, pro.sketchware.cloud.BlockKit.jsonOf(\"Authorization\", \"Bearer \" + %2$s), %3$s, new pro.sketchware.cloud.CloudConnectors.Callback() {\n@Override\npublic void done(String _tag, int _status, boolean _ok, String _body, String _error) {\n%4$s\n}\n});"
+    },
+    {
+     "type": "h",
+     "spec": "Payouts"
+    },
+    {
+     "name": "npValidateAddress",
+     "type": " ",
+     "spec": "nowpayments validate address %s currency %s extra id %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"nowpayments\", \"POST\", \"/payout/validate-address\", pro.sketchware.cloud.BlockKit.jsonOf(\"address\", %1$s, \"currency\", %2$s, \"extra_id\", %3$s), %4$s);"
+    },
+    {
+     "name": "npCreatePayout",
+     "type": " ",
+     "spec": "nowpayments payout %s of %s to %s token %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.callWithHeaders(\"nowpayments\", \"POST\", \"/payout\", pro.sketchware.cloud.BlockKit.jsonOf(\"amount\", %1$s, \"currency\", %2$s, \"address\", %3$s), pro.sketchware.cloud.BlockKit.jsonOf(\"Authorization\", \"Bearer \" + %4$s), %5$s, null);"
+    },
+    {
+     "name": "npCreatePayoutThen",
+     "type": "c",
+     "spec": "nowpayments payout %s of %s to %s token %s tag %s then",
+     "code": "pro.sketchware.cloud.CloudConnectors.callWithHeaders(\"nowpayments\", \"POST\", \"/payout\", pro.sketchware.cloud.BlockKit.jsonOf(\"amount\", %1$s, \"currency\", %2$s, \"address\", %3$s), pro.sketchware.cloud.BlockKit.jsonOf(\"Authorization\", \"Bearer \" + %4$s), %5$s, new pro.sketchware.cloud.CloudConnectors.Callback() {\n@Override\npublic void done(String _tag, int _status, boolean _ok, String _body, String _error) {\n%6$s\n}\n});"
+    },
+    {
+     "name": "npCreatePayoutFull",
+     "type": " ",
+     "spec": "nowpayments payout %s of %s to %s extra id %s ipn url %s token %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.callWithHeaders(\"nowpayments\", \"POST\", \"/payout\", pro.sketchware.cloud.BlockKit.jsonOf(\"amount\", %1$s, \"currency\", %2$s, \"address\", %3$s, \"extra_id\", %4$s, \"ipn_callback_url\", %5$s), pro.sketchware.cloud.BlockKit.jsonOf(\"Authorization\", \"Bearer \" + %6$s), %7$s, null);"
+    },
+    {
+     "name": "npCreatePayoutBatch",
+     "type": " ",
+     "spec": "nowpayments batch payout withdrawals %s ipn url %s token %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.callWithHeaders(\"nowpayments\", \"POST\", \"/payout\", pro.sketchware.cloud.BlockKit.jsonOf(\"withdrawals\", %1$s, \"ipn_callback_url\", %2$s), pro.sketchware.cloud.BlockKit.jsonOf(\"Authorization\", \"Bearer \" + %3$s), %4$s, null);"
+    },
+    {
+     "name": "npGetPayout",
+     "type": " ",
+     "spec": "nowpayments get payout %s token %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.callWithHeaders(\"nowpayments\", \"GET\", \"/payout/\" + %1$s, null, pro.sketchware.cloud.BlockKit.jsonOf(\"Authorization\", \"Bearer \" + %2$s), %3$s, null);"
+    },
+    {
+     "name": "npGetPayoutThen",
+     "type": "c",
+     "spec": "nowpayments get payout %s token %s tag %s then",
+     "code": "pro.sketchware.cloud.CloudConnectors.callWithHeaders(\"nowpayments\", \"GET\", \"/payout/\" + %1$s, null, pro.sketchware.cloud.BlockKit.jsonOf(\"Authorization\", \"Bearer \" + %2$s), %3$s, new pro.sketchware.cloud.CloudConnectors.Callback() {\n@Override\npublic void done(String _tag, int _status, boolean _ok, String _body, String _error) {\n%4$s\n}\n});"
+    },
+    {
+     "name": "npListPayouts",
+     "type": " ",
+     "spec": "nowpayments list payouts token %s limit %s page %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.callWithHeaders(\"nowpayments\", \"GET\", \"/payout?limit=\" + %2$s + \"&page=\" + %3$s, null, pro.sketchware.cloud.BlockKit.jsonOf(\"Authorization\", \"Bearer \" + %1$s), %4$s, null);"
+    },
+    {
+     "name": "npListPayoutsByStatus",
+     "type": " ",
+     "spec": "nowpayments list payouts token %s status %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.callWithHeaders(\"nowpayments\", \"GET\", \"/payout?status=\" + %2$s, null, pro.sketchware.cloud.BlockKit.jsonOf(\"Authorization\", \"Bearer \" + %1$s), %3$s, null);"
+    },
+    {
+     "name": "npVerifyPayout",
+     "type": " ",
+     "spec": "nowpayments verify payout batch %s with 2FA code %s token %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.callWithHeaders(\"nowpayments\", \"POST\", \"/payout/\" + %1$s + \"/verify\", pro.sketchware.cloud.BlockKit.jsonOf(\"verification_code\", %2$s), pro.sketchware.cloud.BlockKit.jsonOf(\"Authorization\", \"Bearer \" + %3$s), %4$s, null);"
+    },
+    {
+     "name": "npCancelPayout",
+     "type": " ",
+     "spec": "nowpayments cancel scheduled payout %s token %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.callWithHeaders(\"nowpayments\", \"POST\", \"/payout/\" + %1$s + \"/cancel\", null, pro.sketchware.cloud.BlockKit.jsonOf(\"Authorization\", \"Bearer \" + %2$s), %3$s, null);"
+    },
+    {
+     "name": "npCancelPayoutBatch",
+     "type": " ",
+     "spec": "nowpayments cancel payout batch %s token %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.callWithHeaders(\"nowpayments\", \"POST\", \"/payout/\" + %1$s + \"/cancel-batch\", null, pro.sketchware.cloud.BlockKit.jsonOf(\"Authorization\", \"Bearer \" + %2$s), %3$s, null);"
+    },
+    {
+     "name": "npPayoutFee",
+     "type": " ",
+     "spec": "nowpayments payout fee %s %s amount %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"nowpayments\", \"GET\", \"/payout/fee?currency_from=\" + %1$s + \"&currency_to=\" + %2$s + \"&amount=\" + %3$s, null, %4$s);"
+    },
+    {
+     "name": "npMinWithdrawal",
+     "type": " ",
+     "spec": "nowpayments minimum withdrawal of %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"nowpayments\", \"GET\", \"/payout-withdrawal/min-amount/\" + %1$s, null, %2$s);"
+    },
+    {
+     "name": "npSchedulePayout",
+     "type": " ",
+     "spec": "nowpayments schedule payout %s of %s to %s at %s token %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.callWithHeaders(\"nowpayments\", \"POST\", \"/payout\", pro.sketchware.cloud.BlockKit.jsonOf(\"amount\", %1$s, \"currency\", %2$s, \"address\", %3$s, \"execute_at\", %4$s, \"interval\", \"ONETIME\"), pro.sketchware.cloud.BlockKit.jsonOf(\"Authorization\", \"Bearer \" + %5$s), %6$s, null);"
+    },
+    {
+     "type": "h",
+     "spec": "Payout Response Helpers"
+    },
+    {
+     "name": "npPayoutId",
+     "type": "s",
+     "spec": "payout id of response %s",
+     "code": "pro.sketchware.cloud.BlockKit.jsonAt(%1$s, \"id\")"
+    },
+    {
+     "name": "npPayoutStatus",
+     "type": "s",
+     "spec": "payout status of response %s",
+     "code": "pro.sketchware.cloud.BlockKit.jsonAt(%1$s, \"status\")"
+    },
+    {
+     "name": "npPayoutBatchId",
+     "type": "s",
+     "spec": "batch id of response %s",
+     "code": "pro.sketchware.cloud.BlockKit.jsonAt(%1$s, \"batch_withdrawal_id\")"
+    },
+    {
+     "name": "npPayoutIsDone",
+     "type": "b",
+     "spec": "payout status %s is finished",
+     "code": "\"FINISHED\".equals(%1$s) || \"finished\".equals(%1$s)"
+    },
+    {
+     "name": "npPayoutIsFailed",
+     "type": "b",
+     "spec": "payout status %s is rejected",
+     "code": "\"REJECTED\".equals(%1$s) || \"rejected\".equals(%1$s) || \"cancelled\".equals(%1$s)"
+    },
+    {
+     "type": "h",
+     "spec": "Subscriptions"
+    },
+    {
+     "name": "npCreateSubscription",
+     "type": " ",
+     "spec": "nowpayments create subscription body %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"nowpayments\", \"POST\", \"/subscription\", %1$s, %2$s);"
+    },
+    {
+     "name": "npGetSubscription",
+     "type": " ",
+     "spec": "nowpayments get subscription %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"nowpayments\", \"GET\", \"/subscription/\" + %1$s, null, %2$s);"
+    },
+    {
+     "name": "npActivateSubscription",
+     "type": " ",
+     "spec": "nowpayments activate subscription %s token %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.callWithHeaders(\"nowpayments\", \"POST\", \"/subscription/\" + %1$s + \"/activate\", null, pro.sketchware.cloud.BlockKit.jsonOf(\"Authorization\", \"Bearer \" + %2$s), %3$s, null);"
+    },
+    {
+     "name": "npListSubscriptions",
+     "type": " ",
+     "spec": "nowpayments list subscriptions token %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.callWithHeaders(\"nowpayments\", \"GET\", \"/subscriptions\", null, pro.sketchware.cloud.BlockKit.jsonOf(\"Authorization\", \"Bearer \" + %1$s), %2$s, null);"
+    }
+   ]
+  }
+ ]
+}

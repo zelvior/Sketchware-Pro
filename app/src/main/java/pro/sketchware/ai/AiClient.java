@@ -172,6 +172,56 @@ public final class AiClient {
         }
     }
 
+    /**
+     * Fetches the provider's model list ({@code GET /models}, OpenAI-compatible).
+     * Runs on a worker thread.
+     *
+     * @return model ids, possibly empty
+     * @throws java.io.IOException on network failure or a non-2xx provider reply
+     */
+    @NonNull
+    public static java.util.List<String> fetchModels(@NonNull String baseUrl, @NonNull String apiKey)
+            throws java.io.IOException {
+        if (baseUrl.endsWith("/")) {
+            baseUrl = baseUrl.substring(0, baseUrl.length() - 1);
+        }
+        okhttp3.Request.Builder requestBuilder = new okhttp3.Request.Builder()
+                .url(baseUrl + "/models")
+                .get();
+        if (!apiKey.isEmpty()) {
+            requestBuilder.header("Authorization", "Bearer " + apiKey);
+        }
+
+        okhttp3.OkHttpClient client = new okhttp3.OkHttpClient.Builder()
+                .connectTimeout(15, java.util.concurrent.TimeUnit.SECONDS)
+                .readTimeout(30, java.util.concurrent.TimeUnit.SECONDS)
+                .build();
+
+        try (okhttp3.Response response = client.newCall(requestBuilder.build()).execute()) {
+            String body = response.body() != null ? response.body().string() : "";
+            if (!response.isSuccessful()) {
+                throw new java.io.IOException("HTTP " + response.code());
+            }
+            java.util.List<String> models = new java.util.ArrayList<>();
+            try {
+                JsonObject root = JsonParser.parseString(body).getAsJsonObject();
+                if (root.has("data") && root.get("data").isJsonArray()) {
+                    for (JsonElement element : root.getAsJsonArray("data")) {
+                        if (element.isJsonObject()) {
+                            JsonObject model = element.getAsJsonObject();
+                            if (model.has("id") && model.get("id").isJsonPrimitive()) {
+                                models.add(model.get("id").getAsString());
+                            }
+                        }
+                    }
+                }
+            } catch (JsonSyntaxException | IllegalStateException e) {
+                throw new java.io.IOException("unreadable /models response");
+            }
+            return models;
+        }
+    }
+
     /** Builds the standard message objects used by {@link #chat}. */
     @NonNull
     public static JsonObject message(@NonNull String role, @NonNull String content) {
@@ -204,7 +254,7 @@ public final class AiClient {
         int cap = Math.max(1, maxSteps);
         List<JsonObject> transcript = new java.util.ArrayList<>(messages);
         for (int step = 0; step < cap; step++) {
-            AgentStepResponse response = agentStep(context, transcript);
+            AgentStepResponse response = stepOrFallback(context, transcript);
             if (response.toolCalls.isEmpty()) {
                 return response.content == null || response.content.isEmpty()
                         ? "(no reply)" : response.content;
@@ -231,8 +281,25 @@ public final class AiClient {
             }
         }
         // Cap reached: ask for a final wrap-up without more tools.
-        AgentStepResponse wrapUp = agentStep(context, transcript);
+        AgentStepResponse wrapUp = stepOrFallback(context, transcript);
         return wrapUp.content == null || wrapUp.content.isEmpty() ? "(stopped at step limit)" : wrapUp.content;
+    }
+
+    /**
+     * One agent step, degrading to a plain text answer when the provider
+     * rejects tool calling entirely (instead of returning nothing).
+     */
+    @NonNull
+    private static AgentStepResponse stepOrFallback(@NonNull Context context, @NonNull List<JsonObject> transcript)
+            throws java.io.IOException {
+        try {
+            return agentStep(context, transcript);
+        } catch (ToolsUnsupportedException e) {
+            AgentStepResponse response = new AgentStepResponse();
+            response.content = chatBlocking(context, transcript)
+                    + "\n\n_(This provider does not support tool calls — answered without acting.)_";
+            return response;
+        }
     }
 
     /** One chat-completion request that also carries the tool schemas. */
@@ -280,9 +347,11 @@ public final class AiClient {
         if (error != null) {
             String message = error.isJsonObject() && error.getAsJsonObject().has("message")
                     ? error.getAsJsonObject().get("message").getAsString() : root.toString();
-            // A 4xx that mentions tools/schema means this provider lacks tool support: fall back to text.
+            // A 4xx that mentions tools/schema means this provider lacks tool
+            // support; surface a typed signal so the caller can retry without
+            // tools instead of silently returning nothing.
             if (httpCode < 500 && message.toLowerCase(java.util.Locale.ROOT).contains("tool")) {
-                return noToolsFallbackText(root);
+                throw new ToolsUnsupportedException(message);
             }
             throw new java.io.IOException("Provider error: " + message);
         }
@@ -313,17 +382,10 @@ public final class AiClient {
     }
 
     /** When the provider rejects the tools parameter, degrade to a plain content-only reply. */
-    private static AgentStepResponse noToolsFallbackText(JsonObject root) {
-        AgentStepResponse result = new AgentStepResponse();
-        if (root.has("choices") && root.get("choices").isJsonArray()
-                && root.getAsJsonArray("choices").size() > 0) {
-            JsonObject first = root.getAsJsonArray("choices").get(0).getAsJsonObject();
-            if (first.has("message") && first.getAsJsonObject("message").has("content")
-                    && first.getAsJsonObject("message").get("content").isJsonPrimitive()) {
-                result.content = first.getAsJsonObject("message").get("content").getAsString();
-            }
+    private static final class ToolsUnsupportedException extends java.io.IOException {
+        ToolsUnsupportedException(String message) {
+            super(message);
         }
-        return result;
     }
 
     private static JsonObject parseArgs(String argsJson) {

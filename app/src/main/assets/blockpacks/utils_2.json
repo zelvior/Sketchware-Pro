@@ -1,0 +1,598 @@
+{
+ "palettes": [
+  {
+   "name": "JSON & Data",
+   "color": "#00897B",
+   "blocks": [
+    {
+     "type": "h",
+     "spec": "Objects"
+    },
+    {
+     "name": "jsNewObject",
+     "type": "s",
+     "spec": "new empty json object",
+     "code": "pro.sketchware.cloud.BlockKit.jsonObject()"
+    },
+    {
+     "name": "jsNewArray",
+     "type": "s",
+     "spec": "new empty json array",
+     "code": "pro.sketchware.cloud.BlockKit.jsonArray()"
+    },
+    {
+     "name": "jsGet",
+     "type": "s",
+     "spec": "json %s value at path %s",
+     "code": "pro.sketchware.cloud.BlockKit.jsonAt(%1$s, %2$s)"
+    },
+    {
+     "name": "jsSet",
+     "type": "s",
+     "spec": "json %s with %s set to %s",
+     "code": "pro.sketchware.cloud.BlockKit.jsonSet(%1$s, %2$s, %3$s)"
+    },
+    {
+     "name": "jsSetPath",
+     "type": "s",
+     "spec": "json %s with path %s set to %s",
+     "code": "pro.sketchware.cloud.BlockKit.jsonSetPath(%1$s, %2$s, %3$s)"
+    },
+    {
+     "name": "jsRemove",
+     "type": "s",
+     "spec": "json %s without key %s",
+     "code": "pro.sketchware.cloud.BlockKit.jsonRemove(%1$s, %2$s)"
+    },
+    {
+     "name": "jsHas",
+     "type": "b",
+     "spec": "json %s has path %s",
+     "code": "pro.sketchware.cloud.BlockKit.jsonHas(%1$s, %2$s)"
+    },
+    {
+     "name": "jsKeys",
+     "type": "s",
+     "spec": "keys of json %s as array",
+     "code": "pro.sketchware.cloud.BlockKit.jsonKeys(%1$s)"
+    },
+    {
+     "name": "jsType",
+     "type": "s",
+     "spec": "type of json %s",
+     "code": "pro.sketchware.cloud.BlockKit.jsonTypeOf(%1$s)"
+    },
+    {
+     "name": "jsMerge",
+     "type": "s",
+     "spec": "merge json %s with %s",
+     "code": "pro.sketchware.cloud.BlockKit.jsonMerge(%1$s, %2$s)"
+    },
+    {
+     "name": "jsPretty",
+     "type": "s",
+     "spec": "pretty print json %s",
+     "code": "pro.sketchware.cloud.BlockKit.jsonPretty(%1$s)"
+    },
+    {
+     "name": "jsValid",
+     "type": "b",
+     "spec": "text %s is valid json",
+     "code": "pro.sketchware.cloud.BlockKit.jsonValid(%1$s)"
+    },
+    {
+     "type": "h",
+     "spec": "Arrays"
+    },
+    {
+     "name": "jsArrLen",
+     "type": "d",
+     "spec": "length of json array %s",
+     "code": "pro.sketchware.cloud.BlockKit.jsonArrayLength(%1$s)"
+    },
+    {
+     "name": "jsArrGet",
+     "type": "s",
+     "spec": "json array %s item at %s",
+     "code": "pro.sketchware.cloud.BlockKit.jsonArrayGet(%1$s, %2$s)"
+    },
+    {
+     "name": "jsArrSet",
+     "type": "s",
+     "spec": "json array %s with item %s set to %s",
+     "code": "pro.sketchware.cloud.BlockKit.jsonArraySet(%1$s, %2$s, %3$s)"
+    },
+    {
+     "name": "jsArrAdd",
+     "type": "s",
+     "spec": "json array %s with item %s appended",
+     "code": "pro.sketchware.cloud.BlockKit.jsonArrayAdd(%1$s, %2$s)"
+    },
+    {
+     "type": "h",
+     "spec": "Build & Escape"
+    },
+    {
+     "name": "jsOf2",
+     "type": "s",
+     "spec": "json object with %s as %s and %s as %s",
+     "code": "pro.sketchware.cloud.BlockKit.jsonOf(%1$s, %2$s, %3$s, %4$s)"
+    },
+    {
+     "name": "jsOf3",
+     "type": "s",
+     "spec": "json object %s of %s %s of %s %s of %s",
+     "code": "pro.sketchware.cloud.BlockKit.jsonOf(%1$s, %2$s, %3$s, %4$s, %5$s, %6$s)"
+    },
+    {
+     "name": "jsArrayOf2",
+     "type": "s",
+     "spec": "json array of %s and %s",
+     "code": "pro.sketchware.cloud.BlockKit.jsonArrayOf(%1$s, %2$s)"
+    },
+    {
+     "name": "jsEscape",
+     "type": "s",
+     "spec": "escape text %s for json",
+     "code": "pro.sketchware.cloud.BlockKit.jsonEscape(%1$s)"
+    },
+    {
+     "name": "jsUnescape",
+     "type": "s",
+     "spec": "unescape json text %s",
+     "code": "pro.sketchware.cloud.BlockKit.jsonUnescape(%1$s)"
+    },
+    {
+     "name": "jsListToJson",
+     "type": "s",
+     "spec": "list %s as json array",
+     "code": "pro.sketchware.cloud.BlockKit.listToJson(%1$s)"
+    },
+    {
+     "name": "jsJsonToList",
+     "type": " ",
+     "spec": "json array %s into list %s",
+     "code": "%2$s.clear(); %2$s.addAll(pro.sketchware.cloud.BlockKit.jsonToList(%1$s));"
+    }
+   ]
+  },
+  {
+   "name": "Regex & Patterns",
+   "color": "#6A1B9A",
+   "blocks": [
+    {
+     "name": "rgxMatches",
+     "type": "b",
+     "spec": "text %s matches pattern %s",
+     "code": "java.util.regex.Pattern.compile(%2$s).matcher(%1$s).matches()"
+    },
+    {
+     "name": "rgxFindFirst",
+     "type": "s",
+     "spec": "first match of pattern %s in text %s",
+     "code": "pro.sketchware.cloud.BlockKit.regexFindFirst(%2$s, %1$s)"
+    },
+    {
+     "name": "rgxFindAll",
+     "type": "s",
+     "spec": "all matches of pattern %s in text %s as list",
+     "code": "pro.sketchware.cloud.BlockKit.regexFindAll(%2$s, %1$s)"
+    },
+    {
+     "name": "rgxReplaceAll",
+     "type": "s",
+     "spec": "in text %s replace pattern %s with %s",
+     "code": "pro.sketchware.cloud.BlockKit.regexReplaceAll(%1$s, %2$s, %3$s)"
+    },
+    {
+     "name": "rgxReplaceFirst",
+     "type": "s",
+     "spec": "in text %s replace first pattern %s with %s",
+     "code": "pro.sketchware.cloud.BlockKit.regexReplaceFirst(%1$s, %2$s, %3$s)"
+    },
+    {
+     "name": "rgxSplit",
+     "type": "s",
+     "spec": "split text %s by pattern %s as list",
+     "code": "pro.sketchware.cloud.BlockKit.regexSplit(%1$s, %2$s)"
+    },
+    {
+     "name": "rgxCount",
+     "type": "d",
+     "spec": "count matches of pattern %s in text %s",
+     "code": "pro.sketchware.cloud.BlockKit.regexCount(%2$s, %1$s)"
+    },
+    {
+     "name": "rgxIsPattern",
+     "type": "b",
+     "spec": "text %s is a valid regex",
+     "code": "pro.sketchware.cloud.BlockKit.isRegex(%1$s)"
+    },
+    {
+     "name": "rgxQuote",
+     "type": "s",
+     "spec": "escape regex special chars in text %s",
+     "code": "java.util.regex.Pattern.quote(%1$s)"
+    }
+   ]
+  },
+  {
+   "name": "Validation & Types",
+   "color": "#AD1457",
+   "blocks": [
+    {
+     "name": "valIsNumber",
+     "type": "b",
+     "spec": "text %s is a number",
+     "code": "pro.sketchware.cloud.BlockKit.isNumber(%1$s)"
+    },
+    {
+     "name": "valIsInteger",
+     "type": "b",
+     "spec": "text %s is an integer",
+     "code": "pro.sketchware.cloud.BlockKit.isInteger(%1$s)"
+    },
+    {
+     "name": "valIsEmail",
+     "type": "b",
+     "spec": "text %s is an email address",
+     "code": "pro.sketchware.cloud.BlockKit.isEmail(%1$s)"
+    },
+    {
+     "name": "valIsUrl",
+     "type": "b",
+     "spec": "text %s is a url",
+     "code": "pro.sketchware.cloud.BlockKit.isUrl(%1$s)"
+    },
+    {
+     "name": "valIsPhone",
+     "type": "b",
+     "spec": "text %s is a phone number",
+     "code": "pro.sketchware.cloud.BlockKit.isPhone(%1$s)"
+    },
+    {
+     "name": "valIsAlpha",
+     "type": "b",
+     "spec": "text %s contains only letters",
+     "code": "pro.sketchware.cloud.BlockKit.isAlpha(%1$s)"
+    },
+    {
+     "name": "valIsAlphanumeric",
+     "type": "b",
+     "spec": "text %s contains only letters and digits",
+     "code": "pro.sketchware.cloud.BlockKit.isAlphanumeric(%1$s)"
+    },
+    {
+     "name": "valIsHexColor",
+     "type": "b",
+     "spec": "text %s is a hex color",
+     "code": "pro.sketchware.cloud.BlockKit.isHexColor(%1$s)"
+    },
+    {
+     "name": "valIsJson",
+     "type": "b",
+     "spec": "text %s is valid json",
+     "code": "pro.sketchware.cloud.BlockKit.jsonValid(%1$s)"
+    },
+    {
+     "name": "valParseBool",
+     "type": "d",
+     "spec": "parse boolean text %s as 1 or 0",
+     "code": "(Boolean.parseBoolean(%1$s) ? 1 : 0)"
+    },
+    {
+     "name": "valToBool",
+     "type": "s",
+     "spec": "boolean value %s as text",
+     "code": "((%1$s) != 0 ? \"true\" : \"false\")"
+    },
+    {
+     "name": "valDefaultIfEmpty",
+     "type": "s",
+     "spec": "text %s or %s when empty",
+     "code": "((%1$s) == null || (%1$s).isEmpty() ? %2$s : %1$s)"
+    },
+    {
+     "name": "valSafeInt",
+     "type": "d",
+     "spec": "safe integer from text %s default %s",
+     "code": "pro.sketchware.cloud.BlockKit.parseIntSafe(%1$s, %2$s)"
+    }
+   ]
+  },
+  {
+   "name": "Encoding & Hashing",
+   "color": "#4E342E",
+   "blocks": [
+    {
+     "name": "encBase64",
+     "type": "s",
+     "spec": "base64 encode text %s",
+     "code": "pro.sketchware.cloud.BlockKit.base64Encode(%1$s)"
+    },
+    {
+     "name": "encBase64Decode",
+     "type": "s",
+     "spec": "base64 decode text %s",
+     "code": "pro.sketchware.cloud.BlockKit.base64Decode(%1$s)"
+    },
+    {
+     "name": "encUrlEncode",
+     "type": "s",
+     "spec": "url encode text %s",
+     "code": "pro.sketchware.cloud.BlockKit.urlEncode(%1$s)"
+    },
+    {
+     "name": "encUrlDecode",
+     "type": "s",
+     "spec": "url decode text %s",
+     "code": "pro.sketchware.cloud.BlockKit.urlDecode(%1$s)"
+    },
+    {
+     "name": "encMd5",
+     "type": "s",
+     "spec": "md5 hash of text %s",
+     "code": "pro.sketchware.cloud.BlockKit.md5(%1$s)"
+    },
+    {
+     "name": "encSha1",
+     "type": "s",
+     "spec": "sha1 hash of text %s",
+     "code": "pro.sketchware.cloud.BlockKit.sha1(%1$s)"
+    },
+    {
+     "name": "encSha256",
+     "type": "s",
+     "spec": "sha256 hash of text %s",
+     "code": "pro.sketchware.cloud.BlockKit.sha256(%1$s)"
+    },
+    {
+     "name": "encSha512",
+     "type": "s",
+     "spec": "sha512 hash of text %s",
+     "code": "pro.sketchware.cloud.BlockKit.sha512(%1$s)"
+    },
+    {
+     "name": "encHmac",
+     "type": "s",
+     "spec": "hmac sha256 of text %s with key %s",
+     "code": "pro.sketchware.cloud.BlockKit.hmacSha256(%2$s, %1$s)"
+    },
+    {
+     "name": "encHex",
+     "type": "s",
+     "spec": "hex encode text %s",
+     "code": "pro.sketchware.cloud.BlockKit.hexEncode(%1$s)"
+    },
+    {
+     "name": "encHexDecode",
+     "type": "s",
+     "spec": "hex decode text %s",
+     "code": "pro.sketchware.cloud.BlockKit.hexDecode(%1$s)"
+    },
+    {
+     "name": "encHtmlEscape",
+     "type": "s",
+     "spec": "html escape text %s",
+     "code": "pro.sketchware.cloud.BlockKit.htmlEscape(%1$s)"
+    },
+    {
+     "name": "encHtmlStrip",
+     "type": "s",
+     "spec": "strip html tags from text %s",
+     "code": "pro.sketchware.cloud.BlockKit.htmlStripTags(%1$s)"
+    },
+    {
+     "name": "encRot13",
+     "type": "s",
+     "spec": "rot13 of text %s",
+     "code": "pro.sketchware.cloud.BlockKit.rot13(%1$s)"
+    },
+    {
+     "name": "encAesEncrypt",
+     "type": "s",
+     "spec": "aes encrypt text %s with password %s",
+     "code": "pro.sketchware.cloud.BlockKit.aesEncrypt(%1$s, %2$s)"
+    },
+    {
+     "name": "encAesDecrypt",
+     "type": "s",
+     "spec": "aes decrypt text %s with password %s",
+     "code": "pro.sketchware.cloud.BlockKit.aesDecrypt(%1$s, %2$s)"
+    },
+    {
+     "name": "encGzip",
+     "type": "s",
+     "spec": "gzip compress text %s to base64",
+     "code": "pro.sketchware.cloud.BlockKit.gzipBase64(%1$s)"
+    },
+    {
+     "name": "encGunzip",
+     "type": "s",
+     "spec": "gunzip base64 text %s",
+     "code": "pro.sketchware.cloud.BlockKit.gunzipBase64(%1$s)"
+    }
+   ]
+  },
+  {
+   "name": "Random & UUID",
+   "color": "#5D4037",
+   "blocks": [
+    {
+     "name": "rndInt",
+     "type": "d",
+     "spec": "random integer between %s and %s",
+     "code": "pro.sketchware.cloud.BlockKit.randomInt(%1$s, %2$s)"
+    },
+    {
+     "name": "rndDouble",
+     "type": "d",
+     "spec": "random decimal between 0 and 1",
+     "code": "Math.random()"
+    },
+    {
+     "name": "rndBool",
+     "type": "b",
+     "spec": "random true or false",
+     "code": "Math.random() < 0.5"
+    },
+    {
+     "name": "rndString",
+     "type": "s",
+     "spec": "random text of length %s",
+     "code": "pro.sketchware.cloud.BlockKit.randomString(%1$s, \"\")"
+    },
+    {
+     "name": "rndDigits",
+     "type": "s",
+     "spec": "random digits of length %s",
+     "code": "pro.sketchware.cloud.BlockKit.randomDigits(%1$s)"
+    },
+    {
+     "name": "rndHex",
+     "type": "s",
+     "spec": "random hex of %s bytes",
+     "code": "pro.sketchware.cloud.BlockKit.randomHex(%1$s)"
+    },
+    {
+     "name": "rndUuid",
+     "type": "s",
+     "spec": "random uuid",
+     "code": "pro.sketchware.cloud.BlockKit.uuid()"
+    },
+    {
+     "name": "rndColor",
+     "type": "s",
+     "spec": "random hex color",
+     "code": "pro.sketchware.cloud.BlockKit.randomColorHex()"
+    },
+    {
+     "name": "rndPickList",
+     "type": "s",
+     "spec": "random item of list %s",
+     "code": "pro.sketchware.cloud.BlockKit.listRandomItem(%1$s)"
+    },
+    {
+     "name": "rndShuffleList",
+     "type": " ",
+     "spec": "shuffle list %s",
+     "code": "java.util.Collections.shuffle(%1$s);"
+    }
+   ]
+  },
+  {
+   "name": "Conversions & Units",
+   "color": "#00695C",
+   "blocks": [
+    {
+     "name": "conCelsiusF",
+     "type": "d",
+     "spec": "%s celsius to fahrenheit",
+     "code": "(%1$s) * 9.0 / 5.0 + 32.0"
+    },
+    {
+     "name": "conFahrenheitC",
+     "type": "d",
+     "spec": "%s fahrenheit to celsius",
+     "code": "((%1$s) - 32.0) * 5.0 / 9.0"
+    },
+    {
+     "name": "conKmMiles",
+     "type": "d",
+     "spec": "%s km to miles",
+     "code": "(%1$s) * 0.621371"
+    },
+    {
+     "name": "conMilesKm",
+     "type": "d",
+     "spec": "%s miles to km",
+     "code": "(%1$s) / 0.621371"
+    },
+    {
+     "name": "conKgLb",
+     "type": "d",
+     "spec": "%s kg to pounds",
+     "code": "(%1$s) * 2.20462"
+    },
+    {
+     "name": "conLbKg",
+     "type": "d",
+     "spec": "%s pounds to kg",
+     "code": "(%1$s) / 2.20462"
+    },
+    {
+     "name": "conCmInches",
+     "type": "d",
+     "spec": "%s cm to inches",
+     "code": "(%1$s) / 2.54"
+    },
+    {
+     "name": "conInchesCm",
+     "type": "d",
+     "spec": "%s inches to cm",
+     "code": "(%1$s) * 2.54"
+    },
+    {
+     "name": "conDpPx",
+     "type": "d",
+     "spec": "%s dp to pixels",
+     "code": "(%1$s) * getApplicationContext().getResources().getDisplayMetrics().density"
+    },
+    {
+     "name": "conSpPx",
+     "type": "d",
+     "spec": "%s sp to pixels",
+     "code": "(%1$s) * getApplicationContext().getResources().getDisplayMetrics().scaledDensity"
+    },
+    {
+     "name": "conPxToDp",
+     "type": "d",
+     "spec": "%s pixels to dp",
+     "code": "(%1$s) / getApplicationContext().getResources().getDisplayMetrics().density"
+    },
+    {
+     "name": "conMillisToSec",
+     "type": "d",
+     "spec": "%s milliseconds to seconds",
+     "code": "(%1$s) / 1000.0"
+    },
+    {
+     "name": "conSecToMillis",
+     "type": "d",
+     "spec": "%s seconds to milliseconds",
+     "code": "(%1$s) * 1000.0"
+    },
+    {
+     "name": "conBytesKb",
+     "type": "d",
+     "spec": "%s bytes to kilobytes",
+     "code": "(%1$s) / 1024.0"
+    },
+    {
+     "name": "conBytesMb",
+     "type": "d",
+     "spec": "%s bytes to megabytes",
+     "code": "(%1$s) / 1048576.0"
+    },
+    {
+     "name": "conDegRad",
+     "type": "d",
+     "spec": "%s degrees to radians",
+     "code": "Math.toRadians(%1$s)"
+    },
+    {
+     "name": "conRadDeg",
+     "type": "d",
+     "spec": "%s radians to degrees",
+     "code": "Math.toDegrees(%1$s)"
+    },
+    {
+     "name": "conPercent",
+     "type": "d",
+     "spec": "%s of %s percent",
+     "code": "(%2$s) * (%1$s) / 100.0"
+    }
+   ]
+  }
+ ]
+}

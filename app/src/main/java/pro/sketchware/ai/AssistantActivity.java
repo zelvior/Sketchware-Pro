@@ -140,28 +140,10 @@ public class AssistantActivity extends BaseAppCompatActivity {
         setAwaiting(true);
         binding.chatList.scrollToPosition(messages.size() - 1);
 
-        if (agentMode) {
-            startAgentLoop(text);
-        } else {
-            AiClient.chat(this, buildRequestMessages(), new AiClient.Callback() {
-                @Override
-                public void onSuccess(@NonNull String content) {
-                    if (isFinishing() || isDestroyed()) return;
-                    setAwaiting(false);
-                    messages.add(new Message("assistant", content));
-                    adapter.notifyItemInserted(messages.size() - 1);
-                    updateEmptyState();
-                    binding.chatList.scrollToPosition(messages.size() - 1);
-                }
-
-                @Override
-                public void onError(@NonNull String message) {
-                    if (isFinishing() || isDestroyed()) return;
-                    setAwaiting(false);
-                    SketchwareUtil.toastError(message, Toast.LENGTH_LONG);
-                }
-            });
-        }
+        // Always run the tool loop: Stanley must act on requests (file CRUD,
+        // screens, builds), not just reply. Providers without tool support
+        // degrade to a plain text answer inside the loop.
+        startAgentLoop(text);
     }
 
     private void startAgentLoop(String text) {
@@ -208,7 +190,7 @@ public class AssistantActivity extends BaseAppCompatActivity {
     private void setAwaiting(boolean awaiting) {
         awaitingReply = awaiting;
         binding.progress.setVisibility(awaiting ? View.VISIBLE : View.GONE);
-        if (agentMode && awaiting) {
+        if (awaiting) {
             binding.sendButton.setVisibility(View.VISIBLE);
             binding.sendButton.setIconResource(R.drawable.ic_mtrl_stop);
             binding.sendButton.setText(R.string.ai_stop);
@@ -220,7 +202,7 @@ public class AssistantActivity extends BaseAppCompatActivity {
         } else {
             binding.sendButton.setIconResource(R.drawable.ic_mtrl_arrow_up);
             binding.sendButton.setText(R.string.ai_send);
-            binding.sendButton.setVisibility(awaiting ? View.GONE : View.VISIBLE);
+            binding.sendButton.setVisibility(View.VISIBLE);
             binding.sendButton.setOnClickListener(v -> send());
         }
     }
@@ -229,14 +211,33 @@ public class AssistantActivity extends BaseAppCompatActivity {
     @NonNull
     private List<JsonObject> buildRequestMessages() {
         List<JsonObject> payload = new ArrayList<>();
-        String systemPrompt = AiSettings.getSystemPrompt(this);
-        if (systemPrompt != null && !systemPrompt.isEmpty()) {
+        String systemPrompt = buildSystemPrompt();
+        if (!systemPrompt.isEmpty()) {
             payload.add(AiClient.message("system", systemPrompt));
         }
         for (Message message : messages) {
             payload.add(AiClient.message(message.role, message.content));
         }
         return payload;
+    }
+
+    /**
+     * Dynamic system prompt: the configured base prompt plus live session
+     * context (permission mode and the active project), rebuilt on every send.
+     */
+    @NonNull
+    private String buildSystemPrompt() {
+        StringBuilder prompt = new StringBuilder(AiSettings.getSystemPrompt(this));
+        String mode = AiSettings.getAgentMode(this);
+        prompt.append("\n\nSession context (regenerated each request):\n");
+        prompt.append("- Permission mode: ")
+                .append(mode == null || mode.isEmpty() ? "normal" : mode)
+                .append(" (plan_bypass = act immediately, plan = explain first, normal = act concisely)\n");
+        if (sc_id != null && !sc_id.isEmpty()) {
+            prompt.append("- Active project sc_id: ").append(sc_id).append('\n');
+        }
+        prompt.append("- Use your tools to act; never only describe what you would do.\n");
+        return prompt.toString();
     }
 
     private void updateEmptyState() {

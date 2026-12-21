@@ -17,6 +17,12 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content" />
 
+        <HorizontalScrollView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:clipToPadding="false"
+            android:scrollbars="none">
+
         <com.google.android.material.chip.ChipGroup
             android:id="@+id/categoryChips"
             android:layout_width="match_parent"
@@ -77,6 +83,7 @@
                 android:layout_height="wrap_content"
                 android:text="Files" />
         </com.google.android.material.chip.ChipGroup>
+        </HorizontalScrollView>
 
         <com.google.android.material.divider.MaterialDivider
             android:layout_width="match_parent"

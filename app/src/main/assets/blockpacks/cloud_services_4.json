@@ -1,0 +1,432 @@
+{
+ "palettes": [
+  {
+   "name": "Pocketbase",
+   "color": "#B88AFF",
+   "blocks": [
+    {
+     "name": "pbSignIn",
+     "type": " ",
+     "spec": "pocketbase sign in collection %s identity %s password %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"pocketbase\", \"POST\", \"/collections/\" + %1$s + \"/auth-with-password\", pro.sketchware.cloud.BlockKit.jsonOf(\"identity\", %2$s, \"password\", %3$s), %4$s);"
+    },
+    {
+     "name": "pbSignInThen",
+     "type": "c",
+     "spec": "pocketbase sign in collection %s identity %s password %s tag %s then",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"pocketbase\", \"POST\", \"/collections/\" + %1$s + \"/auth-with-password\", pro.sketchware.cloud.BlockKit.jsonOf(\"identity\", %2$s, \"password\", %3$s), %4$s, new pro.sketchware.cloud.CloudConnectors.Callback() {\n@Override\npublic void done(String _tag, int _status, boolean _ok, String _body, String _error) {\n%5$s\n}\n});"
+    },
+    {
+     "name": "pbRefreshAuth",
+     "type": " ",
+     "spec": "pocketbase refresh auth tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"pocketbase\", \"POST\", \"/collections/users/auth-refresh\", null, %1$s);"
+    },
+    {
+     "name": "pbList",
+     "type": " ",
+     "spec": "pocketbase list collection %s filter %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"pocketbase\", \"GET\", \"/collections/\" + %1$s + \"/records\" + (%2$s.isEmpty() ? \"\" : \"?filter=\" + pro.sketchware.cloud.BlockKit.urlEncode(%2$s)), null, %3$s);"
+    },
+    {
+     "name": "pbGet",
+     "type": " ",
+     "spec": "pocketbase get record %s collection %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"pocketbase\", \"GET\", \"/collections/\" + %2$s + \"/records/\" + %1$s, null, %3$s);"
+    },
+    {
+     "name": "pbCreate",
+     "type": " ",
+     "spec": "pocketbase create in collection %s data %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"pocketbase\", \"POST\", \"/collections/\" + %1$s + \"/records\", %2$s, %3$s);"
+    },
+    {
+     "name": "pbUpdate",
+     "type": " ",
+     "spec": "pocketbase update record %s in collection %s data %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"pocketbase\", \"PATCH\", \"/collections/\" + %2$s + \"/records/\" + %1$s, %3$s, %4$s);"
+    },
+    {
+     "name": "pbDelete",
+     "type": " ",
+     "spec": "pocketbase delete record %s in collection %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"pocketbase\", \"DELETE\", \"/collections/\" + %2$s + \"/records/\" + %1$s, null, %3$s);"
+    }
+   ]
+  },
+  {
+   "name": "Firebase Firestore",
+   "color": "#FFCA28",
+   "blocks": [
+    {
+     "name": "fsGet",
+     "type": " ",
+     "spec": "firestore get project %s document path %s key %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.callUrl(\"\", \"GET\", \"https://firestore.googleapis.com/v1/projects/\" + %1$s + \"/databases/(default)/documents/\" + %2$s + \"?key=\" + %3$s, null, null, %4$s, null);"
+    },
+    {
+     "name": "fsGetThen",
+     "type": "c",
+     "spec": "firestore get project %s document path %s key %s tag %s then",
+     "code": "pro.sketchware.cloud.CloudConnectors.callUrl(\"\", \"GET\", \"https://firestore.googleapis.com/v1/projects/\" + %1$s + \"/databases/(default)/documents/\" + %2$s + \"?key=\" + %3$s, null, null, %4$s, new pro.sketchware.cloud.CloudConnectors.Callback() {\n@Override\npublic void done(String _tag, int _status, boolean _ok, String _body, String _error) {\n%5$s\n}\n});"
+    },
+    {
+     "name": "fsSet",
+     "type": " ",
+     "spec": "firestore set project %s document path %s body %s key %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.callUrl(\"\", \"PATCH\", \"https://firestore.googleapis.com/v1/projects/\" + %1$s + \"/databases/(default)/documents/\" + %2$s + \"?key=\" + %4$s, %3$s, null, %5$s, null);"
+    },
+    {
+     "name": "fsCreate",
+     "type": " ",
+     "spec": "firestore create project %s collection %s body %s key %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.callUrl(\"\", \"POST\", \"https://firestore.googleapis.com/v1/projects/\" + %1$s + \"/databases/(default)/documents/\" + %2$s + \"?key=\" + %4$s, %3$s, null, %5$s, null);"
+    },
+    {
+     "name": "fsDelete",
+     "type": " ",
+     "spec": "firestore delete project %s document path %s key %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.callUrl(\"\", \"DELETE\", \"https://firestore.googleapis.com/v1/projects/\" + %1$s + \"/databases/(default)/documents/\" + %2$s + \"?key=\" + %3$s, null, null, %4$s, null);"
+    },
+    {
+     "name": "fsQuery",
+     "type": " ",
+     "spec": "firestore query project %s collection %s body %s key %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.callUrl(\"\", \"POST\", \"https://firestore.googleapis.com/v1/projects/\" + %1$s + \"/databases/(default)/documents/\" + %2$s + \":runQuery?key=\" + %4$s, %3$s, null, %5$s, null);"
+    },
+    {
+     "name": "fsList",
+     "type": " ",
+     "spec": "firestore list project %s collection %s key %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.callUrl(\"\", \"GET\", \"https://firestore.googleapis.com/v1/projects/\" + %1$s + \"/databases/(default)/documents/\" + %2$s + \"?key=\" + %3$s, null, null, %4$s, null);"
+    }
+   ]
+  },
+  {
+   "name": "Airtable",
+   "color": "#FCB400",
+   "blocks": [
+    {
+     "name": "atList",
+     "type": " ",
+     "spec": "airtable list records table %s query %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"airtable\", \"GET\", \"/\" + %1$s + (%2$s.isEmpty() ? \"\" : \"?\" + %2$s), null, %3$s);"
+    },
+    {
+     "name": "atGet",
+     "type": " ",
+     "spec": "airtable get record %s table %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"airtable\", \"GET\", \"/\" + %2$s + \"/\" + %1$s, null, %3$s);"
+    },
+    {
+     "name": "atCreate",
+     "type": " ",
+     "spec": "airtable create record table %s fields json %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"airtable\", \"POST\", \"/\" + %1$s, pro.sketchware.cloud.BlockKit.jsonOf(\"fields\", %2$s), %3$s);"
+    },
+    {
+     "name": "atUpdate",
+     "type": " ",
+     "spec": "airtable update record %s table %s fields json %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"airtable\", \"PATCH\", \"/\" + %2$s + \"/\" + %1$s, pro.sketchware.cloud.BlockKit.jsonOf(\"fields\", %3$s), %4$s);"
+    },
+    {
+     "name": "atDelete",
+     "type": " ",
+     "spec": "airtable delete record %s table %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"airtable\", \"DELETE\", \"/\" + %2$s + \"/\" + %1$s, null, %3$s);"
+    }
+   ]
+  },
+  {
+   "name": "Baserow",
+   "color": "#2E7CF6",
+   "blocks": [
+    {
+     "name": "bsrList",
+     "type": " ",
+     "spec": "baserow list rows query %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"baserow\", \"GET\", \"\" + (%1$s.isEmpty() ? \"\" : \"?\" + %1$s), null, %2$s);"
+    },
+    {
+     "name": "bsrGet",
+     "type": " ",
+     "spec": "baserow get row %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"baserow\", \"GET\", \"/\" + %1$s, null, %2$s);"
+    },
+    {
+     "name": "bsrCreate",
+     "type": " ",
+     "spec": "baserow create row fields json %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"baserow\", \"POST\", \"\", %1$s, %2$s);"
+    },
+    {
+     "name": "bsrUpdate",
+     "type": " ",
+     "spec": "baserow update row %s fields json %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"baserow\", \"PATCH\", \"/\" + %1$s, %2$s, %3$s);"
+    },
+    {
+     "name": "bsrDelete",
+     "type": " ",
+     "spec": "baserow delete row %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"baserow\", \"DELETE\", \"/\" + %1$s, null, %2$s);"
+    }
+   ]
+  },
+  {
+   "name": "NocoDB",
+   "color": "#25CED1",
+   "blocks": [
+    {
+     "name": "ncList",
+     "type": " ",
+     "spec": "nocodb list records query %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"nocodb\", \"GET\", \"\" + (%1$s.isEmpty() ? \"\" : \"?\" + %1$s), null, %2$s);"
+    },
+    {
+     "name": "ncGet",
+     "type": " ",
+     "spec": "nocodb get record %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"nocodb\", \"GET\", \"/\" + %1$s, null, %2$s);"
+    },
+    {
+     "name": "ncCreate",
+     "type": " ",
+     "spec": "nocodb create record data %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"nocodb\", \"POST\", \"\", %1$s, %2$s);"
+    },
+    {
+     "name": "ncUpdate",
+     "type": " ",
+     "spec": "nocodb update record %s data %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"nocodb\", \"PATCH\", \"/\" + %1$s, %2$s, %3$s);"
+    },
+    {
+     "name": "ncDelete",
+     "type": " ",
+     "spec": "nocodb delete record %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"nocodb\", \"DELETE\", \"/\" + %1$s, null, %2$s);"
+    }
+   ]
+  },
+  {
+   "name": "MongoDB Atlas",
+   "color": "#00684A",
+   "blocks": [
+    {
+     "name": "mdbFindOne",
+     "type": " ",
+     "spec": "mongodb find one source %s database %s collection %s filter %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"mongodb\", \"POST\", \"/action/findOne\", pro.sketchware.cloud.BlockKit.jsonOf(\"dataSource\", %1$s, \"database\", %2$s, \"collection\", %3$s, \"filter\", %4$s), %5$s);"
+    },
+    {
+     "name": "mdbFindMany",
+     "type": " ",
+     "spec": "mongodb find many source %s database %s collection %s filter %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"mongodb\", \"POST\", \"/action/find\", pro.sketchware.cloud.BlockKit.jsonOf(\"dataSource\", %1$s, \"database\", %2$s, \"collection\", %3$s, \"filter\", %4$s), %5$s);"
+    },
+    {
+     "name": "mdbInsertOne",
+     "type": " ",
+     "spec": "mongodb insert one source %s database %s collection %s document %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"mongodb\", \"POST\", \"/action/insertOne\", pro.sketchware.cloud.BlockKit.jsonOf(\"dataSource\", %1$s, \"database\", %2$s, \"collection\", %3$s, \"document\", %4$s), %5$s);"
+    },
+    {
+     "name": "mdbInsertMany",
+     "type": " ",
+     "spec": "mongodb insert many source %s database %s collection %s documents %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"mongodb\", \"POST\", \"/action/insertMany\", pro.sketchware.cloud.BlockKit.jsonOf(\"dataSource\", %1$s, \"database\", %2$s, \"collection\", %3$s, \"documents\", %4$s), %5$s);"
+    },
+    {
+     "name": "mdbUpdateOne",
+     "type": " ",
+     "spec": "mongodb update one source %s database %s collection %s filter %s update %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"mongodb\", \"POST\", \"/action/updateOne\", pro.sketchware.cloud.BlockKit.jsonOf(\"dataSource\", %1$s, \"database\", %2$s, \"collection\", %3$s, \"filter\", %4$s, \"update\", %5$s), %6$s);"
+    },
+    {
+     "name": "mdbDeleteOne",
+     "type": " ",
+     "spec": "mongodb delete one source %s database %s collection %s filter %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"mongodb\", \"POST\", \"/action/deleteOne\", pro.sketchware.cloud.BlockKit.jsonOf(\"dataSource\", %1$s, \"database\", %2$s, \"collection\", %3$s, \"filter\", %4$s), %5$s);"
+    },
+    {
+     "name": "mdbAggregate",
+     "type": " ",
+     "spec": "mongodb aggregate source %s database %s collection %s pipeline %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"mongodb\", \"POST\", \"/action/aggregate\", pro.sketchware.cloud.BlockKit.jsonOf(\"dataSource\", %1$s, \"database\", %2$s, \"collection\", %3$s, \"pipeline\", %4$s), %5$s);"
+    }
+   ]
+  },
+  {
+   "name": "Databases & KV",
+   "color": "#1DB954",
+   "blocks": [
+    {
+     "name": "tursoExecute",
+     "type": " ",
+     "spec": "turso execute sql %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"turso\", \"POST\", \"/v2/pipeline\", pro.sketchware.cloud.BlockKit.jsonOf(\"requests\", pro.sketchware.cloud.BlockKit.jsonArrayOf(pro.sketchware.cloud.BlockKit.jsonOf(\"type\", \"execute\", \"stmt\", pro.sketchware.cloud.BlockKit.jsonOf(\"sql\", %1$s)))), %2$s);"
+    },
+    {
+     "name": "tursoQuery",
+     "type": " ",
+     "spec": "turso query sql %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"turso\", \"POST\", \"/v2/pipeline\", pro.sketchware.cloud.BlockKit.jsonOf(\"requests\", pro.sketchware.cloud.BlockKit.jsonArrayOf(pro.sketchware.cloud.BlockKit.jsonOf(\"type\", \"execute\", \"stmt\", pro.sketchware.cloud.BlockKit.jsonOf(\"sql\", %1$s), \"want_rows\", \"true\"))), %2$s);"
+    },
+    {
+     "name": "neonListProjects",
+     "type": " ",
+     "spec": "neon list projects tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"neon\", \"GET\", \"/projects\", null, %1$s);"
+    },
+    {
+     "name": "neonCreateProject",
+     "type": " ",
+     "spec": "neon create project name %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"neon\", \"POST\", \"/projects\", pro.sketchware.cloud.BlockKit.jsonOf(\"name\", %1$s), %2$s);"
+    },
+    {
+     "name": "neonListBranches",
+     "type": " ",
+     "spec": "neon list branches project %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"neon\", \"GET\", \"/projects/\" + %1$s + \"/branches\", null, %2$s);"
+    },
+    {
+     "name": "xataQuery",
+     "type": " ",
+     "spec": "xata query table %s query json %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"xata\", \"POST\", \"/tables/\" + %1$s + \"/query\", %2$s, %3$s);"
+    },
+    {
+     "name": "xataGet",
+     "type": " ",
+     "spec": "xata get record %s table %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"xata\", \"GET\", \"/tables/\" + %2$s + \"/data/\" + %1$s, null, %3$s);"
+    },
+    {
+     "name": "xataInsert",
+     "type": " ",
+     "spec": "xata insert into table %s data %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"xata\", \"POST\", \"/tables/\" + %1$s + \"/data\", %2$s, %3$s);"
+    },
+    {
+     "name": "xataUpdate",
+     "type": " ",
+     "spec": "xata update record %s table %s data %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"xata\", \"PATCH\", \"/tables/\" + %2$s + \"/data/\" + %1$s, %3$s, %4$s);"
+    },
+    {
+     "name": "xataDelete",
+     "type": " ",
+     "spec": "xata delete record %s table %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"xata\", \"DELETE\", \"/tables/\" + %2$s + \"/data/\" + %1$s, null, %3$s);"
+    },
+    {
+     "type": "h",
+     "spec": "Upstash Redis"
+    },
+    {
+     "name": "redisGet",
+     "type": " ",
+     "spec": "redis get key %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"upstash\", \"GET\", \"/get/\" + pro.sketchware.cloud.BlockKit.urlEncode(%1$s), null, %2$s);"
+    },
+    {
+     "name": "redisSet",
+     "type": " ",
+     "spec": "redis set key %s value %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"upstash\", \"POST\", \"/set/\" + pro.sketchware.cloud.BlockKit.urlEncode(%1$s) + \"/\" + pro.sketchware.cloud.BlockKit.urlEncode(%2$s), null, %3$s);"
+    },
+    {
+     "name": "redisSetEx",
+     "type": " ",
+     "spec": "redis set key %s value %s expire seconds %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"upstash\", \"POST\", \"/set/\" + pro.sketchware.cloud.BlockKit.urlEncode(%1$s) + \"/\" + pro.sketchware.cloud.BlockKit.urlEncode(%2$s) + \"/ex/\" + %3$s, null, %4$s);"
+    },
+    {
+     "name": "redisDel",
+     "type": " ",
+     "spec": "redis del key %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"upstash\", \"POST\", \"/del/\" + pro.sketchware.cloud.BlockKit.urlEncode(%1$s), null, %2$s);"
+    },
+    {
+     "name": "redisIncr",
+     "type": " ",
+     "spec": "redis incr key %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"upstash\", \"POST\", \"/incr/\" + pro.sketchware.cloud.BlockKit.urlEncode(%1$s), null, %2$s);"
+    },
+    {
+     "name": "redisExists",
+     "type": " ",
+     "spec": "redis exists key %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"upstash\", \"POST\", \"/exists/\" + pro.sketchware.cloud.BlockKit.urlEncode(%1$s), null, %2$s);"
+    },
+    {
+     "name": "redisExpire",
+     "type": " ",
+     "spec": "redis expire key %s seconds %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"upstash\", \"POST\", \"/expire/\" + pro.sketchware.cloud.BlockKit.urlEncode(%1$s) + \"/\" + %2$s, null, %3$s);"
+    },
+    {
+     "name": "redisLpush",
+     "type": " ",
+     "spec": "redis list push key %s value %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"upstash\", \"POST\", \"/lpush/\" + pro.sketchware.cloud.BlockKit.urlEncode(%1$s) + \"/\" + pro.sketchware.cloud.BlockKit.urlEncode(%2$s), null, %3$s);"
+    },
+    {
+     "name": "redisLrange",
+     "type": " ",
+     "spec": "redis list range key %s start %s stop %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"upstash\", \"GET\", \"/lrange/\" + pro.sketchware.cloud.BlockKit.urlEncode(%1$s) + \"/\" + %2$s + \"/\" + %3$s, null, %4$s);"
+    },
+    {
+     "type": "h",
+     "spec": "SheetDB & Apps Script"
+    },
+    {
+     "name": "sheetRead",
+     "type": " ",
+     "spec": "sheetdb read sheet query %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"sheetdb\", \"GET\", \"\" + (%1$s.isEmpty() ? \"\" : \"?\" + %1$s), null, %2$s);"
+    },
+    {
+     "name": "sheetSearch",
+     "type": " ",
+     "spec": "sheetdb search column %s value %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"sheetdb\", \"GET\", \"/search?\" + pro.sketchware.cloud.BlockKit.urlEncode(%1$s) + \"=\" + pro.sketchware.cloud.BlockKit.urlEncode(%2$s), null, %3$s);"
+    },
+    {
+     "name": "sheetAppend",
+     "type": " ",
+     "spec": "sheetdb append row data %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"sheetdb\", \"POST\", \"\", pro.sketchware.cloud.BlockKit.jsonOf(\"data\", %1$s), %2$s);"
+    },
+    {
+     "name": "sheetUpdate",
+     "type": " ",
+     "spec": "sheetdb update row id %s data %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"sheetdb\", \"PATCH\", \"/\" + %1$s, pro.sketchware.cloud.BlockKit.jsonOf(\"data\", %2$s), %3$s);"
+    },
+    {
+     "name": "sheetDelete",
+     "type": " ",
+     "spec": "sheetdb delete row id %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"sheetdb\", \"DELETE\", \"/\" + %1$s, null, %2$s);"
+    },
+    {
+     "name": "gasExec",
+     "type": " ",
+     "spec": "google apps script exec function %s with data %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"google_apps_script\", \"POST\", \"\" + (%1$s.isEmpty() ? \"\" : \"?function=\" + %1$s), %2$s, %3$s);"
+    },
+    {
+     "name": "gasExecGet",
+     "type": " ",
+     "spec": "google apps script get function %s with query %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"google_apps_script\", \"GET\", \"\" + \"?function=\" + %1$s + (%2$s.isEmpty() ? \"\" : \"&\" + %2$s), null, %3$s);"
+    }
+   ]
+  }
+ ]
+}

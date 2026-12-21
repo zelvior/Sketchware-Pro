@@ -1,0 +1,274 @@
+{
+ "palettes": [
+  {
+   "name": "Quick Everyday Blocks",
+   "color": "#F4511E",
+   "blocks": [
+    {
+     "name": "qckSetVar",
+     "type": " ",
+     "spec": "set variable %s to value %s",
+     "code": "%1$s = %2$s;"
+    },
+    {
+     "name": "qckIfThen",
+     "type": "c",
+     "spec": "if condition %s is true then",
+     "code": "if ((%1$s) != 0) {\n%2$s\n}"
+    },
+    {
+     "name": "qckIfSetVar",
+     "type": " ",
+     "spec": "if condition %s is true set %s to %s",
+     "code": "if ((%1$s) != 0) { %2$s = %3$s; }"
+    },
+    {
+     "name": "qckRepeatN",
+     "type": "c",
+     "spec": "repeat %s times then",
+     "code": "for (int __q = 0; __q < (int) (%1$s); __q++) {\n%2$s\n}"
+    },
+    {
+     "name": "qckForEach",
+     "type": "c",
+     "spec": "for each item of list %s then",
+     "code": "for (String __qi : %1$s) {\n%2$s\n}"
+    },
+    {
+     "name": "qckShowText",
+     "type": " ",
+     "spec": "show text %s in view %s",
+     "code": "try { ((android.widget.TextView) %2$s).setText(%1$s); } catch (Throwable ignored) { }"
+    },
+    {
+     "name": "qckShowNumber",
+     "type": " ",
+     "spec": "show number %s in view %s",
+     "code": "try { ((android.widget.TextView) %2$s).setText(String.valueOf(%1$s)); } catch (Throwable ignored) { }"
+    },
+    {
+     "name": "qckGetText",
+     "type": "s",
+     "spec": "text of view %s",
+     "code": "String.valueOf(((android.widget.TextView) %1$s).getText())"
+    },
+    {
+     "name": "qckGetValue",
+     "type": "d",
+     "spec": "number of view %s",
+     "code": "pro.sketchware.cloud.BlockKit.parseDoubleSafe(((android.widget.TextView) %1$s).getText().toString(), 0)"
+    },
+    {
+     "name": "qckMakeList",
+     "type": "s",
+     "spec": "list of %s %s %s %s",
+     "code": "new java.util.ArrayList<String>(java.util.Arrays.asList(%1$s, %2$s, %3$s, %4$s))"
+    },
+    {
+     "name": "qckJoinText",
+     "type": "s",
+     "spec": "join text %s %s %s with %s",
+     "code": "String.valueOf(%1$s) + %4$s + String.valueOf(%2$s) + %4$s + String.valueOf(%3$s)"
+    },
+    {
+     "name": "qckCompare",
+     "type": "b",
+     "spec": "%s is greater than %s",
+     "code": "(%1$s) > (%2$s)"
+    },
+    {
+     "name": "qckCompareLess",
+     "type": "b",
+     "spec": "%s is less than %s",
+     "code": "(%1$s) < (%2$s)"
+    },
+    {
+     "name": "qckCompareEq",
+     "type": "b",
+     "spec": "%s equals %s",
+     "code": "(%1$s) == (%2$s)"
+    },
+    {
+     "name": "qckAnd",
+     "type": "b",
+     "spec": "both %s and %s are true",
+     "code": "((%1$s) != 0 && (%2$s) != 0)"
+    },
+    {
+     "name": "qckOr",
+     "type": "b",
+     "spec": "either %s or %s is true",
+     "code": "((%1$s) != 0 || (%2$s) != 0)"
+    },
+    {
+     "name": "qckNot",
+     "type": "b",
+     "spec": "not %s",
+     "code": "((%1$s) == 0)"
+    },
+    {
+     "name": "qckAdd",
+     "type": "d",
+     "spec": "%s plus %s",
+     "code": "(%1$s) + (%2$s)"
+    },
+    {
+     "name": "qckSub",
+     "type": "d",
+     "spec": "%s minus %s",
+     "code": "(%1$s) - (%2$s)"
+    },
+    {
+     "name": "qckMul",
+     "type": "d",
+     "spec": "%s times %s",
+     "code": "(%1$s) * (%2$s)"
+    },
+    {
+     "name": "qckDiv",
+     "type": "d",
+     "spec": "%s divided by %s",
+     "code": "((%2$s) == 0 ? 0 : (%1$s) / (%2$s))"
+    },
+    {
+     "name": "qckMod",
+     "type": "d",
+     "spec": "remainder of %s divided by %s",
+     "code": "(%1$s) % (%2$s)"
+    },
+    {
+     "name": "qckRandom",
+     "type": "d",
+     "spec": "random number between %s and %s",
+     "code": "pro.sketchware.cloud.BlockKit.randomInt(%1$s, %2$s)"
+    },
+    {
+     "name": "qckConcat",
+     "type": "s",
+     "spec": "join text %s and %s",
+     "code": "String.valueOf(%1$s) + String.valueOf(%2$s)"
+    },
+    {
+     "name": "qckIsBlank",
+     "type": "b",
+     "spec": "text %s is blank",
+     "code": "((%1$s) == null || (%1$s).trim().isEmpty())"
+    },
+    {
+     "name": "qckTrim",
+     "type": "s",
+     "spec": "trimmed text %s",
+     "code": "(%1$s).trim()"
+    },
+    {
+     "name": "qckLength",
+     "type": "d",
+     "spec": "length of text %s",
+     "code": "(%1$s).length()"
+    },
+    {
+     "name": "qckWait",
+     "type": "c",
+     "spec": "wait %s ms then",
+     "code": "new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(new Runnable() {\n@Override\npublic void run() {\n%2$s\n}\n}, (long) (%1$s));"
+    },
+    {
+     "name": "qckToast",
+     "type": " ",
+     "spec": "show toast %s",
+     "code": "android.widget.Toast.makeText(getApplicationContext(), %1$s, 0).show();"
+    },
+    {
+     "name": "qckLog",
+     "type": " ",
+     "spec": "log %s",
+     "code": "android.util.Log.d(\"app\", String.valueOf(%1$s));"
+    },
+    {
+     "name": "qckOpenUrl",
+     "type": " ",
+     "spec": "open url %s",
+     "code": "startActivity(new android.content.Intent(\"android.intent.action.VIEW\", android.net.Uri.parse(%1$s)));"
+    },
+    {
+     "name": "qckShare",
+     "type": " ",
+     "spec": "share text %s",
+     "code": "android.content.Intent __qs = new android.content.Intent(\"android.intent.action.SEND\"); __qs.setType(\"text/plain\"); __qs.putExtra(\"android.intent.extra.TEXT\", %1$s); startActivity(android.content.Intent.createChooser(__qs, \"Share\"));"
+    },
+    {
+     "name": "qckCopy",
+     "type": " ",
+     "spec": "copy text %s",
+     "code": "pro.sketchware.cloud.BlockKit.clipboardSet(getApplicationContext(), %1$s);"
+    },
+    {
+     "name": "qckPaste",
+     "type": "s",
+     "spec": "paste from clipboard",
+     "code": "pro.sketchware.cloud.BlockKit.clipboardGet(getApplicationContext())"
+    },
+    {
+     "name": "qckIsNumber",
+     "type": "b",
+     "spec": "text %s is a number",
+     "code": "pro.sketchware.cloud.BlockKit.isNumber(%1$s)"
+    },
+    {
+     "name": "qckToNumber",
+     "type": "d",
+     "spec": "number from text %s",
+     "code": "pro.sketchware.cloud.BlockKit.parseDoubleSafe(%1$s, 0)"
+    },
+    {
+     "name": "qckToText",
+     "type": "s",
+     "spec": "text from value %s",
+     "code": "String.valueOf(%1$s)"
+    },
+    {
+     "name": "qckListAdd",
+     "type": " ",
+     "spec": "add %s to list %s",
+     "code": "%2$s.add(%1$s);"
+    },
+    {
+     "name": "qckListClear",
+     "type": " ",
+     "spec": "clear list %s",
+     "code": "%1$s.clear();"
+    },
+    {
+     "name": "qckListSize",
+     "type": "d",
+     "spec": "size of list %s",
+     "code": "%1$s.size()"
+    },
+    {
+     "name": "qckJsonGet",
+     "type": "s",
+     "spec": "json value %s from %s",
+     "code": "pro.sketchware.cloud.BlockKit.jsonAt(%2$s, %1$s)"
+    },
+    {
+     "name": "qckJsonSet",
+     "type": "s",
+     "spec": "json %s with %s set to %s",
+     "code": "pro.sketchware.cloud.BlockKit.jsonSet(%1$s, %2$s, %3$s)"
+    },
+    {
+     "name": "qckUpper",
+     "type": "s",
+     "spec": "uppercase text %s",
+     "code": "(%1$s).toUpperCase()"
+    },
+    {
+     "name": "qckLower",
+     "type": "s",
+     "spec": "lowercase text %s",
+     "code": "(%1$s).toLowerCase()"
+    }
+   ]
+  }
+ ]
+}

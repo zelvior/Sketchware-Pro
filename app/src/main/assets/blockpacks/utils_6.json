@@ -1,0 +1,532 @@
+{
+ "palettes": [
+  {
+   "name": "Text Formatting",
+   "color": "#F06292",
+   "blocks": [
+    {
+     "name": "tfNumberWithCommas",
+     "type": "s",
+     "spec": "number %s with thousand separators",
+     "code": "pro.sketchware.cloud.BlockKit.formatThousands(%1$s)"
+    },
+    {
+     "name": "tfCurrency",
+     "type": "s",
+     "spec": "format %s as currency %s",
+     "code": "pro.sketchware.cloud.BlockKit.formatCurrency(%1$s, %2$s)"
+    },
+    {
+     "name": "tfFileSize",
+     "type": "s",
+     "spec": "format %s bytes as file size",
+     "code": "pro.sketchware.cloud.BlockKit.formatFileSize(%1$s)"
+    },
+    {
+     "name": "tfPercent",
+     "type": "s",
+     "spec": "format %s as percent",
+     "code": "pro.sketchware.cloud.BlockKit.formatPercent(%1$s)"
+    },
+    {
+     "name": "tfFixed",
+     "type": "s",
+     "spec": "format %s with %s decimal places",
+     "code": "pro.sketchware.cloud.BlockKit.formatNumber(%1$s, %2$s)"
+    },
+    {
+     "name": "tfPadNumber",
+     "type": "s",
+     "spec": "pad number %s to %s digits with zeros",
+     "code": "pro.sketchware.cloud.BlockKit.padStart(String.valueOf((long) (%1$s)), %2$s, \"0\")"
+    },
+    {
+     "name": "tfTimeAgo",
+     "type": "s",
+     "spec": "relative time text for timestamp %s",
+     "code": "pro.sketchware.cloud.BlockKit.timeAgo(%1$s)"
+    },
+    {
+     "name": "tfDuration",
+     "type": "s",
+     "spec": "format %s milliseconds as duration text",
+     "code": "pro.sketchware.cloud.BlockKit.formatDuration(%1$s)"
+    },
+    {
+     "name": "tfPluralize",
+     "type": "s",
+     "spec": "pluralize %s with count %s",
+     "code": "pro.sketchware.cloud.BlockKit.pluralize(%1$s, %2$s)"
+    },
+    {
+     "name": "tfMaskEmail",
+     "type": "s",
+     "spec": "mask email %s",
+     "code": "pro.sketchware.cloud.BlockKit.maskEmail(%1$s)"
+    },
+    {
+     "name": "tfMaskPhone",
+     "type": "s",
+     "spec": "mask phone %s",
+     "code": "pro.sketchware.cloud.BlockKit.maskPhone(%1$s)"
+    },
+    {
+     "name": "tfMaskCard",
+     "type": "s",
+     "spec": "mask card number %s",
+     "code": "pro.sketchware.cloud.BlockKit.maskCard(%1$s)"
+    },
+    {
+     "name": "tfSlug",
+     "type": "s",
+     "spec": "slugify text %s",
+     "code": "pro.sketchware.cloud.BlockKit.slugify(%1$s)"
+    },
+    {
+     "name": "tfWordWrap",
+     "type": "s",
+     "spec": "wrap text %s at %s characters",
+     "code": "pro.sketchware.cloud.BlockKit.wordWrap(%1$s, %2$s)"
+    },
+    {
+     "name": "tfHighlight",
+     "type": "s",
+     "spec": "wrap text %s in quotes",
+     "code": "\"\\\"\" + %1$s + \"\\\"\""
+    },
+    {
+     "name": "tfFirstWords",
+     "type": "s",
+     "spec": "first %s words of text %s",
+     "code": "pro.sketchware.cloud.BlockKit.firstWords(%2$s, %1$s)"
+    },
+    {
+     "name": "tfSentenceCase",
+     "type": "s",
+     "spec": "sentence case text %s",
+     "code": "pro.sketchware.cloud.BlockKit.sentenceCase(%1$s)"
+    },
+    {
+     "name": "tfSwapWords",
+     "type": "s",
+     "spec": "swap first and last word of text %s",
+     "code": "(%1$s).contains(\" \") ? (%1$s).substring((%1$s).lastIndexOf(\" \") + 1) + \" \" + (%1$s).substring((%1$s).indexOf(\" \") + 1, (%1$s).lastIndexOf(\" \")) + \" \" + (%1$s).substring(0, (%1$s).indexOf(\" \")) : (%1$s)"
+    },
+    {
+     "name": "tfChars",
+     "type": "s",
+     "spec": "distinct characters of text %s",
+     "code": "pro.sketchware.cloud.BlockKit.distinctChars(%1$s)"
+    },
+    {
+     "name": "tfIsNumeric",
+     "type": "b",
+     "spec": "text %s is numeric",
+     "code": "pro.sketchware.cloud.BlockKit.isNumber(%1$s)"
+    }
+   ]
+  },
+  {
+   "name": "Financial & Business",
+   "color": "#66BB6A",
+   "blocks": [
+    {
+     "name": "finPercentOf",
+     "type": "d",
+     "spec": "%s percent of %s",
+     "code": "(%1$s / 100.0) * (%2$s)"
+    },
+    {
+     "name": "finDiscount",
+     "type": "d",
+     "spec": "price %s with discount %s percent",
+     "code": "(%1$s) * (100 - (%2$s)) / 100.0"
+    },
+    {
+     "name": "finTax",
+     "type": "d",
+     "spec": "price %s plus tax %s percent",
+     "code": "(%1$s) * (100 + (%2$s)) / 100.0"
+    },
+    {
+     "name": "finSplit",
+     "type": "d",
+     "spec": "split %s among %s people",
+     "code": "(%1$s) / (%2$s)"
+    },
+    {
+     "name": "finTip",
+     "type": "d",
+     "spec": "tip for %s at %s percent",
+     "code": "(%1$s) * (%2$s) / 100.0"
+    },
+    {
+     "name": "finInterestSimple",
+     "type": "d",
+     "spec": "simple interest principal %s rate %s percent years %s",
+     "code": "(%1$s) * (%2$s) * (%3$s) / 100.0"
+    },
+    {
+     "name": "finInterestCompound",
+     "type": "d",
+     "spec": "compound amount principal %s rate %s percent years %s",
+     "code": "(%1$s) * Math.pow(1 + (%2$s) / 100.0, (%3$s))"
+    },
+    {
+     "name": "finEmi",
+     "type": "d",
+     "spec": "EMI for loan %s rate %s percent annual months %s",
+     "code": "pro.sketchware.cloud.BlockKit.emi(%1$s, %2$s, %3$s)"
+    },
+    {
+     "name": "finProfitMargin",
+     "type": "d",
+     "spec": "profit margin cost %s price %s",
+     "code": "((%2$s) - (%1$s)) * 100.0 / (%2$s)"
+    },
+    {
+     "name": "finMarkup",
+     "type": "d",
+     "spec": "markup on cost %s to price %s",
+     "code": "((%2$s) - (%1$s)) * 100.0 / (%1$s)"
+    },
+    {
+     "name": "finBreakEven",
+     "type": "d",
+     "spec": "break even units fixed cost %s unit price %s unit cost %s",
+     "code": "((%2$s) - (%3$s)) == 0 ? 0 : (%1$s) / ((%2$s) - (%3$s))"
+    },
+    {
+     "name": "finCurrencyRound",
+     "type": "d",
+     "spec": "round %s to 2 decimals for currency",
+     "code": "pro.sketchware.cloud.BlockKit.roundTo(%1$s, 2)"
+    },
+    {
+     "name": "finInstallments",
+     "type": "d",
+     "spec": "installment amount %s over %s months",
+     "code": "(%1$s) / (%2$s)"
+    },
+    {
+     "name": "finDepreciationSl",
+     "type": "d",
+     "spec": "straight line depreciation value %s salvage %s years %s",
+     "code": "((%1$s) - (%2$s)) / (%3$s)"
+    },
+    {
+     "name": "finVat",
+     "type": "d",
+     "spec": "VAT amount of %s at %s percent",
+     "code": "(%1$s) * (%2$s) / (100 + (%2$s))"
+    }
+   ]
+  },
+  {
+   "name": "Geometry & Shapes",
+   "color": "#26A69A",
+   "blocks": [
+    {
+     "name": "geoCircleArea",
+     "type": "d",
+     "spec": "area of circle radius %s",
+     "code": "Math.PI * (%1$s) * (%1$s)"
+    },
+    {
+     "name": "geoCirclePerimeter",
+     "type": "d",
+     "spec": "perimeter of circle radius %s",
+     "code": "2 * Math.PI * (%1$s)"
+    },
+    {
+     "name": "geoRectArea",
+     "type": "d",
+     "spec": "area of rectangle %s by %s",
+     "code": "(%1$s) * (%2$s)"
+    },
+    {
+     "name": "geoRectPerimeter",
+     "type": "d",
+     "spec": "perimeter of rectangle %s by %s",
+     "code": "2 * ((%1$s) + (%2$s))"
+    },
+    {
+     "name": "geoTriangleArea",
+     "type": "d",
+     "spec": "area of triangle base %s height %s",
+     "code": "0.5 * (%1$s) * (%2$s)"
+    },
+    {
+     "name": "geoHypotenuse",
+     "type": "d",
+     "spec": "hypotenuse of sides %s and %s",
+     "code": "Math.hypot(%1$s, %2$s)"
+    },
+    {
+     "name": "geoSphereVolume",
+     "type": "d",
+     "spec": "volume of sphere radius %s",
+     "code": "4.0 / 3.0 * Math.PI * Math.pow(%1$s, 3)"
+    },
+    {
+     "name": "geoCylinderVolume",
+     "type": "d",
+     "spec": "volume of cylinder radius %s height %s",
+     "code": "Math.PI * (%1$s) * (%1$s) * (%2$s)"
+    },
+    {
+     "name": "geoDistance2d",
+     "type": "d",
+     "spec": "distance between points (%s,%s) and (%s,%s)",
+     "code": "Math.hypot((%3$s) - (%1$s), (%4$s) - (%2$s))"
+    },
+    {
+     "name": "geoAngle",
+     "type": "d",
+     "spec": "angle in degrees between points (%s,%s) and (%s,%s)",
+     "code": "Math.toDegrees(Math.atan2((%4$s) - (%2$s), (%3$s) - (%1$s)))"
+    },
+    {
+     "name": "geoIsTriangle",
+     "type": "b",
+     "spec": "sides %s %s %s can form a triangle",
+     "code": "((%1$s) + (%2$s) > (%3$s) && (%1$s) + (%3$s) > (%2$s) && (%2$s) + (%3$s) > (%1$s))"
+    },
+    {
+     "name": "geoBoundingBox",
+     "type": "s",
+     "spec": "bounding box text of points list %s",
+     "code": "pro.sketchware.cloud.BlockKit.boundingBox(%1$s)"
+    }
+   ]
+  },
+  {
+   "name": "Dev & Debug",
+   "color": "#78909C",
+   "blocks": [
+    {
+     "name": "devLog",
+     "type": " ",
+     "spec": "log %s with tag %s",
+     "code": "android.util.Log.d(%2$s, String.valueOf(%1$s));"
+    },
+    {
+     "name": "devLogError",
+     "type": " ",
+     "spec": "log error %s with tag %s",
+     "code": "android.util.Log.e(%2$s, String.valueOf(%1$s));"
+    },
+    {
+     "name": "devToastDebug",
+     "type": " ",
+     "spec": "debug toast %s",
+     "code": "android.widget.Toast.makeText(getApplicationContext(), \"DEBUG: \" + %1$s, 0).show();"
+    },
+    {
+     "name": "devStackTrace",
+     "type": "s",
+     "spec": "current stack trace as text",
+     "code": "pro.sketchware.cloud.BlockKit.stringifyError(new Throwable())"
+    },
+    {
+     "name": "devAppVersion",
+     "type": "s",
+     "spec": "app version name",
+     "code": "pro.sketchware.cloud.BlockKit.appVersion(getApplicationContext())"
+    },
+    {
+     "name": "devPackageName",
+     "type": "s",
+     "spec": "app package name",
+     "code": "getPackageName()"
+    },
+    {
+     "name": "devScreenName",
+     "type": "s",
+     "spec": "current activity class name",
+     "code": "getClass().getSimpleName()"
+    },
+    {
+     "name": "devMeasureMs",
+     "type": "c",
+     "spec": "measure execution time then",
+     "code": "final long __t0 = System.currentTimeMillis();\n%1$s\nandroid.util.Log.d(\"timing\", \"took \" + (System.currentTimeMillis() - __t0) + \"ms\");"
+    },
+    {
+     "name": "devAssert",
+     "type": " ",
+     "spec": "assert %s is true with message %s",
+     "code": "if ((%1$s) == 0) { android.util.Log.e(\"assert\", %2$s); }"
+    },
+    {
+     "name": "devClassExists",
+     "type": "b",
+     "spec": "class %s exists",
+     "code": "pro.sketchware.cloud.BlockKit.classExists(%1$s)"
+    },
+    {
+     "name": "devSharedPrefsDump",
+     "type": "s",
+     "spec": "dump all keys of prefs %s",
+     "code": "pro.sketchware.cloud.BlockKit.prefsDump(getApplicationContext(), %1$s)"
+    },
+    {
+     "name": "devIntentExtras",
+     "type": "s",
+     "spec": "intent extra %s of current activity",
+     "code": "getIntent().hasExtra(%1$s) ? String.valueOf(getIntent().getStringExtra(%1$s)) : \"\""
+    }
+   ]
+  },
+  {
+   "name": "Sensors & Hardware",
+   "color": "#8D6E63",
+   "blocks": [
+    {
+     "name": "senHasSensor",
+     "type": "b",
+     "spec": "device has sensor type %s",
+     "code": "pro.sketchware.cloud.BlockKit.hasSensor(getApplicationContext(), %1$s)"
+    },
+    {
+     "name": "senIsLight",
+     "type": "d",
+     "spec": "ambient light sensor value",
+     "code": "pro.sketchware.cloud.BlockKit.lastSensorValue(getApplicationContext(), 5)"
+    },
+    {
+     "name": "senIsProximity",
+     "type": "d",
+     "spec": "proximity sensor value",
+     "code": "pro.sketchware.cloud.BlockKit.lastSensorValue(getApplicationContext(), 8)"
+    },
+    {
+     "name": "senBatteryLevel",
+     "type": "d",
+     "spec": "battery level percent",
+     "code": "pro.sketchware.cloud.BlockKit.batteryLevel(getApplicationContext())"
+    },
+    {
+     "name": "senIsCharging",
+     "type": "b",
+     "spec": "device is charging",
+     "code": "pro.sketchware.cloud.BlockKit.isCharging(getApplicationContext())"
+    },
+    {
+     "name": "senIsFlash",
+     "type": "b",
+     "spec": "device has flashlight",
+     "code": "pro.sketchware.cloud.BlockKit.hasFlash(getApplicationContext())"
+    },
+    {
+     "name": "senFlashOn",
+     "type": " ",
+     "spec": "turn flashlight on",
+     "code": "pro.sketchware.cloud.BlockKit.flashOn(getApplicationContext());"
+    },
+    {
+     "name": "senFlashOff",
+     "type": " ",
+     "spec": "turn flashlight off",
+     "code": "pro.sketchware.cloud.BlockKit.flashOff(getApplicationContext());"
+    },
+    {
+     "name": "senOrientation",
+     "type": "s",
+     "spec": "screen orientation portrait or landscape",
+     "code": "(getApplicationContext().getResources().getConfiguration().orientation == 1 ? \"portrait\" : \"landscape\")"
+    },
+    {
+     "name": "senIsAirplane",
+     "type": "b",
+     "spec": "airplane mode is on",
+     "code": "(android.provider.Settings.Global.getInt(getApplicationContext().getContentResolver(), \"airplane_mode_on\", 0) != 0)"
+    }
+   ]
+  },
+  {
+   "name": "Connectivity & Network",
+   "color": "#42A5F5",
+   "blocks": [
+    {
+     "name": "netIsConnected",
+     "type": "b",
+     "spec": "device is connected to network",
+     "code": "pro.sketchware.cloud.BlockKit.isNetworkAvailable(getApplicationContext())"
+    },
+    {
+     "name": "netIsWifi",
+     "type": "b",
+     "spec": "device is on wifi",
+     "code": "pro.sketchware.cloud.BlockKit.isWifi(getApplicationContext())"
+    },
+    {
+     "name": "netIsMobile",
+     "type": "b",
+     "spec": "device is on mobile data",
+     "code": "pro.sketchware.cloud.BlockKit.isMobileData(getApplicationContext())"
+    },
+    {
+     "name": "netType",
+     "type": "s",
+     "spec": "network type",
+     "code": "pro.sketchware.cloud.BlockKit.networkType(getApplicationContext())"
+    },
+    {
+     "name": "netIsVpn",
+     "type": "b",
+     "spec": "vpn is active",
+     "code": "pro.sketchware.cloud.BlockKit.isVpnActive()"
+    },
+    {
+     "name": "netIpAddress",
+     "type": "s",
+     "spec": "device ip address",
+     "code": "pro.sketchware.cloud.BlockKit.deviceIp()"
+    },
+    {
+     "name": "netMacAddress",
+     "type": "s",
+     "spec": "device wifi mac or unknown",
+     "code": "pro.sketchware.cloud.BlockKit.macAddress(getApplicationContext())"
+    },
+    {
+     "name": "netIsReachable",
+     "type": "b",
+     "spec": "host %s is reachable",
+     "code": "pro.sketchware.cloud.BlockKit.hostReachable(%1$s)"
+    },
+    {
+     "name": "netPing",
+     "type": "d",
+     "spec": "ping time to host %s in ms",
+     "code": "pro.sketchware.cloud.BlockKit.pingMs(%1$s)"
+    },
+    {
+     "name": "netSignalStrength",
+     "type": "d",
+     "spec": "network signal strength percent",
+     "code": "pro.sketchware.cloud.BlockKit.signalStrength(getApplicationContext())"
+    },
+    {
+     "name": "netDataUsage",
+     "type": "s",
+     "spec": "total network bytes since boot",
+     "code": "pro.sketchware.cloud.BlockKit.totalTrafficBytes()"
+    },
+    {
+     "name": "netOpenWifi",
+     "type": " ",
+     "spec": "open wifi settings",
+     "code": "startActivity(new android.content.Intent(\"android.settings.WIFI_SETTINGS\"));"
+    },
+    {
+     "name": "netOpenDataUsage",
+     "type": " ",
+     "spec": "open data usage settings",
+     "code": "startActivity(new android.content.Intent(\"android.settings.DATA_USAGE_SETTINGS\"));"
+    }
+   ]
+  }
+ ]
+}

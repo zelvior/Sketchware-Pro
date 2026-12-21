@@ -1,0 +1,404 @@
+{
+ "palettes": [
+  {
+   "name": "Twilio SMS & Calls",
+   "color": "#F22F46",
+   "blocks": [
+    {
+     "type": "h",
+     "spec": "Messaging"
+    },
+    {
+     "name": "twilioSendSms",
+     "type": " ",
+     "spec": "twilio send sms to %s from %s body %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"twilio\", \"POST\", \"/Messages.json\", pro.sketchware.cloud.BlockKit.jsonOf(\"To\", %1$s, \"From\", %2$s, \"Body\", %3$s), %4$s);"
+    },
+    {
+     "name": "twilioSendSmsThen",
+     "type": "c",
+     "spec": "twilio send sms to %s from %s body %s tag %s then",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"twilio\", \"POST\", \"/Messages.json\", pro.sketchware.cloud.BlockKit.jsonOf(\"To\", %1$s, \"From\", %2$s, \"Body\", %3$s), %4$s, new pro.sketchware.cloud.CloudConnectors.Callback() {\n@Override\npublic void done(String _tag, int _status, boolean _ok, String _body, String _error) {\n%5$s\n}\n});"
+    },
+    {
+     "name": "twilioSendWhatsApp",
+     "type": " ",
+     "spec": "twilio send whatsapp to %s from %s body %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"twilio\", \"POST\", \"/Messages.json\", pro.sketchware.cloud.BlockKit.jsonOf(\"To\", \"whatsapp:\" + %1$s, \"From\", \"whatsapp:\" + %2$s, \"Body\", %3$s), %4$s);"
+    },
+    {
+     "name": "twilioSendMms",
+     "type": " ",
+     "spec": "twilio send mms to %s from %s body %s media url %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"twilio\", \"POST\", \"/Messages.json\", pro.sketchware.cloud.BlockKit.jsonOf(\"To\", %1$s, \"From\", %2$s, \"Body\", %3$s, \"MediaUrl\", %4$s), %5$s);"
+    },
+    {
+     "name": "twilioGetMessage",
+     "type": " ",
+     "spec": "twilio get message %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"twilio\", \"GET\", \"/Messages/\" + %1$s + \".json\", null, %2$s);"
+    },
+    {
+     "name": "twilioListMessages",
+     "type": " ",
+     "spec": "twilio list messages to %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"twilio\", \"GET\", \"/Messages.json?To=\" + %1$s, null, %2$s);"
+    },
+    {
+     "type": "h",
+     "spec": "Voice Calls"
+    },
+    {
+     "name": "twilioCall",
+     "type": " ",
+     "spec": "twilio call to %s from %s twiml url %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"twilio\", \"POST\", \"/Calls.json\", pro.sketchware.cloud.BlockKit.jsonOf(\"To\", %1$s, \"From\", %2$s, \"Url\", %3$s), %4$s);"
+    },
+    {
+     "name": "twilioGetCall",
+     "type": " ",
+     "spec": "twilio get call %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"twilio\", \"GET\", \"/Calls/\" + %1$s + \".json\", null, %2$s);"
+    },
+    {
+     "name": "twilioListRecordings",
+     "type": " ",
+     "spec": "twilio list recordings tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"twilio\", \"GET\", \"/Recordings.json\", null, %1$s);"
+    }
+   ]
+  },
+  {
+   "name": "Email Sending",
+   "color": "#B22222",
+   "blocks": [
+    {
+     "type": "h",
+     "spec": "SendGrid"
+    },
+    {
+     "name": "sendgridSendEmail",
+     "type": " ",
+     "spec": "sendgrid send email to %s from %s subject %s text %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"sendgrid\", \"POST\", \"/mail/send\", pro.sketchware.cloud.BlockKit.jsonOf(\"personalizations\", pro.sketchware.cloud.BlockKit.jsonArrayOf(pro.sketchware.cloud.BlockKit.jsonOf(\"to\", pro.sketchware.cloud.BlockKit.jsonArrayOf(pro.sketchware.cloud.BlockKit.jsonOf(\"email\", %1$s)))), \"from\", pro.sketchware.cloud.BlockKit.jsonOf(\"email\", %2$s), \"subject\", %3$s, \"content\", pro.sketchware.cloud.BlockKit.jsonArrayOf(pro.sketchware.cloud.BlockKit.jsonOf(\"type\", \"text/plain\", \"value\", %4$s))), %5$s);"
+    },
+    {
+     "name": "sendgridSendHtml",
+     "type": " ",
+     "spec": "sendgrid send html email to %s from %s subject %s html %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"sendgrid\", \"POST\", \"/mail/send\", pro.sketchware.cloud.BlockKit.jsonOf(\"personalizations\", pro.sketchware.cloud.BlockKit.jsonArrayOf(pro.sketchware.cloud.BlockKit.jsonOf(\"to\", pro.sketchware.cloud.BlockKit.jsonArrayOf(pro.sketchware.cloud.BlockKit.jsonOf(\"email\", %1$s)))), \"from\", pro.sketchware.cloud.BlockKit.jsonOf(\"email\", %2$s), \"subject\", %3$s, \"content\", pro.sketchware.cloud.BlockKit.jsonArrayOf(pro.sketchware.cloud.BlockKit.jsonOf(\"type\", \"text/html\", \"value\", %4$s))), %5$s);"
+    },
+    {
+     "type": "h",
+     "spec": "Resend"
+    },
+    {
+     "name": "resendSendEmail",
+     "type": " ",
+     "spec": "resend send email to %s from %s subject %s text %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"resend\", \"POST\", \"/emails\", pro.sketchware.cloud.BlockKit.jsonOf(\"to\", %1$s, \"from\", %2$s, \"subject\", %3$s, \"text\", %4$s), %5$s);"
+    },
+    {
+     "name": "resendSendHtml",
+     "type": " ",
+     "spec": "resend send html email to %s from %s subject %s html %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"resend\", \"POST\", \"/emails\", pro.sketchware.cloud.BlockKit.jsonOf(\"to\", %1$s, \"from\", %2$s, \"subject\", %3$s, \"html\", %4$s), %5$s);"
+    },
+    {
+     "name": "resendGetEmail",
+     "type": " ",
+     "spec": "resend get email %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"resend\", \"GET\", \"/emails/\" + %1$s, null, %2$s);"
+    },
+    {
+     "type": "h",
+     "spec": "Brevo"
+    },
+    {
+     "name": "brevoSendEmail",
+     "type": " ",
+     "spec": "brevo send email to %s from %s subject %s text %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"brevo\", \"POST\", \"/smtp/email\", pro.sketchware.cloud.BlockKit.jsonOf(\"to\", pro.sketchware.cloud.BlockKit.jsonArrayOf(pro.sketchware.cloud.BlockKit.jsonOf(\"email\", %1$s)), \"sender\", pro.sketchware.cloud.BlockKit.jsonOf(\"email\", %2$s), \"subject\", %3$s, \"textContent\", %4$s), %5$s);"
+    },
+    {
+     "name": "brevoSendSms",
+     "type": " ",
+     "spec": "brevo send sms to %s sender %s text %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"brevo\", \"POST\", \"/transactionalSMS/sms\", pro.sketchware.cloud.BlockKit.jsonOf(\"recipient\", %1$s, \"sender\", %2$s, \"content\", %3$s), %4$s);"
+    },
+    {
+     "type": "h",
+     "spec": "Mailgun (form-encoded)"
+    },
+    {
+     "name": "mailgunSendEmail",
+     "type": " ",
+     "spec": "mailgun send email to %s from %s subject %s text %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.callWithHeaders(\"mailgun\", \"POST\", \"/messages\", pro.sketchware.cloud.BlockKit.buildQuery(pro.sketchware.cloud.BlockKit.stringListOf(\"to\", \"from\", \"subject\", \"text\"), pro.sketchware.cloud.BlockKit.stringListOf(%1$s, %2$s, %3$s, %4$s)), pro.sketchware.cloud.BlockKit.jsonOf(\"Content-Type\", \"application/x-www-form-urlencoded\"), %5$s);"
+    },
+    {
+     "name": "mailgunSendHtml",
+     "type": " ",
+     "spec": "mailgun send html email to %s from %s subject %s html %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.callWithHeaders(\"mailgun\", \"POST\", \"/messages\", pro.sketchware.cloud.BlockKit.buildQuery(pro.sketchware.cloud.BlockKit.stringListOf(\"to\", \"from\", \"subject\", \"html\"), pro.sketchware.cloud.BlockKit.stringListOf(%1$s, %2$s, %3$s, %4$s)), pro.sketchware.cloud.BlockKit.jsonOf(\"Content-Type\", \"application/x-www-form-urlencoded\"), %5$s);"
+    },
+    {
+     "name": "mailgunValidateEmail",
+     "type": " ",
+     "spec": "mailgun validate email %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"mailgun\", \"GET\", \"/public/emails?address=\" + %1$s, null, %2$s);"
+    }
+   ]
+  },
+  {
+   "name": "OpenAI & AI",
+   "color": "#10A37F",
+   "blocks": [
+    {
+     "type": "h",
+     "spec": "Chat"
+    },
+    {
+     "name": "openaiChat",
+     "type": " ",
+     "spec": "openai chat model %s user message %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"openai\", \"POST\", \"/chat/completions\", pro.sketchware.cloud.BlockKit.jsonOf(\"model\", %1$s, \"messages\", pro.sketchware.cloud.BlockKit.jsonArrayOf(pro.sketchware.cloud.BlockKit.jsonOf(\"role\", \"user\", \"content\", %2$s))), %3$s);"
+    },
+    {
+     "name": "openaiChatThen",
+     "type": "c",
+     "spec": "openai chat model %s user message %s tag %s then",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"openai\", \"POST\", \"/chat/completions\", pro.sketchware.cloud.BlockKit.jsonOf(\"model\", %1$s, \"messages\", pro.sketchware.cloud.BlockKit.jsonArrayOf(pro.sketchware.cloud.BlockKit.jsonOf(\"role\", \"user\", \"content\", %2$s))), %3$s, new pro.sketchware.cloud.CloudConnectors.Callback() {\n@Override\npublic void done(String _tag, int _status, boolean _ok, String _body, String _error) {\n%4$s\n}\n});"
+    },
+    {
+     "name": "openaiChatSystem",
+     "type": " ",
+     "spec": "openai chat model %s system %s user %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"openai\", \"POST\", \"/chat/completions\", pro.sketchware.cloud.BlockKit.jsonOf(\"model\", %1$s, \"messages\", pro.sketchware.cloud.BlockKit.jsonArrayOf(pro.sketchware.cloud.BlockKit.jsonOf(\"role\", \"system\", \"content\", %2$s), pro.sketchware.cloud.BlockKit.jsonOf(\"role\", \"user\", \"content\", %3$s))), %4$s);"
+    },
+    {
+     "name": "openaiChatWithHistory",
+     "type": " ",
+     "spec": "openai chat model %s messages json %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"openai\", \"POST\", \"/chat/completions\", pro.sketchware.cloud.BlockKit.jsonOf(\"model\", %1$s, \"messages\", %2$s), %3$s);"
+    },
+    {
+     "type": "h",
+     "spec": "Images & Audio"
+    },
+    {
+     "name": "openaiGenerateImage",
+     "type": " ",
+     "spec": "openai generate image prompt %s size %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"openai\", \"POST\", \"/images/generations\", pro.sketchware.cloud.BlockKit.jsonOf(\"prompt\", %1$s, \"size\", %2$s), %3$s);"
+    },
+    {
+     "name": "openaiCreateEmbedding",
+     "type": " ",
+     "spec": "openai embedding model %s text %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"openai\", \"POST\", \"/embeddings\", pro.sketchware.cloud.BlockKit.jsonOf(\"model\", %1$s, \"input\", %2$s), %3$s);"
+    },
+    {
+     "name": "openaiModerate",
+     "type": " ",
+     "spec": "openai moderate text %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"openai\", \"POST\", \"/moderations\", pro.sketchware.cloud.BlockKit.jsonOf(\"input\", %1$s), %2$s);"
+    },
+    {
+     "type": "h",
+     "spec": "Models"
+    },
+    {
+     "name": "openaiListModels",
+     "type": " ",
+     "spec": "openai list models tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"openai\", \"GET\", \"/models\", null, %1$s);"
+    },
+    {
+     "name": "openaiGetModel",
+     "type": " ",
+     "spec": "openai get model %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"openai\", \"GET\", \"/models/\" + %1$s, null, %2$s);"
+    }
+   ]
+  },
+  {
+   "name": "Sentry Errors",
+   "color": "#362D59",
+   "blocks": [
+    {
+     "type": "h",
+     "spec": "Issues"
+    },
+    {
+     "name": "sentryListIssues",
+     "type": " ",
+     "spec": "sentry list issues org %s project %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"sentry\", \"GET\", \"/projects/\" + %1$s + \"/\" + %2$s + \"/issues/\", null, %3$s);"
+    },
+    {
+     "name": "sentryGetIssue",
+     "type": " ",
+     "spec": "sentry get issue %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"sentry\", \"GET\", \"/issues/\" + %1$s + \"/\", null, %2$s);"
+    },
+    {
+     "name": "sentryResolveIssue",
+     "type": " ",
+     "spec": "sentry resolve issue %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"sentry\", \"PUT\", \"/issues/\" + %1$s + \"/\", pro.sketchware.cloud.BlockKit.jsonOf(\"status\", \"resolved\"), %2$s);"
+    },
+    {
+     "name": "sentryIgnoreIssue",
+     "type": " ",
+     "spec": "sentry ignore issue %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"sentry\", \"PUT\", \"/issues/\" + %1$s + \"/\", pro.sketchware.cloud.BlockKit.jsonOf(\"status\", \"ignored\"), %2$s);"
+    },
+    {
+     "type": "h",
+     "spec": "Events & Projects"
+    },
+    {
+     "name": "sentryStoreEvent",
+     "type": " ",
+     "spec": "sentry store event org %s project %s message %s level %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"sentry\", \"POST\", \"/projects/\" + %1$s + \"/\" + %2$s + \"/store/\", pro.sketchware.cloud.BlockKit.jsonOf(\"message\", %3$s, \"level\", %4$s, \"platform\", \"other\"), %5$s);"
+    },
+    {
+     "name": "sentryListProjects",
+     "type": " ",
+     "spec": "sentry list projects org %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"sentry\", \"GET\", \"/organizations/\" + %1$s + \"/projects/\", null, %2$s);"
+    },
+    {
+     "name": "sentryListEvents",
+     "type": " ",
+     "spec": "sentry list events org %s project %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"sentry\", \"GET\", \"/projects/\" + %1$s + \"/\" + %2$s + \"/events/\", null, %3$s);"
+    }
+   ]
+  },
+  {
+   "name": "Auth & Tokens",
+   "color": "#7B61FF",
+   "blocks": [
+    {
+     "type": "h",
+     "spec": "JWT"
+    },
+    {
+     "name": "jwtDecodeHeader",
+     "type": "s",
+     "spec": "jwt header of token %s",
+     "code": "pro.sketchware.cloud.BlockKit.jsonAt(pro.sketchware.cloud.BlockKit.base64Decode(pro.sketchware.cloud.BlockKit.jwtPart(%1$s, \"header\")), \"\")"
+    },
+    {
+     "name": "jwtDecodePayload",
+     "type": "s",
+     "spec": "jwt payload of token %s",
+     "code": "pro.sketchware.cloud.BlockKit.jsonAt(pro.sketchware.cloud.BlockKit.base64Decode(pro.sketchware.cloud.BlockKit.jwtPart(%1$s, \"payload\")), \"\")"
+    },
+    {
+     "name": "jwtGetClaim",
+     "type": "s",
+     "spec": "jwt claim %s of token %s",
+     "code": "pro.sketchware.cloud.BlockKit.jsonAt(pro.sketchware.cloud.BlockKit.base64Decode(pro.sketchware.cloud.BlockKit.jwtPart(%2$s, \"payload\")), %1$s)"
+    },
+    {
+     "name": "jwtIsExpired",
+     "type": "b",
+     "spec": "jwt token %s is expired",
+     "code": "pro.sketchware.cloud.BlockKit.jwtIsExpired(%1$s)"
+    },
+    {
+     "name": "jwtExpiresIn",
+     "type": "d",
+     "spec": "jwt token %s expires in seconds",
+     "code": "pro.sketchware.cloud.BlockKit.jwtExpiresIn(%1$s)"
+    },
+    {
+     "type": "h",
+     "spec": "Auth Headers"
+    },
+    {
+     "name": "authBearerHeader",
+     "type": "s",
+     "spec": "bearer auth header value for token %s",
+     "code": "\"Bearer \" + %1$s"
+    },
+    {
+     "name": "authBasicHeader",
+     "type": "s",
+     "spec": "basic auth header value user %s password %s",
+     "code": "\"Basic \" + pro.sketchware.cloud.BlockKit.base64Encode(%1$s + \":\" + %2$s)"
+    },
+    {
+     "name": "authApiKeyQuery",
+     "type": "s",
+     "spec": "url %s with api key param %s value %s",
+     "code": "%1$s + (%1$s.contains(\"?\") ? \"&\" : \"?\") + pro.sketchware.cloud.BlockKit.urlEncode(%2$s) + \"=\" + pro.sketchware.cloud.BlockKit.urlEncode(%3$s)"
+    },
+    {
+     "type": "h",
+     "spec": "OAuth Helpers"
+    },
+    {
+     "name": "authOauthExchange",
+     "type": " ",
+     "spec": "oauth exchange code %s at token url %s client id %s redirect %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.callUrl(\"\", \"POST\", %2$s, pro.sketchware.cloud.BlockKit.buildQuery(pro.sketchware.cloud.BlockKit.stringListOf(\"grant_type\", \"code\", \"code\", \"client_id\", \"redirect_uri\"), pro.sketchware.cloud.BlockKit.stringListOf(\"authorization_code\", %1$s, %3$s, %4$s)), pro.sketchware.cloud.BlockKit.jsonOf(\"Content-Type\", \"application/x-www-form-urlencoded\"), %5$s, null);"
+    },
+    {
+     "name": "authOauthRefresh",
+     "type": " ",
+     "spec": "oauth refresh token %s at token url %s client id %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.callUrl(\"\", \"POST\", %2$s, pro.sketchware.cloud.BlockKit.buildQuery(pro.sketchware.cloud.BlockKit.stringListOf(\"grant_type\", \"refresh_token\", \"refresh_token\", \"client_id\"), pro.sketchware.cloud.BlockKit.stringListOf(\"refresh_token\", %1$s, %3$s)), pro.sketchware.cloud.BlockKit.jsonOf(\"Content-Type\", \"application/x-www-form-urlencoded\"), %4$s, null);"
+    },
+    {
+     "type": "h",
+     "spec": "Token Storage"
+    },
+    {
+     "name": "authSaveToken",
+     "type": " ",
+     "spec": "save token %s value %s",
+     "code": "getSharedPreferences(\"blockkit_auth\", 0).edit().putString(%1$s, %2$s).apply();"
+    },
+    {
+     "name": "authLoadToken",
+     "type": "s",
+     "spec": "load token %s",
+     "code": "getSharedPreferences(\"blockkit_auth\", 0).getString(%1$s, \"\")"
+    },
+    {
+     "name": "authClearToken",
+     "type": " ",
+     "spec": "clear token %s",
+     "code": "getSharedPreferences(\"blockkit_auth\", 0).edit().remove(%1$s).apply();"
+    },
+    {
+     "type": "h",
+     "spec": "Signing"
+    },
+    {
+     "name": "authSignHmac",
+     "type": "s",
+     "spec": "hmac sha256 signature of %s with key %s",
+     "code": "pro.sketchware.cloud.BlockKit.hmacSha256(%2$s, %1$s)"
+    },
+    {
+     "name": "authNonce",
+     "type": "s",
+     "spec": "random nonce length %s",
+     "code": "pro.sketchware.cloud.BlockKit.randomString(%1$s, \"abcdef0123456789\")"
+    },
+    {
+     "name": "authTimestamp",
+     "type": "s",
+     "spec": "current unix timestamp",
+     "code": "String.valueOf(System.currentTimeMillis() / 1000)"
+    }
+   ]
+  }
+ ]
+}

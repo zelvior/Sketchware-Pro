@@ -1,0 +1,678 @@
+{
+ "palettes": [
+  {
+   "name": "Text & Strings",
+   "color": "#FF6F00",
+   "blocks": [
+    {
+     "type": "h",
+     "spec": "Case & Shape"
+    },
+    {
+     "name": "txtUpper",
+     "type": "s",
+     "spec": "text %s in upper case",
+     "code": "(%1$s).toUpperCase()"
+    },
+    {
+     "name": "txtLower",
+     "type": "s",
+     "spec": "text %s in lower case",
+     "code": "(%1$s).toLowerCase()"
+    },
+    {
+     "name": "txtCapitalize",
+     "type": "s",
+     "spec": "capitalize text %s",
+     "code": "pro.sketchware.cloud.BlockKit.capitalize(%1$s)"
+    },
+    {
+     "name": "txtTitle",
+     "type": "s",
+     "spec": "title case text %s",
+     "code": "pro.sketchware.cloud.BlockKit.titleCase(%1$s)"
+    },
+    {
+     "name": "txtSwapCase",
+     "type": "s",
+     "spec": "swap case of text %s",
+     "code": "pro.sketchware.cloud.BlockKit.swapCase(%1$s)"
+    },
+    {
+     "name": "txtCamel",
+     "type": "s",
+     "spec": "camel case text %s",
+     "code": "pro.sketchware.cloud.BlockKit.camelCase(%1$s)"
+    },
+    {
+     "name": "txtSnake",
+     "type": "s",
+     "spec": "snake case text %s",
+     "code": "pro.sketchware.cloud.BlockKit.snakeCase(%1$s)"
+    },
+    {
+     "name": "txtKebab",
+     "type": "s",
+     "spec": "kebab case text %s",
+     "code": "pro.sketchware.cloud.BlockKit.kebabCase(%1$s)"
+    },
+    {
+     "name": "txtReverse",
+     "type": "s",
+     "spec": "reverse text %s",
+     "code": "pro.sketchware.cloud.BlockKit.reverseText(%1$s)"
+    },
+    {
+     "type": "h",
+     "spec": "Inspect"
+    },
+    {
+     "name": "txtLength",
+     "type": "d",
+     "spec": "length of text %s",
+     "code": "(%1$s).length()"
+    },
+    {
+     "name": "txtIsEmpty",
+     "type": "b",
+     "spec": "text %s is empty",
+     "code": "(%1$s).isEmpty()"
+    },
+    {
+     "name": "txtContains",
+     "type": "b",
+     "spec": "text %s contains %s",
+     "code": "(%1$s).contains(%2$s)"
+    },
+    {
+     "name": "txtStartsWith",
+     "type": "b",
+     "spec": "text %s starts with %s",
+     "code": "(%1$s).startsWith(%2$s)"
+    },
+    {
+     "name": "txtEndsWith",
+     "type": "b",
+     "spec": "text %s ends with %s",
+     "code": "(%1$s).endsWith(%2$s)"
+    },
+    {
+     "name": "txtEquals",
+     "type": "b",
+     "spec": "text %s equals %s",
+     "code": "(%1$s).equals(%2$s)"
+    },
+    {
+     "name": "txtEqualsIgnoreCase",
+     "type": "b",
+     "spec": "text %s equals ignoring case %s",
+     "code": "(%1$s).equalsIgnoreCase(%2$s)"
+    },
+    {
+     "name": "txtIndexOf",
+     "type": "d",
+     "spec": "index of %s in text %s",
+     "code": "(%2$s).indexOf(%1$s)"
+    },
+    {
+     "name": "txtLastIndexOf",
+     "type": "d",
+     "spec": "last index of %s in text %s",
+     "code": "(%2$s).lastIndexOf(%1$s)"
+    },
+    {
+     "name": "txtCount",
+     "type": "d",
+     "spec": "count occurrences of %s in text %s",
+     "code": "pro.sketchware.cloud.BlockKit.countOccurrences(%2$s, %1$s)"
+    },
+    {
+     "name": "txtWordCount",
+     "type": "d",
+     "spec": "word count of text %s",
+     "code": "pro.sketchware.cloud.BlockKit.wordCount(%1$s)"
+    },
+    {
+     "name": "txtLineCount",
+     "type": "d",
+     "spec": "line count of text %s",
+     "code": "pro.sketchware.cloud.BlockKit.lineCount(%1$s)"
+    },
+    {
+     "name": "txtIsPalindrome",
+     "type": "b",
+     "spec": "text %s is a palindrome",
+     "code": "pro.sketchware.cloud.BlockKit.isPalindrome(%1$s)"
+    },
+    {
+     "type": "h",
+     "spec": "Extract & Transform"
+    },
+    {
+     "name": "txtSubstring",
+     "type": "s",
+     "spec": "substring of text %s from %s to %s",
+     "code": "pro.sketchware.cloud.BlockKit.substringSafe(%1$s, %2$s, %3$s)"
+    },
+    {
+     "name": "txtCharAt",
+     "type": "s",
+     "spec": "character at index %s of text %s",
+     "code": "pro.sketchware.cloud.BlockKit.charAtSafe(%2$s, %1$s)"
+    },
+    {
+     "name": "txtBefore",
+     "type": "s",
+     "spec": "text %s before first %s",
+     "code": "(%1$s).indexOf(%2$s) < 0 ? \"\" : (%1$s).substring(0, (%1$s).indexOf(%2$s))"
+    },
+    {
+     "name": "txtAfter",
+     "type": "s",
+     "spec": "text %s after first %s",
+     "code": "(%1$s).indexOf(%2$s) < 0 ? \"\" : (%1$s).substring((%1$s).indexOf(%2$s) + (%2$s).length())"
+    },
+    {
+     "name": "txtReplace",
+     "type": "s",
+     "spec": "in text %s replace %s with %s",
+     "code": "(%1$s).replace(%2$s, %3$s)"
+    },
+    {
+     "name": "txtReplaceAll",
+     "type": "s",
+     "spec": "in text %s replace regex %s with %s",
+     "code": "(%1$s).replaceAll(%2$s, %3$s)"
+    },
+    {
+     "name": "txtTrim",
+     "type": "s",
+     "spec": "trim text %s",
+     "code": "(%1$s).trim()"
+    },
+    {
+     "name": "txtRemoveWhitespace",
+     "type": "s",
+     "spec": "remove whitespace from text %s",
+     "code": "pro.sketchware.cloud.BlockKit.removeWhitespace(%1$s)"
+    },
+    {
+     "name": "txtStripDigits",
+     "type": "s",
+     "spec": "remove digits from text %s",
+     "code": "pro.sketchware.cloud.BlockKit.stripDigits(%1$s)"
+    },
+    {
+     "name": "txtStripLetters",
+     "type": "s",
+     "spec": "remove letters from text %s",
+     "code": "pro.sketchware.cloud.BlockKit.stripLetters(%1$s)"
+    },
+    {
+     "name": "txtRepeat",
+     "type": "s",
+     "spec": "repeat text %s times %s",
+     "code": "pro.sketchware.cloud.BlockKit.repeat(%1$s, %2$s)"
+    },
+    {
+     "name": "txtTruncate",
+     "type": "s",
+     "spec": "truncate text %s to length %s with %s",
+     "code": "pro.sketchware.cloud.BlockKit.truncate(%1$s, %2$s, %3$s)"
+    },
+    {
+     "name": "txtPadStart",
+     "type": "s",
+     "spec": "pad start of text %s to width %s with %s",
+     "code": "pro.sketchware.cloud.BlockKit.padStart(%1$s, %2$s, %3$s)"
+    },
+    {
+     "name": "txtPadEnd",
+     "type": "s",
+     "spec": "pad end of text %s to width %s with %s",
+     "code": "pro.sketchware.cloud.BlockKit.padEnd(%1$s, %2$s, %3$s)"
+    },
+    {
+     "name": "txtJoin",
+     "type": "s",
+     "spec": "join list %s with separator %s",
+     "code": "android.text.TextUtils.join(%2$s, %1$s)"
+    },
+    {
+     "name": "txtSplitToList",
+     "type": " ",
+     "spec": "split text %s by %s into list %s",
+     "code": "%3$s.clear(); %3$s.addAll(java.util.Arrays.asList((%1$s).split(java.util.regex.Pattern.quote(%2$s))));"
+    },
+    {
+     "name": "txtFormat",
+     "type": "s",
+     "spec": "format text %s with value %s",
+     "code": "String.format(%1$s, %2$s)"
+    }
+   ]
+  },
+  {
+   "name": "Numbers & Math",
+   "color": "#1565C0",
+   "blocks": [
+    {
+     "type": "h",
+     "spec": "Convert"
+    },
+    {
+     "name": "numParse",
+     "type": "d",
+     "spec": "parse number from text %s",
+     "code": "pro.sketchware.cloud.BlockKit.parseDoubleSafe(%1$s, 0)"
+    },
+    {
+     "name": "numParseOr",
+     "type": "d",
+     "spec": "parse number from text %s or %s",
+     "code": "pro.sketchware.cloud.BlockKit.parseDoubleSafe(%1$s, %2$s)"
+    },
+    {
+     "name": "numInt",
+     "type": "d",
+     "spec": "integer part of %s",
+     "code": "(double) (long) (%1$s)"
+    },
+    {
+     "name": "numRound",
+     "type": "d",
+     "spec": "round %s",
+     "code": "Math.round(%1$s)"
+    },
+    {
+     "name": "numFloor",
+     "type": "d",
+     "spec": "floor of %s",
+     "code": "Math.floor(%1$s)"
+    },
+    {
+     "name": "numCeil",
+     "type": "d",
+     "spec": "ceiling of %s",
+     "code": "Math.ceil(%1$s)"
+    },
+    {
+     "name": "numRoundTo",
+     "type": "d",
+     "spec": "round %s to %s decimal places",
+     "code": "pro.sketchware.cloud.BlockKit.roundTo(%1$s, %2$s)"
+    },
+    {
+     "name": "numFormat",
+     "type": "s",
+     "spec": "format number %s with %s decimals",
+     "code": "pro.sketchware.cloud.BlockKit.formatNumber(%1$s, %2$s)"
+    },
+    {
+     "name": "numToHex",
+     "type": "s",
+     "spec": "number %s as hex",
+     "code": "pro.sketchware.cloud.BlockKit.toHex(%1$s)"
+    },
+    {
+     "name": "numFromHex",
+     "type": "d",
+     "spec": "hex %s as number",
+     "code": "pro.sketchware.cloud.BlockKit.fromHex(%1$s)"
+    },
+    {
+     "name": "numToBinary",
+     "type": "s",
+     "spec": "number %s as binary",
+     "code": "pro.sketchware.cloud.BlockKit.toBinary(%1$s)"
+    },
+    {
+     "name": "numToText",
+     "type": "s",
+     "spec": "number %s as text",
+     "code": "String.valueOf(%1$s)"
+    },
+    {
+     "type": "h",
+     "spec": "Calculate"
+    },
+    {
+     "name": "numAbs",
+     "type": "d",
+     "spec": "absolute value of %s",
+     "code": "Math.abs(%1$s)"
+    },
+    {
+     "name": "numSign",
+     "type": "d",
+     "spec": "sign of %s",
+     "code": "Math.signum(%1$s)"
+    },
+    {
+     "name": "numMin",
+     "type": "d",
+     "spec": "smaller of %s and %s",
+     "code": "Math.min(%1$s, %2$s)"
+    },
+    {
+     "name": "numMax",
+     "type": "d",
+     "spec": "larger of %s and %s",
+     "code": "Math.max(%1$s, %2$s)"
+    },
+    {
+     "name": "numClamp",
+     "type": "d",
+     "spec": "clamp %s between %s and %s",
+     "code": "pro.sketchware.cloud.BlockKit.clamp(%1$s, %2$s, %3$s)"
+    },
+    {
+     "name": "numPow",
+     "type": "d",
+     "spec": "%s raised to %s",
+     "code": "Math.pow(%1$s, %2$s)"
+    },
+    {
+     "name": "numSqrt",
+     "type": "d",
+     "spec": "square root of %s",
+     "code": "Math.sqrt(%1$s)"
+    },
+    {
+     "name": "numLog",
+     "type": "d",
+     "spec": "natural log of %s",
+     "code": "Math.log(%1$s)"
+    },
+    {
+     "name": "numLog10",
+     "type": "d",
+     "spec": "log base 10 of %s",
+     "code": "Math.log10(%1$s)"
+    },
+    {
+     "name": "numExp",
+     "type": "d",
+     "spec": "e raised to %s",
+     "code": "Math.exp(%1$s)"
+    },
+    {
+     "name": "numSin",
+     "type": "d",
+     "spec": "sine of %s degrees",
+     "code": "Math.sin(Math.toRadians(%1$s))"
+    },
+    {
+     "name": "numCos",
+     "type": "d",
+     "spec": "cosine of %s degrees",
+     "code": "Math.cos(Math.toRadians(%1$s))"
+    },
+    {
+     "name": "numTan",
+     "type": "d",
+     "spec": "tangent of %s degrees",
+     "code": "Math.tan(Math.toRadians(%1$s))"
+    },
+    {
+     "name": "numMap",
+     "type": "d",
+     "spec": "map %s from range %s to %s into range %s to %s",
+     "code": "pro.sketchware.cloud.BlockKit.mapRange(%1$s, %2$s, %3$s, %4$s, %5$s)"
+    },
+    {
+     "name": "numPercentOf",
+     "type": "d",
+     "spec": "%s percent of %s",
+     "code": "(%1$s / 100.0) * (%2$s)"
+    },
+    {
+     "name": "numPercentChange",
+     "type": "d",
+     "spec": "percent change from %s to %s",
+     "code": "pro.sketchware.cloud.BlockKit.percentChange(%1$s, %2$s)"
+    },
+    {
+     "name": "numGcd",
+     "type": "d",
+     "spec": "gcd of %s and %s",
+     "code": "pro.sketchware.cloud.BlockKit.gcd(%1$s, %2$s)"
+    },
+    {
+     "name": "numLcm",
+     "type": "d",
+     "spec": "lcm of %s and %s",
+     "code": "pro.sketchware.cloud.BlockKit.lcm(%1$s, %2$s)"
+    },
+    {
+     "name": "numFactorial",
+     "type": "d",
+     "spec": "factorial of %s",
+     "code": "pro.sketchware.cloud.BlockKit.factorial(%1$s)"
+    },
+    {
+     "name": "numIsPrime",
+     "type": "b",
+     "spec": "%s is prime",
+     "code": "pro.sketchware.cloud.BlockKit.isPrime(%1$s)"
+    },
+    {
+     "name": "numOrdinal",
+     "type": "s",
+     "spec": "ordinal of %s",
+     "code": "pro.sketchware.cloud.BlockKit.ordinal(%1$s)"
+    },
+    {
+     "name": "numIsEven",
+     "type": "b",
+     "spec": "%s is even",
+     "code": "((long) (%1$s)) % 2 == 0"
+    },
+    {
+     "name": "numIsNegative",
+     "type": "b",
+     "spec": "%s is negative",
+     "code": "(%1$s) < 0"
+    },
+    {
+     "name": "numDistance2d",
+     "type": "d",
+     "spec": "distance between points (%s,%s) and (%s,%s)",
+     "code": "Math.hypot((%3$s) - (%1$s), (%4$s) - (%2$s))"
+    }
+   ]
+  },
+  {
+   "name": "Lists & Arrays",
+   "color": "#2E7D32",
+   "blocks": [
+    {
+     "type": "h",
+     "spec": "Basic"
+    },
+    {
+     "name": "lstSize",
+     "type": "d",
+     "spec": "size of list %s",
+     "code": "(%1$s).size()"
+    },
+    {
+     "name": "lstIsEmpty",
+     "type": "b",
+     "spec": "list %s is empty",
+     "code": "(%1$s).isEmpty()"
+    },
+    {
+     "name": "lstGet",
+     "type": "s",
+     "spec": "item at index %s of list %s",
+     "code": "(%2$s).get((int) (%1$s))"
+    },
+    {
+     "name": "lstFirst",
+     "type": "s",
+     "spec": "first item of list %s",
+     "code": "(%1$s).isEmpty() ? \"\" : (%1$s).get(0)"
+    },
+    {
+     "name": "lstLast",
+     "type": "s",
+     "spec": "last item of list %s",
+     "code": "(%1$s).isEmpty() ? \"\" : (%1$s).get((%1$s).size() - 1)"
+    },
+    {
+     "name": "lstIndexOf",
+     "type": "d",
+     "spec": "index of %s in list %s",
+     "code": "(%2$s).indexOf(%1$s)"
+    },
+    {
+     "name": "lstContains",
+     "type": "b",
+     "spec": "list %s contains %s",
+     "code": "(%1$s).contains(%2$s)"
+    },
+    {
+     "name": "lstSet",
+     "type": " ",
+     "spec": "set index %s of list %s to %s",
+     "code": "(%2$s).set((int) (%1$s), %3$s);"
+    },
+    {
+     "name": "lstRemoveAt",
+     "type": " ",
+     "spec": "remove index %s from list %s",
+     "code": "(%2$s).remove((int) (%1$s));"
+    },
+    {
+     "name": "lstRemoveValue",
+     "type": " ",
+     "spec": "remove first %s from list %s",
+     "code": "(%2$s).remove(%1$s);"
+    },
+    {
+     "name": "lstClear",
+     "type": " ",
+     "spec": "clear list %s",
+     "code": "(%1$s).clear();"
+    },
+    {
+     "type": "h",
+     "spec": "Transform"
+    },
+    {
+     "name": "lstReverse",
+     "type": " ",
+     "spec": "reverse list %s",
+     "code": "java.util.Collections.reverse(%1$s);"
+    },
+    {
+     "name": "lstShuffle",
+     "type": " ",
+     "spec": "shuffle list %s",
+     "code": "java.util.Collections.shuffle(%1$s);"
+    },
+    {
+     "name": "lstSortText",
+     "type": " ",
+     "spec": "sort list %s alphabetically",
+     "code": "java.util.Collections.sort(%1$s);"
+    },
+    {
+     "name": "lstSortNumbers",
+     "type": " ",
+     "spec": "sort list %s numerically",
+     "code": "%1$s.clear(); %1$s.addAll(pro.sketchware.cloud.BlockKit.listSortNumbers(%1$s));"
+    },
+    {
+     "name": "lstUnique",
+     "type": " ",
+     "spec": "deduplicate list %s",
+     "code": "%1$s.clear(); %1$s.addAll(pro.sketchware.cloud.BlockKit.listUnique(%1$s));"
+    },
+    {
+     "name": "lstSortCopy",
+     "type": "s",
+     "spec": "sorted copy of list %s",
+     "code": "pro.sketchware.cloud.BlockKit.listSortNumbers(%1$s)"
+    },
+    {
+     "name": "lstUniqueCopy",
+     "type": "s",
+     "spec": "deduplicated copy of list %s",
+     "code": "pro.sketchware.cloud.BlockKit.listUnique(%1$s)"
+    },
+    {
+     "type": "h",
+     "spec": "Stats & Search"
+    },
+    {
+     "name": "lstSum",
+     "type": "d",
+     "spec": "sum of numbers in list %s",
+     "code": "pro.sketchware.cloud.BlockKit.listSum(%1$s)"
+    },
+    {
+     "name": "lstAvg",
+     "type": "d",
+     "spec": "average of numbers in list %s",
+     "code": "pro.sketchware.cloud.BlockKit.listAvg(%1$s)"
+    },
+    {
+     "name": "lstMin",
+     "type": "d",
+     "spec": "smallest number in list %s",
+     "code": "pro.sketchware.cloud.BlockKit.listMin(%1$s)"
+    },
+    {
+     "name": "lstMax",
+     "type": "d",
+     "spec": "largest number in list %s",
+     "code": "pro.sketchware.cloud.BlockKit.listMax(%1$s)"
+    },
+    {
+     "name": "lstMedian",
+     "type": "d",
+     "spec": "median of numbers in list %s",
+     "code": "pro.sketchware.cloud.BlockKit.listMedian(%1$s)"
+    },
+    {
+     "name": "lstStdDev",
+     "type": "d",
+     "spec": "standard deviation of list %s",
+     "code": "pro.sketchware.cloud.BlockKit.listStdDev(%1$s)"
+    },
+    {
+     "name": "lstCountValue",
+     "type": "d",
+     "spec": "count of %s in list %s",
+     "code": "pro.sketchware.cloud.BlockKit.listCountValue(%2$s, %1$s)"
+    },
+    {
+     "name": "lstRandomItem",
+     "type": "s",
+     "spec": "random item of list %s",
+     "code": "pro.sketchware.cloud.BlockKit.listRandomItem(%1$s)"
+    },
+    {
+     "name": "lstSwap",
+     "type": " ",
+     "spec": "swap indexes %s and %s of list %s",
+     "code": "String __t = (%3$s).get((int) (%1$s)); (%3$s).set((int) (%1$s), (%3$s).get((int) (%2$s))); (%3$s).set((int) (%2$s), __t);"
+    },
+    {
+     "name": "lstSub",
+     "type": "s",
+     "spec": "sublist of %s from %s to %s",
+     "code": "new java.util.ArrayList<String>((%1$s).subList((int) (%2$s), (int) (%3$s)))"
+    },
+    {
+     "name": "lstFill",
+     "type": " ",
+     "spec": "fill list %s with value %s count %s",
+     "code": "{ java.util.ArrayList<String> __f = new java.util.ArrayList<String>(); for (int __i = 0; __i < (int)(%3$s); __i++) __f.add(%2$s); %1$s.clear(); %1$s.addAll(__f); }"
+    }
+   ]
+  }
+ ]
+}

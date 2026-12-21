@@ -1,0 +1,234 @@
+{
+ "palettes": [
+  {
+   "name": "Cloudinary Media",
+   "color": "#3448C5",
+   "blocks": [
+    {
+     "name": "clListResources",
+     "type": " ",
+     "spec": "cloudinary list resources type %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"cloudinary\", \"GET\", \"/resources/\" + %1$s, null, %2$s);"
+    },
+    {
+     "name": "clGetUsage",
+     "type": " ",
+     "spec": "cloudinary get usage tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"cloudinary\", \"GET\", \"/usage\", null, %1$s);"
+    },
+    {
+     "name": "clDeleteResource",
+     "type": " ",
+     "spec": "cloudinary delete resource type %s public id %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"cloudinary\", \"DELETE\", \"/resources/\" + %1$s + \"/upload/\" + %2$s, null, %3$s);"
+    },
+    {
+     "name": "clGetResource",
+     "type": " ",
+     "spec": "cloudinary get resource type %s public id %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"cloudinary\", \"GET\", \"/resources/\" + %1$s + \"/upload/\" + %2$s, null, %3$s);"
+    },
+    {
+     "name": "clTransformUrl",
+     "type": "s",
+     "spec": "cloudinary url for public id %s transformation %s",
+     "code": "\"https://res.cloudinary.com/\" + pro.sketchware.cloud.CloudConnectors.serviceUrl(\"cloudinary\", \"\").replace(\"https://api.cloudinary.com/v1_1/\", \"\") + \"/image/upload/\" + %2$s + \"/\" + %1$s"
+    },
+    {
+     "name": "clExplicitUpload",
+     "type": " ",
+     "spec": "cloudinary explicit upload url %s public id %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"cloudinary\", \"POST\", \"/image/upload\", pro.sketchware.cloud.BlockKit.jsonOf(\"file\", %1$s, \"public_id\", %2$s, \"type\", \"upload\"), %3$s);"
+    }
+   ]
+  },
+  {
+   "name": "ImageKit & ImgBB",
+   "color": "#E62E2E",
+   "blocks": [
+    {
+     "name": "ikUpload",
+     "type": " ",
+     "spec": "imagekit upload file %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.upload(\"imagekit\", \"/files/upload\", %1$s, %2$s);"
+    },
+    {
+     "name": "ikListFiles",
+     "type": " ",
+     "spec": "imagekit list files tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"imagekit\", \"GET\", \"/files\", null, %1$s);"
+    },
+    {
+     "name": "ikGetFile",
+     "type": " ",
+     "spec": "imagekit get file details %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"imagekit\", \"GET\", \"/files/\" + %1$s + \"/details\", null, %2$s);"
+    },
+    {
+     "name": "ikDeleteFile",
+     "type": " ",
+     "spec": "imagekit delete file %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"imagekit\", \"DELETE\", \"/files/\" + %1$s, null, %2$s);"
+    },
+    {
+     "name": "ikPurgeCache",
+     "type": " ",
+     "spec": "imagekit purge cache url %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"imagekit\", \"POST\", \"/files/purge\", pro.sketchware.cloud.BlockKit.jsonOf(\"url\", %1$s), %2$s);"
+    },
+    {
+     "name": "ibbUploadBase64",
+     "type": " ",
+     "spec": "imgbb upload image base64 %s name %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.callUrl(\"imgbb\", \"POST\", pro.sketchware.cloud.CloudConnectors.url(\"imgbb\", \"/upload\") + \"?image=\" + pro.sketchware.cloud.BlockKit.urlEncode(%1$s) + \"&name=\" + pro.sketchware.cloud.BlockKit.urlEncode(%2$s), null, null, %3$s, null);"
+    },
+    {
+     "name": "ibbUploadUrl",
+     "type": " ",
+     "spec": "imgbb upload image url %s name %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.callUrl(\"imgbb\", \"POST\", pro.sketchware.cloud.CloudConnectors.url(\"imgbb\", \"/upload\") + \"?image=\" + pro.sketchware.cloud.BlockKit.urlEncode(%1$s) + \"&name=\" + pro.sketchware.cloud.BlockKit.urlEncode(%2$s), null, null, %3$s, null);"
+    }
+   ]
+  },
+  {
+   "name": "Object Storage",
+   "color": "#F38020",
+   "blocks": [
+    {
+     "name": "r2ListObjects",
+     "type": " ",
+     "spec": "r2 list objects prefix %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"cloudflare_r2\", \"GET\", \"/?list-type=2&prefix=\" + pro.sketchware.cloud.BlockKit.urlEncode(%1$s), null, %2$s);"
+    },
+    {
+     "name": "r2GetObject",
+     "type": " ",
+     "spec": "r2 download object key %s to file %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.download(\"cloudflare_r2\", \"/\" + %1$s, %2$s, %3$s);"
+    },
+    {
+     "name": "r2PutObjectUrl",
+     "type": " ",
+     "spec": "r2 put object key %s from url %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"cloudflare_r2\", \"PUT\", \"/\" + %1$s, %2$s, %3$s);"
+    },
+    {
+     "name": "r2DeleteObject",
+     "type": " ",
+     "spec": "r2 delete object key %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"cloudflare_r2\", \"DELETE\", \"/\" + %1$s, null, %2$s);"
+    },
+    {
+     "type": "h",
+     "spec": "Backblaze B2"
+    },
+    {
+     "name": "b2Authorize",
+     "type": " ",
+     "spec": "b2 authorize account tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"backblaze_b2\", \"POST\", \"/b2_authorize_account\", null, %1$s);"
+    },
+    {
+     "name": "b2ListBuckets",
+     "type": " ",
+     "spec": "b2 list buckets account id %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"backblaze_b2\", \"POST\", \"/b2_list_buckets\", pro.sketchware.cloud.BlockKit.jsonOf(\"accountId\", %1$s), %2$s);"
+    },
+    {
+     "name": "b2ListFiles",
+     "type": " ",
+     "spec": "b2 list files bucket id %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"backblaze_b2\", \"POST\", \"/b2_list_file_names\", pro.sketchware.cloud.BlockKit.jsonOf(\"bucketId\", %1$s), %2$s);"
+    },
+    {
+     "name": "b2DownloadFile",
+     "type": " ",
+     "spec": "b2 download file by name bucket %s file name %s to %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.download(\"backblaze_b2\", pro.sketchware.cloud.CloudConnectors.url(\"backblaze_b2\", \"/b2_download_file_by_name\") + \"?bucketId=\" + %1$s + \"&fileName=\" + pro.sketchware.cloud.BlockKit.urlEncode(%2$s), %3$s, %4$s);"
+    }
+   ]
+  },
+  {
+   "name": "Notifications & Hooks",
+   "color": "#E54747",
+   "blocks": [
+    {
+     "name": "osSendNotification",
+     "type": " ",
+     "spec": "onesignal notify app %s contents %s headings %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"onesignal\", \"POST\", \"/notifications\", pro.sketchware.cloud.BlockKit.jsonOf(\"app_id\", %1$s, \"contents\", pro.sketchware.cloud.BlockKit.jsonOf(\"en\", %2$s), \"headings\", pro.sketchware.cloud.BlockKit.jsonOf(\"en\", %3$s), \"included_segments\", pro.sketchware.cloud.BlockKit.jsonStrArray(\"all\")), %4$s);"
+    },
+    {
+     "name": "osSendToUsers",
+     "type": " ",
+     "spec": "onesignal notify app %s contents %s headings %s user ids %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"onesignal\", \"POST\", \"/notifications\", pro.sketchware.cloud.BlockKit.jsonOf(\"app_id\", %1$s, \"contents\", pro.sketchware.cloud.BlockKit.jsonOf(\"en\", %2$s), \"headings\", pro.sketchware.cloud.BlockKit.jsonOf(\"en\", %3$s), \"include_player_ids\", %4$s), %5$s);"
+    },
+    {
+     "name": "osCancelNotification",
+     "type": " ",
+     "spec": "onesignal cancel notification %s app %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"onesignal\", \"DELETE\", \"/notifications/\" + %1$s + \"?app_id=\" + %2$s, null, %3$s);"
+    },
+    {
+     "name": "osViewNotification",
+     "type": " ",
+     "spec": "onesignal view notification %s app %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"onesignal\", \"GET\", \"/notifications/\" + %1$s + \"?app_id=\" + %2$s, null, %3$s);"
+    },
+    {
+     "name": "osViewAll",
+     "type": " ",
+     "spec": "onesignal view notifications app %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"onesignal\", \"GET\", \"/notifications?app_id=\" + %1$s, null, %2$s);"
+    },
+    {
+     "name": "osUpdatePlayer",
+     "type": " ",
+     "spec": "onesignal update player %s app %s properties %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"onesignal\", \"PUT\", \"/players/\" + %1$s, pro.sketchware.cloud.BlockKit.jsonMerge(pro.sketchware.cloud.BlockKit.jsonOf(\"app_id\", %2$s), %3$s), %4$s);"
+    },
+    {
+     "name": "osCreatePlayer",
+     "type": " ",
+     "spec": "onesignal create player app %s device id %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"onesignal\", \"POST\", \"/players\", pro.sketchware.cloud.BlockKit.jsonOf(\"app_id\", %1$s, \"device_id\", %2$s, \"device_type\", \"0\"), %3$s);"
+    },
+    {
+     "type": "h",
+     "spec": "Generic REST"
+    },
+    {
+     "name": "restGetJson",
+     "type": " ",
+     "spec": "rest GET url %s headers %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.callUrl(\"\", \"GET\", %1$s, null, %2$s, %3$s, null);"
+    },
+    {
+     "name": "restPostJson",
+     "type": " ",
+     "spec": "rest POST url %s body %s headers %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.callUrl(\"\", \"POST\", %1$s, %2$s, %3$s, %4$s, null);"
+    },
+    {
+     "name": "restPutJson",
+     "type": " ",
+     "spec": "rest PUT url %s body %s headers %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.callUrl(\"\", \"PUT\", %1$s, %2$s, %3$s, %4$s, null);"
+    },
+    {
+     "name": "restDeleteJson",
+     "type": " ",
+     "spec": "rest DELETE url %s headers %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.callUrl(\"\", \"DELETE\", %1$s, null, %2$s, %3$s, null);"
+    },
+    {
+     "name": "restPostThen",
+     "type": "c",
+     "spec": "rest POST url %s body %s headers %s tag %s then",
+     "code": "pro.sketchware.cloud.CloudConnectors.callUrl(\"\", \"POST\", %1$s, %2$s, %3$s, %4$s, new pro.sketchware.cloud.CloudConnectors.Callback() {\n@Override\npublic void done(String _tag, int _status, boolean _ok, String _body, String _error) {\n%5$s\n}\n});"
+    }
+   ]
+  }
+ ]
+}

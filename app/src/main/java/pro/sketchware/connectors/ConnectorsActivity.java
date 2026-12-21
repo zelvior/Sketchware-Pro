@@ -5,8 +5,8 @@ import android.net.Uri;
 import android.os.Bundle;
 import android.text.InputType;
 import android.view.View;
-import android.view.ViewGroup;
 import android.widget.EditText;
+import android.widget.LinearLayout;
 
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AlertDialog;
@@ -107,16 +107,16 @@ public class ConnectorsActivity extends BaseAppCompatActivity
         }
         for (ConnectorCatalog.CredentialField field : connector.credentialFields) {
             TextInputLayout layout = new TextInputLayout(this);
-            layout.setLayoutParams(new ViewGroup.LayoutParams(
-                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-            layout.setHint(field.label.isEmpty() ? field.id : field.label);
-            if (!field.hint.isEmpty()) {
+            layout.setLayoutParams(new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
+            layout.setHint(field.label == null || field.label.isEmpty() ? field.id : field.label);
+            if (field.hint != null && !field.hint.isEmpty()) {
                 layout.setHelperText(field.hint);
             }
 
             TextInputEditText input = new TextInputEditText(layout.getContext());
-            input.setLayoutParams(new ViewGroup.LayoutParams(
-                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+            input.setLayoutParams(new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
             input.setSingleLine(true);
             input.setText(manager.getValue(connector.id, field.id));
             if (field.secret) {

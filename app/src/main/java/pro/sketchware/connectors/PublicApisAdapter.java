@@ -73,6 +73,12 @@ public class PublicApisAdapter extends RecyclerView.Adapter<RecyclerView.ViewHol
                     if (api != null) items.add(api);
                 }
             }
+            // Show the whole catalog grouped by category so the screen is
+            // never empty; sections make the long list navigable.
+            for (var group : PublicApiCatalog.groupedByCategory().entrySet()) {
+                items.add(group.getKey());
+                items.addAll(group.getValue());
+            }
         } else {
             List<PublicApiCatalog.PublicApi> matches = new ArrayList<>();
             for (PublicApiCatalog.PublicApi api : PublicApiCatalog.getAll()) {

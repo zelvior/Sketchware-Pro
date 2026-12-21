@@ -1,0 +1,430 @@
+{
+ "palettes": [
+  {
+   "name": "Advanced JSON",
+   "color": "#26A69A",
+   "blocks": [
+    {
+     "name": "ajsMapValues",
+     "type": "s",
+     "spec": "json object %s with values mapped to uppercase",
+     "code": "pro.sketchware.cloud.BlockKit.jsonMapUpper(%1$s)"
+    },
+    {
+     "name": "ajsPick",
+     "type": "s",
+     "spec": "json object %s with only keys list %s",
+     "code": "pro.sketchware.cloud.BlockKit.jsonPick(%1$s, %2$s)"
+    },
+    {
+     "name": "ajsOmit",
+     "type": "s",
+     "spec": "json object %s without keys list %s",
+     "code": "pro.sketchware.cloud.BlockKit.jsonOmit(%1$s, %2$s)"
+    },
+    {
+     "name": "ajsSortKeys",
+     "type": "s",
+     "spec": "json object %s with sorted keys",
+     "code": "pro.sketchware.cloud.BlockKit.jsonSortKeys(%1$s)"
+    },
+    {
+     "name": "ajsFlatten",
+     "type": "s",
+     "spec": "flatten json object %s with dot paths",
+     "code": "pro.sketchware.cloud.BlockKit.jsonFlatten(%1$s)"
+    },
+    {
+     "name": "ajsUnflatten",
+     "type": "s",
+     "spec": "unflatten dot-path json %s",
+     "code": "pro.sketchware.cloud.BlockKit.jsonUnflatten(%1$s)"
+    },
+    {
+     "name": "ajsGetAll",
+     "type": "s",
+     "spec": "all values at key %s in json %s",
+     "code": "pro.sketchware.cloud.BlockKit.jsonFindAll(%2$s, %1$s)"
+    },
+    {
+     "name": "ajsJsonPath",
+     "type": "s",
+     "spec": "value at dot path %s in json %s",
+     "code": "pro.sketchware.cloud.BlockKit.jsonAt(%2$s, %1$s)"
+    },
+    {
+     "name": "ajsWrapArray",
+     "type": "s",
+     "spec": "wrap json value %s in array",
+     "code": "pro.sketchware.cloud.BlockKit.jsonArrayOf(%1$s)"
+    },
+    {
+     "name": "ajsFirstElement",
+     "type": "s",
+     "spec": "first element of json array %s",
+     "code": "pro.sketchware.cloud.BlockKit.jsonArrayGet(%1$s, 0)"
+    },
+    {
+     "name": "ajsLastElement",
+     "type": "s",
+     "spec": "last element of json array %s",
+     "code": "pro.sketchware.cloud.BlockKit.jsonArrayGet(%1$s, pro.sketchware.cloud.BlockKit.jsonArrayLength(%1$s) - 1)"
+    },
+    {
+     "name": "ajsToCsv",
+     "type": "s",
+     "spec": "convert json array %s to csv text",
+     "code": "pro.sketchware.cloud.BlockKit.jsonArrayToCsv(%1$s)"
+    },
+    {
+     "name": "ajsFromCsv",
+     "type": "s",
+     "spec": "convert csv text %s to json array",
+     "code": "pro.sketchware.cloud.BlockKit.csvToJson(%1$s)"
+    },
+    {
+     "name": "ajsDiff",
+     "type": "s",
+     "spec": "diff json %s and %s as text",
+     "code": "pro.sketchware.cloud.BlockKit.jsonDiff(%1$s, %2$s)"
+    },
+    {
+     "name": "ajsIsNull",
+     "type": "b",
+     "spec": "json %s at path %s is null",
+     "code": "pro.sketchware.cloud.BlockKit.jsonIsNull(%1$s, %2$s)"
+    },
+    {
+     "name": "ajsJsonString",
+     "type": "s",
+     "spec": "json %s as compact text",
+     "code": "pro.sketchware.cloud.BlockKit.jsonCompact(%1$s)"
+    },
+    {
+     "name": "ajsSize",
+     "type": "d",
+     "spec": "number of keys/items in json %s",
+     "code": "pro.sketchware.cloud.BlockKit.jsonSize(%1$s)"
+    },
+    {
+     "name": "ajsEach",
+     "type": "c",
+     "spec": "for each string in json array %s then",
+     "code": "for (String __el : pro.sketchware.cloud.BlockKit.jsonToList(%1$s)) {\n%2$s\n}"
+    },
+    {
+     "name": "ajsValidateSchema",
+     "type": "b",
+     "spec": "json %s has key %s",
+     "code": "pro.sketchware.cloud.BlockKit.jsonHas(%1$s, %2$s)"
+    }
+   ]
+  },
+  {
+   "name": "Advanced Time",
+   "color": "#8E24AA",
+   "blocks": [
+    {
+     "name": "tamStartOfDay",
+     "type": "d",
+     "spec": "start of day for time %s",
+     "code": "pro.sketchware.cloud.BlockKit.startOfDay(%1$s)"
+    },
+    {
+     "name": "tamEndOfDay",
+     "type": "d",
+     "spec": "end of day for time %s",
+     "code": "pro.sketchware.cloud.BlockKit.endOfDay(%1$s)"
+    },
+    {
+     "name": "tamStartOfMonth",
+     "type": "d",
+     "spec": "start of month for time %s",
+     "code": "pro.sketchware.cloud.BlockKit.startOfMonth(%1$s)"
+    },
+    {
+     "name": "tamIsToday",
+     "type": "b",
+     "spec": "time %s is today",
+     "code": "pro.sketchware.cloud.BlockKit.isToday(%1$s)"
+    },
+    {
+     "name": "tamIsSameDay",
+     "type": "b",
+     "spec": "times %s and %s are the same day",
+     "code": "pro.sketchware.cloud.BlockKit.isSameDay(%1$s, %2$s)"
+    },
+    {
+     "name": "tamIsBefore",
+     "type": "b",
+     "spec": "time %s is before %s",
+     "code": "(%1$s) < (%2$s)"
+    },
+    {
+     "name": "tamIsAfter",
+     "type": "b",
+     "spec": "time %s is after %s",
+     "code": "(%1$s) > (%2$s)"
+    },
+    {
+     "name": "tamCountdown",
+     "type": "s",
+     "spec": "countdown text to time %s",
+     "code": "pro.sketchware.cloud.BlockKit.countdownTo(%1$s)"
+    },
+    {
+     "name": "tamToIso",
+     "type": "s",
+     "spec": "time %s as ISO text",
+     "code": "pro.sketchware.cloud.BlockKit.formatDate(%1$s, \"yyyy-MM-dd'T'HH:mm:ss'Z'\")"
+    },
+    {
+     "name": "tamFromIso",
+     "type": "d",
+     "spec": "ISO text %s as time",
+     "code": "pro.sketchware.cloud.BlockKit.parseDate(%1$s, \"yyyy-MM-dd'T'HH:mm:ss'Z'\")"
+    },
+    {
+     "name": "tamToMillis",
+     "type": "d",
+     "spec": "seconds %s as milliseconds",
+     "code": "(%1$s) * 1000"
+    },
+    {
+     "name": "tamTimezone",
+     "type": "s",
+     "spec": "device timezone id",
+     "code": "java.util.TimeZone.getDefault().getID()"
+    },
+    {
+     "name": "tamInTimezone",
+     "type": "s",
+     "spec": "time %s formatted %s in timezone %s",
+     "code": "pro.sketchware.cloud.BlockKit.formatDateTz(%1$s, %2$s, %3$s)"
+    },
+    {
+     "name": "tamAddBusinessDays",
+     "type": "d",
+     "spec": "time %s plus %s business days",
+     "code": "pro.sketchware.cloud.BlockKit.addBusinessDays(%1$s, %2$s)"
+    },
+    {
+     "name": "tamIsWeekend",
+     "type": "b",
+     "spec": "time %s is a weekend",
+     "code": "pro.sketchware.cloud.BlockKit.isWeekend(%1$s)"
+    },
+    {
+     "name": "tamQuarter",
+     "type": "d",
+     "spec": "quarter of time %s",
+     "code": "pro.sketchware.cloud.BlockKit.dateField(%1$s, \"quarter\")"
+    }
+   ]
+  },
+  {
+   "name": "Advanced Files",
+   "color": "#6D4C41",
+   "blocks": [
+    {
+     "name": "afdChecksum",
+     "type": "s",
+     "spec": "md5 checksum of file %s",
+     "code": "pro.sketchware.cloud.BlockKit.fileMd5(%1$s)"
+    },
+    {
+     "name": "afdIsReadable",
+     "type": "b",
+     "spec": "file %s is readable",
+     "code": "new java.io.File(%1$s).canRead()"
+    },
+    {
+     "name": "afdIsWritable",
+     "type": "b",
+     "spec": "file %s is writable",
+     "code": "new java.io.File(%1$s).canWrite()"
+    },
+    {
+     "name": "afdParent",
+     "type": "s",
+     "spec": "parent folder of path %s",
+     "code": "new java.io.File(%1$s).getParent()"
+    },
+    {
+     "name": "afdListDirs",
+     "type": "s",
+     "spec": "list folder names inside %s",
+     "code": "pro.sketchware.cloud.BlockKit.listDirNames(%1$s)"
+    },
+    {
+     "name": "afdCountFiles",
+     "type": "d",
+     "spec": "count files in folder %s",
+     "code": "pro.sketchware.cloud.BlockKit.countFiles(%1$s)"
+    },
+    {
+     "name": "afdFolderSize",
+     "type": "d",
+     "spec": "total size of folder %s",
+     "code": "pro.sketchware.cloud.BlockKit.folderSize(%1$s)"
+    },
+    {
+     "name": "afdCreateDirs",
+     "type": "b",
+     "spec": "create folder %s",
+     "code": "new java.io.File(%1$s).mkdirs()"
+    },
+    {
+     "name": "afdReadBase64",
+     "type": "s",
+     "spec": "read file %s as base64",
+     "code": "pro.sketchware.cloud.BlockKit.fileToBase64(%1$s)"
+    },
+    {
+     "name": "afdWriteBase64",
+     "type": "b",
+     "spec": "write base64 %s to file %s",
+     "code": "pro.sketchware.cloud.BlockKit.base64ToFile(%1$s, %2$s)"
+    },
+    {
+     "name": "afdTouch",
+     "type": "b",
+     "spec": "create empty file %s",
+     "code": "pro.sketchware.cloud.BlockKit.touchFile(%1$s)"
+    },
+    {
+     "name": "afdRename",
+     "type": "b",
+     "spec": "rename file %s to %s",
+     "code": "pro.sketchware.cloud.BlockKit.moveFile(%1$s, %2$s)"
+    },
+    {
+     "name": "afdIsHidden",
+     "type": "b",
+     "spec": "file %s is hidden",
+     "code": "new java.io.File(%1$s).isHidden()"
+    },
+    {
+     "name": "afdCanonical",
+     "type": "s",
+     "spec": "canonical path of %s",
+     "code": "pro.sketchware.cloud.BlockKit.canonicalPath(%1$s)"
+    },
+    {
+     "name": "afdFreeSpace",
+     "type": "d",
+     "spec": "free space in bytes of drive containing %s",
+     "code": "new java.io.File(%1$s).getFreeSpace()"
+    },
+    {
+     "name": "afdLastLines",
+     "type": "s",
+     "spec": "last %s lines of file %s",
+     "code": "pro.sketchware.cloud.BlockKit.tailLines(%2$s, %1$s)"
+    }
+   ]
+  },
+  {
+   "name": "Misc Utilities",
+   "color": "#8D6E63",
+   "blocks": [
+    {
+     "name": "misIsOnline",
+     "type": "b",
+     "spec": "internet is reachable",
+     "code": "pro.sketchware.cloud.BlockKit.hostReachable(\"www.google.com\")"
+    },
+    {
+     "name": "misRestartApp",
+     "type": " ",
+     "spec": "restart application",
+     "code": "android.content.Intent __ri = getPackageManager().getLaunchIntentForPackage(getPackageName()); __ri.addFlags(32768); startActivity(__ri); Runtime.getRuntime().exit(0);"
+    },
+    {
+     "name": "misCopyToClipboard",
+     "type": " ",
+     "spec": "copy %s to clipboard",
+     "code": "pro.sketchware.cloud.BlockKit.clipboardSet(getApplicationContext(), %1$s);"
+    },
+    {
+     "name": "misPasteFromClipboard",
+     "type": "s",
+     "spec": "paste from clipboard",
+     "code": "pro.sketchware.cloud.BlockKit.clipboardGet(getApplicationContext())"
+    },
+    {
+     "name": "misOpenDialer",
+     "type": " ",
+     "spec": "open dialer with %s",
+     "code": "startActivity(new android.content.Intent(\"android.intent.action.DIAL\", android.net.Uri.parse(\"tel:\" + %1$s)));"
+    },
+    {
+     "name": "misCloseKeyboard",
+     "type": " ",
+     "spec": "close keyboard",
+     "code": "try { ((android.view.inputmethod.InputMethodManager) getSystemService(\"input_method\")).hideSoftInputFromWindow(getWindow().getDecorView().getWindowToken(), 0); } catch (Throwable ignored) { }"
+    },
+    {
+     "name": "misSetWallpaper",
+     "type": "b",
+     "spec": "set wallpaper from image file %s",
+     "code": "pro.sketchware.cloud.BlockKit.setWallpaper(getApplicationContext(), %1$s)"
+    },
+    {
+     "name": "misSendFeedback",
+     "type": " ",
+     "spec": "open feedback email to %s",
+     "code": "android.content.Intent __fb = new android.content.Intent(\"android.intent.action.SENDTO\", android.net.Uri.parse(\"mailto:\" + %1$s)); __fb.putExtra(\"android.intent.extra.SUBJECT\", \"App feedback\"); startActivity(__fb);"
+    },
+    {
+     "name": "misGenOtp",
+     "type": "s",
+     "spec": "generate %s digit OTP",
+     "code": "pro.sketchware.cloud.BlockKit.randomDigits(%1$s)"
+    },
+    {
+     "name": "misValidateOtp",
+     "type": "b",
+     "spec": "OTP %s matches %s",
+     "code": "(%1$s).equals(%2$s)"
+    },
+    {
+     "name": "misDoubleBackExit",
+     "type": "c",
+     "spec": "show exit hint toast then",
+     "code": "android.widget.Toast.makeText(getApplicationContext(), \"Press back again to exit\", 0).show();\n%1$s"
+    },
+    {
+     "name": "misFormatUrl",
+     "type": "s",
+     "spec": "ensure url %s has https scheme",
+     "code": "(%1$s).startsWith(\"http\") ? (%1$s) : \"https://\" + (%1$s)"
+    },
+    {
+     "name": "misIsTablet",
+     "type": "b",
+     "spec": "device is a tablet",
+     "code": "(getApplicationContext().getResources().getConfiguration().screenLayout & 15) >= 3"
+    },
+    {
+     "name": "misIsDarkMode",
+     "type": "b",
+     "spec": "system dark mode is on",
+     "code": "(getApplicationContext().getResources().getConfiguration().uiMode & 48) == 32"
+    },
+    {
+     "name": "misTimeZoneOffset",
+     "type": "d",
+     "spec": "timezone offset in hours",
+     "code": "java.util.TimeZone.getDefault().getRawOffset() / 3600000.0"
+    },
+    {
+     "name": "misAppUptime",
+     "type": "d",
+     "spec": "process uptime in seconds",
+     "code": "android.os.Process.getElapsedCpuTime() / 1000"
+    }
+   ]
+  }
+ ]
+}
