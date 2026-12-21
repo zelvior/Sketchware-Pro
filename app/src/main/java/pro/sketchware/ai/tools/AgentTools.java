@@ -114,17 +114,49 @@ public final class AgentTools {
                     props(s("sc_id", "Project id (sc_id)")), "sc_id"),
             def("list_project_files", "List files in a Sketchware project directory",
                     props(s("sc_id", "Project id (sc_id)"),
-                            s("path", "Optional directory relative to the project root")),
+                            s("path", "Optional directory relative to the project root"),
+                            s("area", "Project area: 'data' (default; views, logics, resources) or 'project' (metadata)")),
                     "sc_id"),
             def("read_project_file", "Read a UTF-8 text file inside a Sketchware project (256 KB max)",
-                    props(s("sc_id", "Project id (sc_id)"), s("path", "File path relative to the project root")),
+                    props(s("sc_id", "Project id (sc_id)"), s("path", "File path relative to the project root"),
+                            s("area", "Project area: 'data' (default; views, logics, resources) or 'project' (metadata)")),
                     "sc_id", "path"),
             def("write_project_file", "Create or replace a UTF-8 text file inside a Sketchware project (1 MB max). "
                             + "Existing files require overwrite=true.",
                     props(s("sc_id", "Project id (sc_id)"), s("path", "File path relative to the project root"),
                             s("content", "UTF-8 file content (1 MB maximum)"),
-                            b("overwrite", "Must be true to replace an existing file")),
+                            b("overwrite", "Must be true to replace an existing file"),
+                            s("area", "Project area: 'data' (default; views, logics, resources) or 'project' (metadata)")),
                     "sc_id", "path", "content"),
+            def("edit_project_file", "Precisely edit a text file by exact find/replace. Prefer this over "
+                            + "write_project_file for changes to existing files. By default replaces only the "
+                            + "first occurrence; set replace_all=true for all occurrences.",
+                    props(s("sc_id", "Project id (sc_id)"), s("path", "File path relative to the project root"),
+                            s("find", "Exact text to find (must occur in the file)"),
+                            s("replace", "Replacement text (may be empty to delete the found text)"),
+                            b("replace_all", "Replace every occurrence instead of only the first"),
+                            s("area", "Project area: 'data' (default; views, logics, resources) or 'project' (metadata)")),
+                    "sc_id", "path", "find", "replace"),
+            def("delete_project_file", "Delete one file inside a project (directories are refused)",
+                    props(s("sc_id", "Project id (sc_id)"), s("path", "File path relative to the project root"),
+                            s("area", "Project area: 'data' (default; views, logics, resources) or 'project' (metadata)")),
+                    "sc_id", "path"),
+            def("rename_project_file", "Rename or move a file or directory inside a project",
+                    props(s("sc_id", "Project id (sc_id)"),
+                            s("from", "Source path relative to the project root"),
+                            s("to", "Destination path relative to the project root"),
+                            s("area", "Project area: 'data' (default; views, logics, resources) or 'project' (metadata)")),
+                    "sc_id", "from", "to"),
+            def("make_directory", "Create a directory (including parents) inside a project",
+                    props(s("sc_id", "Project id (sc_id)"), s("path", "Directory path relative to the project root"),
+                            s("area", "Project area: 'data' (default; views, logics, resources) or 'project' (metadata)")),
+                    "sc_id", "path"),
+            def("open_screen", "Open one of Sketchware Pro's screens on the device. Use to show your work or bring "
+                            + "up the right editor/manager. Screen ids: projects, editor, library, connectors, "
+                            + "icons, ai_settings, assistant.",
+                    props(s("screen", "Screen id: projects, editor, library, connectors, icons, ai_settings, or assistant"),
+                            s("sc_id", "Optional project id (sc_id) when the screen needs a project")),
+                    "screen"),
             def("ask_ai", "Send a message to the built-in AI assistant and get its reply",
                     props(s("message", "Message to send to the AI assistant")), "message"),
             def("delegate_subagent", "Delegate a focused, independent analysis to Stanley's model as a separate "
@@ -244,14 +276,32 @@ public final class AgentTools {
                     return new Result(GSON.toJson(project), false);
                 }
                 case "list_project_files":
-                    return new Result(listProjectFiles(str(arguments, "sc_id"), str(arguments, "path")), false);
+                    return new Result(listProjectFiles(str(arguments, "sc_id"), str(arguments, "path"),
+                            str(arguments, "area")), false);
                 case "read_project_file":
-                    return new Result(readProjectFile(str(arguments, "sc_id"), str(arguments, "path")), false);
+                    return new Result(readProjectFile(str(arguments, "sc_id"), str(arguments, "path"),
+                            str(arguments, "area")), false);
                 case "write_project_file": {
                     boolean overwrite = arguments.has("overwrite") && arguments.get("overwrite").getAsBoolean();
                     return new Result(writeProjectFile(str(arguments, "sc_id"), str(arguments, "path"),
-                            str(arguments, "content"), overwrite), false);
+                            str(arguments, "content"), overwrite, str(arguments, "area")), false);
                 }
+                case "edit_project_file": {
+                    boolean replaceAll = arguments.has("replace_all") && arguments.get("replace_all").getAsBoolean();
+                    return new Result(editProjectFile(str(arguments, "sc_id"), str(arguments, "path"),
+                            str(arguments, "find"), str(arguments, "replace"), replaceAll, str(arguments, "area")), false);
+                }
+                case "delete_project_file":
+                    return new Result(deleteProjectFile(str(arguments, "sc_id"), str(arguments, "path"),
+                            str(arguments, "area")), false);
+                case "rename_project_file":
+                    return new Result(renameProjectFile(str(arguments, "sc_id"), str(arguments, "from"),
+                            str(arguments, "to"), str(arguments, "area")), false);
+                case "make_directory":
+                    return new Result(makeDirectory(str(arguments, "sc_id"), str(arguments, "path"),
+                            str(arguments, "area")), false);
+                case "open_screen":
+                    return new Result(openScreen(context, str(arguments, "screen"), str(arguments, "sc_id")), false);
                 case "ask_ai": {
                     String message = str(arguments, "message");
                     if (message.isEmpty()) return new Result("missing 'message' argument", true);
@@ -434,9 +484,9 @@ public final class AgentTools {
                     try {
                         File root = projectRoot(scId);
                         File targetFile = resolveProjectPath(root, target, false);
-                        String currentContent = targetFile.exists() ? readProjectFile(scId, target) : "";
+                        String currentContent = targetFile.exists() ? readProjectFile(scId, target, "") : "";
                         String newContent = currentContent + "\n" + snippet;
-                        writeProjectFile(scId, target, newContent, true);
+                        writeProjectFile(scId, target, newContent, true, "");
                         return new Result("Snippet inserted into " + target, false);
                     } catch (Exception e) {
                         return new Result("Failed to insert snippet: " + e.getMessage(), true);
@@ -559,10 +609,28 @@ public final class AgentTools {
     // ------------------------------------------------ project file helpers
 
     private static File projectRoot(String scId) throws IOException {
+        return projectRoot(scId, "");
+    }
+
+    /**
+     * Resolves the project root for the given area: 'project' (metadata under
+     * {@code .sketchware/mysc}) or 'data' (views, logics, resources under
+     * {@code .sketchware/data}); empty defaults to 'data'.
+     */
+    private static File projectRoot(String scId, String area) throws IOException {
         if (scId == null || scId.trim().isEmpty() || lC.b(scId) == null)
             throw new IllegalArgumentException("project not found");
-        File root = new File(wq.getAbsolutePathOf(wq.b), scId).getCanonicalFile();
-        File projects = new File(wq.getAbsolutePathOf(wq.b)).getCanonicalFile();
+        String areaName = area == null ? "" : area.trim().toLowerCase(Locale.ROOT);
+        String base;
+        if (areaName.isEmpty() || "data".equals(areaName)) {
+            base = wq.d;
+        } else if ("project".equals(areaName)) {
+            base = wq.b;
+        } else {
+            throw new IllegalArgumentException("area must be 'data' or 'project'");
+        }
+        File projects = new File(wq.getAbsolutePathOf(base)).getCanonicalFile();
+        File root = new File(projects, scId).getCanonicalFile();
         if (!root.getPath().startsWith(projects.getPath() + File.separator) || !root.isDirectory())
             throw new IllegalArgumentException("project directory is unavailable");
         return root;
@@ -581,8 +649,8 @@ public final class AgentTools {
         return target;
     }
 
-    private static String listProjectFiles(String scId, String relative) throws IOException {
-        File root = projectRoot(scId);
+    private static String listProjectFiles(String scId, String relative, String area) throws IOException {
+        File root = projectRoot(scId, area);
         File directory = resolveProjectPath(root, relative, true);
         if (!directory.isDirectory()) throw new IllegalArgumentException("directory not found");
         File[] files = directory.listFiles();
@@ -600,8 +668,8 @@ public final class AgentTools {
         return out.length() == 0 ? "(empty directory)" : out.toString();
     }
 
-    private static String readProjectFile(String scId, String relative) throws IOException {
-        File file = resolveProjectPath(projectRoot(scId), relative, false);
+    private static String readProjectFile(String scId, String relative, String area) throws IOException {
+        File file = resolveProjectPath(projectRoot(scId, area), relative, false);
         if (!file.isFile()) throw new IllegalArgumentException("file not found");
         if (file.length() > 256 * 1024) throw new IllegalArgumentException("file exceeds 256 KB read limit");
         try (InputStream in = new FileInputStream(file); ByteArrayOutputStream out = new ByteArrayOutputStream()) {
@@ -615,24 +683,111 @@ public final class AgentTools {
         }
     }
 
-    private static String writeProjectFile(String scId, String relative, String content, boolean overwrite)
-            throws IOException {
+    private static String writeProjectFile(String scId, String relative, String content, boolean overwrite,
+                                           String area) throws IOException {
         if (content == null) throw new IllegalArgumentException("content is required");
         byte[] data = content.getBytes(StandardCharsets.UTF_8);
         if (data.length > 1024 * 1024) throw new IllegalArgumentException("file exceeds 1 MB write limit");
-        File root = projectRoot(scId);
+        File root = projectRoot(scId, area);
         File file = resolveProjectPath(root, relative, false);
         if (file.isDirectory()) throw new IllegalArgumentException("target is a directory");
         if (file.exists() && !overwrite) throw new IllegalArgumentException("file exists; pass overwrite=true to replace it");
         File parent = file.getParentFile();
         if (parent == null || (!parent.exists() && !parent.mkdirs())) throw new IOException("could not create parent directory");
-        file = resolveProjectPath(root, relative, false);
-        if (file.exists() && !overwrite) throw new IllegalArgumentException("file exists; pass overwrite=true to replace it");
         try (FileOutputStream out = new FileOutputStream(file, false)) {
             out.write(data);
             out.getFD().sync();
         }
         return "Saved " + relative + " (" + data.length + " bytes)";
+    }
+
+    /** Precise find/replace editing of an existing project file. */
+    private static String editProjectFile(String scId, String relative, String find, String replace,
+                                          boolean replaceAll, String area) throws IOException {
+        if (find == null || find.isEmpty()) throw new IllegalArgumentException("'find' text is required");
+        String current = readProjectFile(scId, relative, area);
+        int occurrences = countOccurrences(current, find);
+        if (occurrences == 0) throw new IllegalArgumentException("find text not found in " + relative);
+        String replacement = replace == null ? "" : replace;
+        String updated = replaceAll
+                ? current.replace(find, replacement)
+                : current.replaceFirst(java.util.regex.Pattern.quote(find),
+                        java.util.regex.Matcher.quoteReplacement(replacement));
+        byte[] data = updated.getBytes(StandardCharsets.UTF_8);
+        if (data.length > 1024 * 1024) throw new IllegalArgumentException("file would exceed 1 MB write limit");
+        File file = resolveProjectPath(projectRoot(scId, area), relative, false);
+        try (FileOutputStream out = new FileOutputStream(file, false)) {
+            out.write(data);
+            out.getFD().sync();
+        }
+        int replaced = replaceAll ? occurrences : 1;
+        return "Edited " + relative + ": replaced " + replaced + " of " + occurrences + " occurrence(s)";
+    }
+
+    private static int countOccurrences(String text, String find) {
+        int count = 0;
+        int index = 0;
+        while ((index = text.indexOf(find, index)) != -1) {
+            count++;
+            index += find.length();
+        }
+        return count;
+    }
+
+    private static String deleteProjectFile(String scId, String relative, String area) throws IOException {
+        File file = resolveProjectPath(projectRoot(scId, area), relative, false);
+        if (!file.exists()) throw new IllegalArgumentException("file not found");
+        if (file.isDirectory()) throw new IllegalArgumentException("directories are refused; delete or move files instead");
+        String name = file.getName();
+        if (!file.delete()) throw new IOException("could not delete " + relative);
+        return "Deleted " + relative + " (" + name + ")";
+    }
+
+    private static String renameProjectFile(String scId, String from, String to, String area) throws IOException {
+        if (from == null || from.trim().isEmpty() || to == null || to.trim().isEmpty())
+            throw new IllegalArgumentException("'from' and 'to' are required");
+        File root = projectRoot(scId, area);
+        File source = resolveProjectPath(root, from, false);
+        if (!source.exists()) throw new IllegalArgumentException("source not found: " + from);
+        File destination = resolveProjectPath(root, to, false);
+        if (destination.exists()) throw new IllegalArgumentException("destination already exists: " + to);
+        File parent = destination.getParentFile();
+        if (parent == null || (!parent.exists() && !parent.mkdirs())) throw new IOException("could not create destination directory");
+        if (!source.renameTo(destination)) throw new IOException("could not rename " + from + " to " + to);
+        return "Renamed " + from + " -> " + to;
+    }
+
+    private static String makeDirectory(String scId, String relative, String area) throws IOException {
+        File directory = resolveProjectPath(projectRoot(scId, area), relative, false);
+        if (directory.exists()) {
+            if (directory.isDirectory()) return "Directory already exists: " + relative;
+            throw new IllegalArgumentException("a file with that name already exists");
+        }
+        if (!directory.mkdirs()) throw new IOException("could not create directory " + relative);
+        return "Created directory " + relative;
+    }
+
+    /** Launches a first-party IDE screen; real app control from the agent. */
+    private static String openScreen(Context context, String screen, String scId) {
+        if (screen == null || screen.trim().isEmpty())
+            throw new IllegalArgumentException("'screen' argument is required");
+        String id = screen.trim().toLowerCase(Locale.ROOT);
+        Class<?> target = switch (id) {
+            case "projects" -> pro.sketchware.activities.main.activities.MainActivity.class;
+            case "editor" -> com.besome.sketch.design.DesignActivity.class;
+            case "library" -> com.besome.sketch.editor.manage.library.ManageLibraryActivity.class;
+            case "connectors" -> pro.sketchware.connectors.ConnectorsActivity.class;
+            case "icons" -> pro.sketchware.activities.importicon.ImportIconActivity.class;
+            case "ai_settings" -> pro.sketchware.ai.AiSettingsActivity.class;
+            case "assistant" -> pro.sketchware.ai.AssistantActivity.class;
+            default -> throw new IllegalArgumentException(
+                    "unknown screen; use projects, editor, library, connectors, icons, ai_settings, or assistant");
+        };
+        Intent intent = new Intent(context, target);
+        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        if (scId != null && !scId.trim().isEmpty()) intent.putExtra("sc_id", scId.trim());
+        context.startActivity(intent);
+        return "Opened screen: " + id;
     }
 
     /** Fetches a public HTTPS text page; local/private targets are rejected. */

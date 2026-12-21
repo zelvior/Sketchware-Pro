@@ -4,7 +4,7 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.view.Gravity;
 import android.view.View;
-import android.widget.FrameLayout;
+import android.widget.LinearLayout;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
@@ -240,7 +240,7 @@ public class AssistantActivity extends BaseAppCompatActivity {
     }
 
     private void updateEmptyState() {
-        binding.emptyText.setVisibility(messages.isEmpty() ? View.VISIBLE : View.GONE);
+        binding.emptyState.setVisibility(messages.isEmpty() ? View.VISIBLE : View.GONE);
     }
 
     private void loadHistory() {
@@ -252,8 +252,9 @@ public class AssistantActivity extends BaseAppCompatActivity {
                 JsonObject entry = array.get(i).getAsJsonObject();
                 String role = entry.has("role") ? entry.get("role").getAsString() : "";
                 String content = entry.has("content") ? entry.get("content").getAsString() : "";
+                String time = entry.has("time") ? entry.get("time").getAsString() : "";
                 if (!role.isEmpty() && !content.isEmpty()) {
-                    messages.add(new Message(role, content));
+                    messages.add(new Message(role, content, time));
                 }
             }
         } catch (JsonSyntaxException | IllegalStateException ignored) {
@@ -269,6 +270,7 @@ public class AssistantActivity extends BaseAppCompatActivity {
             JsonObject entry = new JsonObject();
             entry.addProperty("role", message.role);
             entry.addProperty("content", message.content);
+            entry.addProperty("time", message.time);
             array.add(entry);
         }
         getSharedPreferences(PREFS_HISTORY, MODE_PRIVATE)
@@ -280,10 +282,17 @@ public class AssistantActivity extends BaseAppCompatActivity {
     private static final class Message {
         final String role;
         final String content;
+        final String time;
 
         Message(String role, String content) {
+            this(role, content, new java.text.SimpleDateFormat("HH:mm", java.util.Locale.getDefault())
+                    .format(new java.util.Date()));
+        }
+
+        Message(String role, String content, String time) {
             this.role = role;
             this.content = content;
+            this.time = time == null ? "" : time;
         }
     }
 
@@ -302,36 +311,29 @@ public class AssistantActivity extends BaseAppCompatActivity {
             Message message = messages.get(position);
             boolean isUser = "user".equals(message.role);
 
-            FrameLayout.LayoutParams params = (FrameLayout.LayoutParams)
-                    holder.itemBinding.messageCard.getLayoutParams();
-            params.gravity = isUser ? Gravity.END : Gravity.START;
-            holder.itemBinding.messageCard.setLayoutParams(params);
+            LinearLayout root = (LinearLayout) holder.itemView;
+            root.setGravity(isUser ? Gravity.END : Gravity.START);
 
-            if (isUser) {
-                holder.itemBinding.messageCard.setCardBackgroundColor(
-                        ContextCompat.getColor(AssistantActivity.this, R.color.color_accent));
-                holder.itemBinding.messageText.setTextColor(
-                        ContextCompat.getColor(AssistantActivity.this, android.R.color.white));
-                final String content = message.content;
-                holder.itemBinding.messageText.setText("");
-                new android.os.Handler(android.os.Looper.getMainLooper()).post(() -> {
-                    for (int i = 0; i <= content.length(); i++) {
-                        final int idx = i;
-                        holder.itemBinding.messageText.postDelayed(() -> holder.itemBinding.messageText.setText(content.substring(0, idx)), i * 20L);
-                    }
-                });
-            } else {
-                holder.itemBinding.messageCard.setCardBackgroundColor(
-                        com.google.android.material.color.MaterialColors.getColor(
-                                holder.itemView,
-                                com.google.android.material.R.attr.colorSurfaceContainerHigh));
-                holder.itemBinding.messageText.setTextColor(
-                        com.google.android.material.color.MaterialColors.getColor(
-                                holder.itemView,
-                                com.google.android.material.R.attr.colorOnSurface));
-                Markwon markwon = Markwon.create(holder.itemView.getContext());
-                markwon.setMarkdown(holder.itemBinding.messageText, message.content);
-            }
+            holder.itemBinding.messageRole.setText(isUser
+                    ? getString(R.string.ai_role_user)
+                    : getString(R.string.ai_assistant_title));
+            holder.itemBinding.messageRole.setVisibility(position > 0
+                    && !isUser
+                    && position + 1 < messages.size()
+                    && !"user".equals(messages.get(position + 1).role)
+                    ? View.GONE : View.VISIBLE);
+            holder.itemBinding.messageTime.setText(message.time);
+
+            holder.itemBinding.messageBubble.setBackgroundResource(isUser
+                    ? R.drawable.ai_bubble_user
+                    : R.drawable.ai_bubble_assistant);
+            holder.itemBinding.messageText.setTextColor(isUser
+                    ? ContextCompat.getColor(AssistantActivity.this, android.R.color.white)
+                    : com.google.android.material.color.MaterialColors.getColor(
+                            holder.itemView, com.google.android.material.R.attr.colorOnSurface));
+
+            Markwon markwon = Markwon.create(holder.itemView.getContext());
+            markwon.setMarkdown(holder.itemBinding.messageText, message.content);
         }
 
         @Override

@@ -994,6 +994,8 @@ ACTION_VIEW
 
     <!--  Generative AI assistant  -->
     <string name="ai_assistant_title">Stanley</string>
+    <string name="ai_assistant_subtitle">Autonomous app-building agent</string>
+    <string name="ai_role_user">You</string>
     <string name="ai_settings_title">AI Settings</string>
     <string name="ai_input_hint">Ask anything…</string>
     <string name="ai_send">Send</string>
