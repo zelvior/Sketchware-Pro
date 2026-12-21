@@ -41,6 +41,7 @@ public class AssistantActivity extends BaseAppCompatActivity {
 
     private ActivityAiAssistantBinding binding;
     private ChatAdapter adapter;
+    private Markwon markwon;
     private final List<Message> messages = new ArrayList<>();
     private boolean awaitingReply;
     private boolean agentMode;
@@ -107,6 +108,7 @@ public class AssistantActivity extends BaseAppCompatActivity {
         });
 
         loadHistory();
+        markwon = Markwon.create(this);
         adapter = new ChatAdapter();
         binding.chatList.setLayoutManager(new LinearLayoutManager(this));
         binding.chatList.setAdapter(adapter);
@@ -328,13 +330,30 @@ public class AssistantActivity extends BaseAppCompatActivity {
             holder.itemBinding.messageBubble.setBackgroundResource(isUser
                     ? R.drawable.ai_bubble_user
                     : R.drawable.ai_bubble_assistant);
-            holder.itemBinding.messageText.setTextColor(isUser
-                    ? ContextCompat.getColor(AssistantActivity.this, android.R.color.white)
-                    : com.google.android.material.color.MaterialColors.getColor(
-                            holder.itemView, com.google.android.material.R.attr.colorOnSurface));
 
-            Markwon markwon = Markwon.create(holder.itemView.getContext());
-            markwon.setMarkdown(holder.itemBinding.messageText, message.content);
+            if (isUser) {
+                // User messages stay compact markdown
+                holder.itemBinding.messageText.setVisibility(View.VISIBLE);
+                holder.itemBinding.messageComponents.setVisibility(View.GONE);
+                holder.itemBinding.messageText.setTextColor(
+                        ContextCompat.getColor(AssistantActivity.this, android.R.color.white));
+                markwon.setMarkdown(holder.itemBinding.messageText, message.content);
+            } else {
+                // Assistant messages render rich components: code blocks with
+                // copy buttons, callouts, action buttons, file chips, kv cards,
+                // tables and dividers — with markdown paragraphs in between.
+                holder.itemBinding.messageText.setVisibility(View.GONE);
+                holder.itemBinding.messageComponents.setVisibility(View.VISIBLE);
+                MessageRenderer.render(markwon, holder.itemBinding.messageComponents,
+                        message.content, (label, payload) -> {
+                            binding.chatInput.setText(payload);
+                            send();
+                        });
+            }
+
+            holder.itemBinding.messageCopy.setOnClickListener(v ->
+                    MessageRenderer.copyToClipboard(AssistantActivity.this,
+                            message.content, getString(R.string.ai_message_copied)));
         }
 
         @Override

@@ -62,6 +62,37 @@ public final class AiSettings {
 
     private static final String KEY_USER_SYSTEM_PROMPT = "user_system_prompt";
 
+    /**
+     * Documents the rich message components the chat UI can render, so the
+     * model emits them instead of plain markdown-only replies.
+     */
+    private static final String MESSAGE_COMPONENTS_PROMPT =
+            "\n\nMessage components (you can and SHOULD use these in replies — they render as interactive UI, not plain markdown):\n"
+            + "1. Code: always fenced blocks with a language (```java ... ```). Each renders with a Copy button. Use ```diff for before/after or patches (+/- lines are colored).\n"
+            + "2. Callouts: :::info Title / body / ::: — also warn, success, error. GitHub-style > [!NOTE] alerts work too.\n"
+            + "3. Action buttons: :::buttons / - Fix it for me / - Show file | read file Foo.java / ::: — each line is a tappable button that sends that text (or the part after |) back to you.\n"
+            + "4. Files: :::file / path/to/File.java / ::: — file chip with Copy-path.\n"
+            + "5. Key/value: :::kv / Model: gpt-4o / Duration: 2.3s / :::.\n"
+            + "6. Tables: standard GFM | a | b | tables. Dividers: ---\n"
+            + "7. Images: :::image https://url | caption — renders the image with Open/Copy-link.\n"
+            + "8. Progress: :::progress 42 | Building APK — determinate bar (use 'indeterminate' instead of a number when unknown).\n"
+            + "9. Loading: :::loading Compiling resources — spinner row for ongoing work.\n"
+            + "10. Steps: :::steps / done Compiled / fail Lint / pending Signed / ::: — status list (done|fail|pending or [x]/[!]/[ ] prefixes).\n"
+            + "11. Details: :::details Advanced explanation / body / ::: — collapsible section for long digressions.\n"
+            + "12. Quote: :::quote Author name / body / ::: — styled quotation with attribution.\n"
+            + "13. Bars: :::bars / Build time: 42 / Tests: 90 / ::: — horizontal bar chart from Label: number lines.\n"
+            + "14. Timeline: :::timeline / 12:04 Started build / 12:06 Tests passed / ::: — timeline entries (time | text).\n"
+            + "15. Links: :::link https://docs.example.com | Title | One-line description — rich link card.\n"
+            + "16. Terminal: :::cmd gradlew assembleDebug — terminal-style card with Copy and Run buttons (Run sends 'run: <cmd>' back to you).\n"
+            + "17. Colors: :::color #4F46E5 | Primary — swatch with hex and Copy.\n"
+            + "18. Tags: :::tags kotlin, material3, urgent — chip row.\n"
+            + "19. Result: :::result pass | Build succeeded | 2 warnings — hero result card (pass|fail|warn + title | subtitle). Use for build/test outcomes.\n"
+            + "20. Secret: :::secret ghp_xxxx — masked value with Reveal and Copy.\n"
+            + "21. Stats: :::stats / Screens: 12 / Blocks: 1098 / Size: 204MB / ::: — stat cards row (Label: value).\n"
+            + "22. Map: :::map Office | 31.5204,74.3587 — location card with Open-in-maps.\n"
+            + "23. Task lists: - [x] done item / - [ ] todo item — interactive checkboxes.\n"
+            + "Prefer components over plain text: code in fenced blocks, outcomes in :::result/:::stats, caveats in :::info/:::warn, next steps in :::buttons, long asides in :::details, numbers in :::bars/:::progress.\n";
+
     // Non-editable, hidden brief main system prompt
     private static final String CORE_MAIN_PROMPT =
             "You are Stanley, the autonomous AI coding agent built into Sketchware Pro (an Android IDE for "
@@ -131,7 +162,8 @@ public final class AiSettings {
 
     public static String getSystemPrompt(Context context) {
         String userPrompt = getUserSystemPrompt(context);
-        return CORE_MAIN_PROMPT + (userPrompt.isEmpty() ? "" : "\n\nUser Instructions:\n" + userPrompt);
+        return CORE_MAIN_PROMPT + MESSAGE_COMPONENTS_PROMPT
+                + (userPrompt.isEmpty() ? "" : "\n\nUser Instructions:\n" + userPrompt);
     }
 
     public static String getUserSystemPrompt(Context context) {
