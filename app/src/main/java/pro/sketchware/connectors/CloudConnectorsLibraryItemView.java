@@ -7,8 +7,6 @@ import androidx.annotation.Nullable;
 import com.besome.sketch.beans.ProjectLibraryBean;
 import com.besome.sketch.editor.manage.library.LibraryItemView;
 
-import java.util.List;
-
 import pro.sketchware.R;
 
 /**
@@ -27,8 +25,7 @@ public class CloudConnectorsLibraryItemView extends LibraryItemView {
     @Override
     public void setData(@Nullable ProjectLibraryBean projectLibraryBean) {
         ConnectorManager manager = ConnectorManager.load(sc_id);
-        List<String> enabled = manager.getEnabledIds();
-        boolean anyEnabled = !enabled.isEmpty();
+        boolean anyEnabled = !manager.getEnabledIds().isEmpty();
 
         icon.setImageResource(R.drawable.ic_mtrl_firebase_cloud);
         title.setText(R.string.connectors_title);

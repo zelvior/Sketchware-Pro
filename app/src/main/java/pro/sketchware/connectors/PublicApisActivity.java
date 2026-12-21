@@ -7,6 +7,7 @@ import android.text.InputType;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.EditText;
+import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
@@ -85,9 +86,9 @@ public class PublicApisActivity extends BaseAppCompatActivity
 
     private void showApiDialog(@NonNull PublicApiCatalog.PublicApi api) {
         View content = getLayoutInflater().inflate(R.layout.dialog_connector_configure, null);
-        var description = content.findViewById<TextView>(R.id.connector_description);
-        var fields = content.findViewById<android.widget.LinearLayout>(R.id.credential_fields);
-        var emptyNote = content.findViewById<TextView>(R.id.empty_fields_note);
+        TextView description = content.findViewById(R.id.connector_description);
+        LinearLayout fields = content.findViewById(R.id.credential_fields);
+        TextView emptyNote = content.findViewById(R.id.empty_fields_note);
         emptyNote.setVisibility(View.GONE);
 
         description.setText((api.description == null ? "" : api.description + "\n\n")

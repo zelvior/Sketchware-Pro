@@ -123,7 +123,7 @@ public class ConnectorsActivity extends BaseAppCompatActivity
                 input.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
                 layout.setEndIconMode(TextInputLayout.END_ICON_PASSWORD_TOGGLE);
             } else {
-                input.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_URI);
+                input.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_URI);
             }
             layout.addView(input);
             dialogBinding.credentialFields.addView(layout);
