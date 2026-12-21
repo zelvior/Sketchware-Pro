@@ -93,12 +93,6 @@
                 android:layout_height="wrap_content"
                 android:icon="@drawable/ic_mtrl_list"
                 android:text="@string/common_word_projects" />
-
-            <com.google.android.material.tabs.TabItem
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:icon="@drawable/sketchub_letter_logo"
-                android:text="@string/common_word_store" />
         </com.google.android.material.tabs.TabLayout>
 
     </androidx.coordinatorlayout.widget.CoordinatorLayout>
