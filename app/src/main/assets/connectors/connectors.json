@@ -1021,6 +1021,57 @@
     "Authorization": "{auth_header}"
    },
    "sampleEndpoints": []
+  },
+  {
+   "id": "nowpayments",
+   "name": "NOWPayments",
+   "description": "Crypto payment gateway: invoices, payments, payouts, IPN callbacks",
+   "category": "payments",
+   "docsUrl": "https://nowpayments.io/documentation",
+   "authType": "api_key",
+   "credentialFields": [
+    {
+     "id": "api_key",
+     "label": "API key",
+     "hint": "Dashboard > Settings > Payments",
+     "secret": true,
+     "placeholder": ""
+    },
+    {
+     "id": "ipn_secret",
+     "label": "IPN secret key (for verifying callbacks)",
+     "hint": "Dashboard > Payment settings > IPN",
+     "secret": true,
+     "placeholder": ""
+    },
+    {
+     "id": "email",
+     "label": "Dashboard email (for payouts JWT, optional)",
+     "hint": "",
+     "secret": false,
+     "placeholder": ""
+    },
+    {
+     "id": "password",
+     "label": "Dashboard password (for payouts JWT, optional)",
+     "hint": "",
+     "secret": true,
+     "placeholder": ""
+    }
+   ],
+   "baseUrlTemplate": "https://api.nowpayments.io/v1",
+   "defaultHeaders": {
+    "x-api-key": "{api_key}",
+    "Content-Type": "application/json"
+   },
+   "sampleEndpoints": [
+    "/status",
+    "/currencies",
+    "/estimate?amount=10&currency_from=usd&currency_to=btc",
+    "/payment",
+    "/invoice",
+    "/balance"
+   ]
   }
  ]
 }

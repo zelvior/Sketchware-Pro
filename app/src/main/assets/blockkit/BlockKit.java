@@ -2783,4 +2783,94 @@ public final class BlockKit {
         return principal * r * pow / (pow - 1);
     }
 
+
+    // ---- HMAC / IPN verification (NOWPayments and generic) ----
+    public static String hmacSha512Hex(String key, String message) {
+        try {
+            javax.crypto.Mac mac = javax.crypto.Mac.getInstance("HmacSHA512");
+            mac.init(new javax.crypto.spec.SecretKeySpec(key.getBytes("UTF-8"), "HmacSHA512"));
+            return toHex(mac.doFinal(message.getBytes("UTF-8")));
+        } catch (Throwable t) {
+            return "";
+        }
+    }
+    public static String jsonCanonical(String json) {
+        try {
+            JsonElement e = JsonParser.parseString(json);
+            return canonicalize(e);
+        } catch (Throwable t) {
+            return json;
+        }
+    }
+    private static String canonicalize(JsonElement e) {
+        if (e == null || e.isJsonNull()) {
+            return "null";
+        }
+        if (e.isJsonPrimitive()) {
+            return e.toString();
+        }
+        if (e.isJsonArray()) {
+            StringBuilder sb = new StringBuilder();
+            sb.append('[');
+            boolean first = true;
+            for (JsonElement el : e.getAsJsonArray()) {
+                if (!first) sb.append(',');
+                first = false;
+                sb.append(canonicalize(el));
+            }
+            sb.append(']');
+            return sb.toString();
+        }
+        JsonObject o = e.getAsJsonObject();
+        java.util.List<String> keys = new java.util.ArrayList<String>();
+        for (java.util.Map.Entry<String, JsonElement> en : o.entrySet()) {
+            keys.add(en.getKey());
+        }
+        java.util.Collections.sort(keys);
+        StringBuilder sb = new StringBuilder();
+        sb.append('{');
+        boolean first = true;
+        for (String k : keys) {
+            if (!first) sb.append(',');
+            first = false;
+            sb.append('"').append(jsonEscape(k)).append("\":").append(canonicalize(o.get(k)));
+        }
+        sb.append('}');
+        return sb.toString();
+    }
+    public static String nowpaymentsIpnSignature(String bodyJson, String ipnSecret) {
+        return hmacSha512Hex(ipnSecret.trim(), jsonCanonical(bodyJson));
+    }
+    public static boolean nowpaymentsIpnValid(String bodyJson, String signature, String ipnSecret) {
+        if (signature == null || signature.trim().isEmpty()) {
+            return false;
+        }
+        String expected = nowpaymentsIpnSignature(bodyJson, ipnSecret);
+        if (expected.isEmpty()) {
+            return false;
+        }
+        // constant-time comparison
+        String a = expected.toLowerCase(Locale.ROOT);
+        String b = signature.trim().toLowerCase(Locale.ROOT);
+        if (a.length() != b.length()) {
+            return false;
+        }
+        int diff = 0;
+        for (int i = 0; i < a.length(); i++) {
+            diff |= a.charAt(i) ^ b.charAt(i);
+        }
+        return diff == 0;
+    }
+    public static boolean npPaid(String status) {
+        return "finished".equals(status);
+    }
+    public static boolean npPending(String status) {
+        return "waiting".equals(status) || "confirming".equals(status)
+                || "confirmed".equals(status) || "sending".equals(status)
+                || "partially_paid".equals(status);
+    }
+    public static boolean npFailed(String status) {
+        return "failed".equals(status) || "refunded".equals(status) || "expired".equals(status);
+    }
+
 }
