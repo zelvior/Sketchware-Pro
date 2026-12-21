@@ -107,9 +107,9 @@ public class SketchApplication extends Application {
         }).start();
         new Thread(() -> {
             try {
-                pro.sketchware.connectors.ConnectorBlocks.seedCustomBlockFiles();
+                pro.sketchware.connectors.BlockPackSeeder.seedEverything();
             } catch (Throwable t) {
-                Log.e("ConnectorBlocks", "Startup block seeding failed", t);
+                Log.e("BlockPackSeeder", "Startup block seeding failed", t);
             }
         }, "CloudBlocks-Seed").start();
     }

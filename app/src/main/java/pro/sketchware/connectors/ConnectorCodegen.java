@@ -4,6 +4,7 @@ import androidx.annotation.NonNull;
 
 import java.io.File;
 import java.io.IOException;
+import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.util.Base64;
@@ -47,6 +48,13 @@ public final class ConnectorCodegen {
                 generateCloudConnectors(manager, publicApis), StandardCharsets.UTF_8);
         Files.writeString(new File(packageDir, "CloudClient.java").toPath(),
                 generateCloudClient(), StandardCharsets.UTF_8);
+        // BlockKit: safe helpers behind the bundled block packs. Static source,
+        // shipped as an asset and copied verbatim into every built app.
+        try (InputStream blockKit = pro.sketchware.SketchApplication.getContext()
+                .getAssets().open("blockkit/BlockKit.java")) {
+            Files.copy(blockKit, new File(packageDir, "BlockKit.java").toPath(),
+                    java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+        }
     }
 
     // ------------------------------------------------------------------
