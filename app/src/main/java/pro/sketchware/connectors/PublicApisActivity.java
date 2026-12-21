@@ -7,6 +7,7 @@ import android.text.InputType;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.EditText;
+import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
@@ -61,11 +62,25 @@ public class PublicApisActivity extends BaseAppCompatActivity
         binding.apisList.setLayoutManager(new LinearLayoutManager(this));
         binding.apisList.setAdapter(adapter);
         binding.searchInput.addTextChangedListener(adapter.newSearchWatcher());
-        updateEmptyHint();
+
+        // The catalog is ~900 KB of JSON: parse it off the main thread so the
+        // screen appears instantly even on low-end devices.
+        binding.emptyHint.setText(R.string.public_apis_loading);
+        new Thread(() -> {
+            PublicApiCatalog.getAll();
+            runOnUiThread(() -> {
+                if (isFinishing() || isDestroyed()) return;
+                adapter.refresh();
+                updateEmptyHint();
+            });
+        }, "PublicApis-load").start();
     }
 
     private void updateEmptyHint() {
         boolean empty = adapter.getItemCount() == 0;
+        if (empty) {
+            binding.emptyHint.setText(R.string.public_apis_empty_hint);
+        }
         binding.emptyHint.setVisibility(empty ? View.VISIBLE : View.GONE);
         binding.apisList.setVisibility(empty ? View.GONE : View.VISIBLE);
     }
@@ -97,12 +112,12 @@ public class PublicApisActivity extends BaseAppCompatActivity
                 + "\nCORS: " + (api.cors == null || api.cors.isEmpty() ? "?" : api.cors));
 
         TextInputLayout layout = new TextInputLayout(this);
-        layout.setLayoutParams(new ViewGroup.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        layout.setLayoutParams(new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
         layout.setHint(R.string.public_apis_auth_hint);
         TextInputEditText input = new TextInputEditText(layout.getContext());
-        input.setLayoutParams(new ViewGroup.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        input.setLayoutParams(new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
         input.setSingleLine(true);
         input.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
         input.setText(manager.getAuthValue(api.id));
