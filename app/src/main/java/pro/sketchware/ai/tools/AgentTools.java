@@ -986,7 +986,11 @@ public final class AgentTools {
 
     private static Definition def(String name, String description, JsonObject properties, String... required) {
         JsonArray array = new JsonArray();
-        for (String value : required) array.add(value);
+        // A null varargs array means "no required parameters" (e.g. def(..., (String[]) null)).
+        // Guard it: unguarded iteration here once crashed the whole class initializer.
+        if (required != null) {
+            for (String value : required) array.add(value);
+        }
         return new Definition(name, description, properties, array);
     }
 
