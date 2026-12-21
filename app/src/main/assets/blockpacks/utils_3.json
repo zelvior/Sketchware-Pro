@@ -1,0 +1,536 @@
+{
+ "palettes": [
+  {
+   "name": "Date & Time",
+   "color": "#8E24AA",
+   "blocks": [
+    {
+     "type": "h",
+     "spec": "Now"
+    },
+    {
+     "name": "dtNowMillis",
+     "type": "d",
+     "spec": "current time in milliseconds",
+     "code": "System.currentTimeMillis()"
+    },
+    {
+     "name": "dtNowSeconds",
+     "type": "d",
+     "spec": "current unix timestamp",
+     "code": "System.currentTimeMillis() / 1000"
+    },
+    {
+     "name": "dtIsoNow",
+     "type": "s",
+     "spec": "current time as ISO text",
+     "code": "pro.sketchware.cloud.BlockKit.isoNow()"
+    },
+    {
+     "type": "h",
+     "spec": "Format & Parse"
+    },
+    {
+     "name": "dtFormat",
+     "type": "s",
+     "spec": "format time %s as %s",
+     "code": "pro.sketchware.cloud.BlockKit.formatDate(%1$s, %2$s)"
+    },
+    {
+     "name": "dtFormatIso",
+     "type": "s",
+     "spec": "format time %s as ISO date",
+     "code": "pro.sketchware.cloud.BlockKit.formatDate(%1$s, \"yyyy-MM-dd'T'HH:mm:ss'Z'\")"
+    },
+    {
+     "name": "dtFormatDate",
+     "type": "s",
+     "spec": "format time %s as date",
+     "code": "pro.sketchware.cloud.BlockKit.formatDate(%1$s, \"yyyy-MM-dd\")"
+    },
+    {
+     "name": "dtFormatTime",
+     "type": "s",
+     "spec": "format time %s as time",
+     "code": "pro.sketchware.cloud.BlockKit.formatDate(%1$s, \"HH:mm:ss\")"
+    },
+    {
+     "name": "dtFormatFriendly",
+     "type": "s",
+     "spec": "format time %s as readable date",
+     "code": "pro.sketchware.cloud.BlockKit.formatDate(%1$s, \"MMM d, yyyy\")"
+    },
+    {
+     "name": "dtParse",
+     "type": "d",
+     "spec": "parse text %s with pattern %s to time",
+     "code": "pro.sketchware.cloud.BlockKit.parseDate(%1$s, %2$s)"
+    },
+    {
+     "name": "dtParseIso",
+     "type": "d",
+     "spec": "parse ISO date %s to time",
+     "code": "pro.sketchware.cloud.BlockKit.parseDate(%1$s, \"yyyy-MM-dd'T'HH:mm:ss'Z'\")"
+    },
+    {
+     "type": "h",
+     "spec": "Fields & Calendar"
+    },
+    {
+     "name": "dtField",
+     "type": "d",
+     "spec": "%s of time %s",
+     "code": "pro.sketchware.cloud.BlockKit.dateField(%2$s, %1$s)"
+    },
+    {
+     "name": "dtYear",
+     "type": "d",
+     "spec": "year of time %s",
+     "code": "pro.sketchware.cloud.BlockKit.dateField(%1$s, \"year\")"
+    },
+    {
+     "name": "dtMonth",
+     "type": "d",
+     "spec": "month of time %s",
+     "code": "pro.sketchware.cloud.BlockKit.dateField(%1$s, \"month\")"
+    },
+    {
+     "name": "dtDay",
+     "type": "d",
+     "spec": "day of time %s",
+     "code": "pro.sketchware.cloud.BlockKit.dateField(%1$s, \"day\")"
+    },
+    {
+     "name": "dtHour",
+     "type": "d",
+     "spec": "hour of time %s",
+     "code": "pro.sketchware.cloud.BlockKit.dateField(%1$s, \"hour\")"
+    },
+    {
+     "name": "dtMinute",
+     "type": "d",
+     "spec": "minute of time %s",
+     "code": "pro.sketchware.cloud.BlockKit.dateField(%1$s, \"minute\")"
+    },
+    {
+     "name": "dtWeekday",
+     "type": "s",
+     "spec": "weekday name of time %s",
+     "code": "pro.sketchware.cloud.BlockKit.weekdayName(%1$s)"
+    },
+    {
+     "name": "dtMonthName",
+     "type": "s",
+     "spec": "month name of time %s",
+     "code": "pro.sketchware.cloud.BlockKit.monthName(%1$s)"
+    },
+    {
+     "type": "h",
+     "spec": "Math"
+    },
+    {
+     "name": "dtShift",
+     "type": "d",
+     "spec": "time %s shifted by %s days",
+     "code": "pro.sketchware.cloud.BlockKit.dateShift(%1$s, \"day\", %2$s)"
+    },
+    {
+     "name": "dtShiftMonths",
+     "type": "d",
+     "spec": "time %s shifted by %s months",
+     "code": "pro.sketchware.cloud.BlockKit.dateShift(%1$s, \"month\", %2$s)"
+    },
+    {
+     "name": "dtShiftHours",
+     "type": "d",
+     "spec": "time %s shifted by %s hours",
+     "code": "pro.sketchware.cloud.BlockKit.dateShift(%1$s, \"hour\", %2$s)"
+    },
+    {
+     "name": "dtDiffDays",
+     "type": "d",
+     "spec": "days between %s and %s",
+     "code": "pro.sketchware.cloud.BlockKit.dateDiffDays(%1$s, %2$s)"
+    },
+    {
+     "name": "dtAge",
+     "type": "d",
+     "spec": "age in years from birth time %s",
+     "code": "pro.sketchware.cloud.BlockKit.ageFrom(%1$s)"
+    },
+    {
+     "name": "dtIsLeapYear",
+     "type": "b",
+     "spec": "year %s is a leap year",
+     "code": "pro.sketchware.cloud.BlockKit.isLeapYear(%1$s)"
+    },
+    {
+     "name": "dtDaysInMonth",
+     "type": "d",
+     "spec": "days in month %s of year %s",
+     "code": "pro.sketchware.cloud.BlockKit.daysInMonth(%2$s, %1$s)"
+    }
+   ]
+  },
+  {
+   "name": "Timers & Threads",
+   "color": "#3949AB",
+   "blocks": [
+    {
+     "name": "tDelay",
+     "type": "c",
+     "spec": "run after %s milliseconds then",
+     "code": "new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(new Runnable() {\n@Override\npublic void run() {\n%2$s\n}\n}, (long) (%1$s));"
+    },
+    {
+     "name": "tDelaySeconds",
+     "type": "c",
+     "spec": "run after %s seconds then",
+     "code": "new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(new Runnable() {\n@Override\npublic void run() {\n%2$s\n}\n}, (long) ((%1$s) * 1000));"
+    },
+    {
+     "name": "tBackground",
+     "type": "c",
+     "spec": "run in background thread then",
+     "code": "new Thread(new Runnable() {\n@Override\npublic void run() {\n%1$s\n}\n}).start();"
+    },
+    {
+     "name": "tBackgroundThenUi",
+     "type": "c",
+     "spec": "run in background then UI thread",
+     "code": "new Thread(new Runnable() {\n@Override\npublic void run() {\nnew android.os.Handler(android.os.Looper.getMainLooper()).post(new Runnable() {\n@Override\npublic void run() {\n%1$s\n}\n});\n}\n}).start();"
+    },
+    {
+     "name": "tRunOnUi",
+     "type": "c",
+     "spec": "run on UI thread then",
+     "code": "runOnUiThread(new Runnable() {\n@Override\npublic void run() {\n%1$s\n}\n});"
+    },
+    {
+     "name": "tRepeat",
+     "type": "c",
+     "spec": "run every %s milliseconds then",
+     "code": "final android.os.Handler __h = new android.os.Handler(android.os.Looper.getMainLooper()); final Runnable __r = new Runnable() {\n@Override\npublic void run() {\n%2$s\n__h.postDelayed(this, (long) (%1$s));\n}\n}; __h.postDelayed(__r, (long) (%1$s));"
+    },
+    {
+     "name": "tStopAll",
+     "type": " ",
+     "spec": "stop timers and callbacks on main thread",
+     "code": "new android.os.Handler(android.os.Looper.getMainLooper()).removeCallbacksAndMessages(null);"
+    },
+    {
+     "name": "tSleep",
+     "type": " ",
+     "spec": "pause execution for %s milliseconds",
+     "code": "try { Thread.sleep((long) (%1$s)); } catch (InterruptedException ignored) { }"
+    }
+   ]
+  },
+  {
+   "name": "Files & Storage",
+   "color": "#6D4C41",
+   "blocks": [
+    {
+     "name": "fileRead",
+     "type": "s",
+     "spec": "read text file %s",
+     "code": "pro.sketchware.cloud.BlockKit.readTextFile(%1$s)"
+    },
+    {
+     "name": "fileReadThen",
+     "type": "c",
+     "spec": "read text file %s then",
+     "code": "final String __ft = pro.sketchware.cloud.BlockKit.readTextFile(%1$s);\n%2$s"
+    },
+    {
+     "name": "fileWrite",
+     "type": "b",
+     "spec": "write text %s to file %s",
+     "code": "pro.sketchware.cloud.BlockKit.writeTextFile(%2$s, %1$s)"
+    },
+    {
+     "name": "fileAppend",
+     "type": "b",
+     "spec": "append text %s to file %s",
+     "code": "pro.sketchware.cloud.BlockKit.appendTextFile(%2$s, %1$s)"
+    },
+    {
+     "name": "fileCopy",
+     "type": "b",
+     "spec": "copy file %s to %s",
+     "code": "pro.sketchware.cloud.BlockKit.copyFile(%1$s, %2$s)"
+    },
+    {
+     "name": "fileMove",
+     "type": "b",
+     "spec": "move file %s to %s",
+     "code": "pro.sketchware.cloud.BlockKit.moveFile(%1$s, %2$s)"
+    },
+    {
+     "name": "fileDelete",
+     "type": "b",
+     "spec": "delete file or folder %s",
+     "code": "pro.sketchware.cloud.BlockKit.deleteRecursive(%1$s)"
+    },
+    {
+     "name": "fileExists",
+     "type": "b",
+     "spec": "file %s exists",
+     "code": "new java.io.File(%1$s).exists()"
+    },
+    {
+     "name": "fileIsDir",
+     "type": "b",
+     "spec": "path %s is a folder",
+     "code": "new java.io.File(%1$s).isDirectory()"
+    },
+    {
+     "name": "fileMkdirs",
+     "type": "b",
+     "spec": "create folders %s",
+     "code": "new java.io.File(%1$s).mkdirs()"
+    },
+    {
+     "name": "fileSize",
+     "type": "d",
+     "spec": "size of file %s in bytes",
+     "code": "new java.io.File(%1$s).length()"
+    },
+    {
+     "name": "fileLastModified",
+     "type": "d",
+     "spec": "last modified time of file %s",
+     "code": "pro.sketchware.cloud.BlockKit.fileLastModified(%1$s)"
+    },
+    {
+     "name": "fileName",
+     "type": "s",
+     "spec": "file name of path %s",
+     "code": "pro.sketchware.cloud.BlockKit.fileNameOf(%1$s)"
+    },
+    {
+     "name": "fileExtension",
+     "type": "s",
+     "spec": "extension of path %s",
+     "code": "pro.sketchware.cloud.BlockKit.extensionOf(%1$s)"
+    },
+    {
+     "name": "fileMime",
+     "type": "s",
+     "spec": "mime type of path %s",
+     "code": "pro.sketchware.cloud.BlockKit.mimeType(%1$s)"
+    },
+    {
+     "name": "fileList",
+     "type": "s",
+     "spec": "list file names in folder %s",
+     "code": "pro.sketchware.cloud.BlockKit.listFileNames(%1$s)"
+    },
+    {
+     "name": "fileReadLines",
+     "type": "s",
+     "spec": "read lines of file %s as list",
+     "code": "pro.sketchware.cloud.BlockKit.readLines(%1$s)"
+    },
+    {
+     "name": "fileWriteLines",
+     "type": "b",
+     "spec": "write list %s to file %s",
+     "code": "pro.sketchware.cloud.BlockKit.writeLines(%2$s, %1$s)"
+    },
+    {
+     "name": "fileTemp",
+     "type": "s",
+     "spec": "create temp file with prefix %s",
+     "code": "pro.sketchware.cloud.BlockKit.tempFile(%1$s, \".tmp\")"
+    },
+    {
+     "name": "fileAbsolute",
+     "type": "s",
+     "spec": "absolute path of %s",
+     "code": "new java.io.File(%1$s).getAbsolutePath()"
+    },
+    {
+     "name": "fileZip",
+     "type": "b",
+     "spec": "zip file %s into %s",
+     "code": "pro.sketchware.cloud.BlockKit.zipFile(%1$s, %2$s)"
+    },
+    {
+     "name": "fileUnzip",
+     "type": "b",
+     "spec": "unzip %s into folder %s",
+     "code": "pro.sketchware.cloud.BlockKit.unzipFile(%1$s, %2$s)"
+    }
+   ]
+  },
+  {
+   "name": "App Preferences",
+   "color": "#546E7A",
+   "blocks": [
+    {
+     "name": "prefSetString",
+     "type": " ",
+     "spec": "in prefs %s save text key %s value %s",
+     "code": "getSharedPreferences(%1$s, 0).edit().putString(%2$s, %3$s).apply();"
+    },
+    {
+     "name": "prefGetString",
+     "type": "s",
+     "spec": "in prefs %s load text key %s default %s",
+     "code": "getSharedPreferences(%1$s, 0).getString(%2$s, %3$s)"
+    },
+    {
+     "name": "prefSetNumber",
+     "type": " ",
+     "spec": "in prefs %s save number key %s value %s",
+     "code": "getSharedPreferences(%1$s, 0).edit().putLong(%2$s, (long) (%3$s)).apply();"
+    },
+    {
+     "name": "prefGetNumber",
+     "type": "d",
+     "spec": "in prefs %s load number key %s default %s",
+     "code": "getSharedPreferences(%1$s, 0).getLong(%2$s, (long) (%3$s))"
+    },
+    {
+     "name": "prefSetBool",
+     "type": " ",
+     "spec": "in prefs %s save boolean key %s value %s",
+     "code": "getSharedPreferences(%1$s, 0).edit().putBoolean(%2$s, (%3$s) != 0).apply();"
+    },
+    {
+     "name": "prefGetBool",
+     "type": "b",
+     "spec": "in prefs %s load boolean key %s default %s",
+     "code": "getSharedPreferences(%1$s, 0).getBoolean(%2$s, (%3$s) != 0)"
+    },
+    {
+     "name": "prefContains",
+     "type": "b",
+     "spec": "in prefs %s key %s exists",
+     "code": "getSharedPreferences(%1$s, 0).contains(%2$s)"
+    },
+    {
+     "name": "prefRemove",
+     "type": " ",
+     "spec": "in prefs %s remove key %s",
+     "code": "getSharedPreferences(%1$s, 0).edit().remove(%2$s).apply();"
+    },
+    {
+     "name": "prefClear",
+     "type": " ",
+     "spec": "in prefs %s clear all keys",
+     "code": "getSharedPreferences(%1$s, 0).edit().clear().apply();"
+    }
+   ]
+  },
+  {
+   "name": "Device & System",
+   "color": "#26A69A",
+   "blocks": [
+    {
+     "name": "devModel",
+     "type": "s",
+     "spec": "device model",
+     "code": "android.os.Build.MODEL"
+    },
+    {
+     "name": "devBrand",
+     "type": "s",
+     "spec": "device brand",
+     "code": "android.os.Build.MANUFACTURER"
+    },
+    {
+     "name": "devAndroid",
+     "type": "s",
+     "spec": "android version",
+     "code": "android.os.Build.VERSION.RELEASE"
+    },
+    {
+     "name": "devSdk",
+     "type": "d",
+     "spec": "android sdk level",
+     "code": "android.os.Build.VERSION.SDK_INT"
+    },
+    {
+     "name": "devScreenWidth",
+     "type": "d",
+     "spec": "screen width in pixels",
+     "code": "getApplicationContext().getResources().getDisplayMetrics().widthPixels"
+    },
+    {
+     "name": "devScreenHeight",
+     "type": "d",
+     "spec": "screen height in pixels",
+     "code": "getApplicationContext().getResources().getDisplayMetrics().heightPixels"
+    },
+    {
+     "name": "devDensity",
+     "type": "d",
+     "spec": "screen density",
+     "code": "getApplicationContext().getResources().getDisplayMetrics().density"
+    },
+    {
+     "name": "devLanguage",
+     "type": "s",
+     "spec": "device language",
+     "code": "java.util.Locale.getDefault().getLanguage()"
+    },
+    {
+     "name": "devCountry",
+     "type": "s",
+     "spec": "device country",
+     "code": "java.util.Locale.getDefault().getCountry()"
+    },
+    {
+     "name": "devIsNetwork",
+     "type": "b",
+     "spec": "device is connected to network",
+     "code": "pro.sketchware.cloud.BlockKit.isNetworkAvailable(getApplicationContext())"
+    },
+    {
+     "name": "devNetworkType",
+     "type": "s",
+     "spec": "network type",
+     "code": "pro.sketchware.cloud.BlockKit.networkType(getApplicationContext())"
+    },
+    {
+     "name": "devClipboardSet",
+     "type": "b",
+     "spec": "copy text %s to clipboard",
+     "code": "pro.sketchware.cloud.BlockKit.clipboardSet(getApplicationContext(), %1$s)"
+    },
+    {
+     "name": "devClipboardGet",
+     "type": "s",
+     "spec": "paste text from clipboard",
+     "code": "pro.sketchware.cloud.BlockKit.clipboardGet(getApplicationContext())"
+    },
+    {
+     "name": "devVibrate",
+     "type": " ",
+     "spec": "vibrate for %s milliseconds",
+     "code": "try { ((android.os.Vibrator) getApplicationContext().getSystemService(\"vibrator\")).vibrate((long) (%1$s)); } catch (Throwable ignored) { }"
+    },
+    {
+     "name": "devVibratePattern",
+     "type": " ",
+     "spec": "vibrate with pattern %s (comma separated ms)",
+     "code": "pro.sketchware.cloud.BlockKit.vibratePattern(getApplicationContext(), %1$s);"
+    },
+    {
+     "name": "devHaptic",
+     "type": " ",
+     "spec": "haptic feedback on view %s",
+     "code": "try { ((android.view.View) %1$s).performHapticFeedback(0); } catch (Throwable ignored) { }"
+    },
+    {
+     "name": "devWakeLock",
+     "type": " ",
+     "spec": "keep screen on for %s milliseconds",
+     "code": "getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON); new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(new Runnable() {\n@Override\npublic void run() {\ngetWindow().clearFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);\n}\n}, (long) (%1$s));"
+    }
+   ]
+  }
+ ]
+}

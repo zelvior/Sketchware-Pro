@@ -1,0 +1,388 @@
+{
+ "palettes": [
+  {
+   "name": "Stripe Payments",
+   "color": "#635BFF",
+   "blocks": [
+    {
+     "type": "h",
+     "spec": "Customers"
+    },
+    {
+     "name": "stripeCreateCustomer",
+     "type": " ",
+     "spec": "stripe create customer email %s name %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"stripe\", \"POST\", \"/customers\", pro.sketchware.cloud.BlockKit.jsonOf(\"email\", %1$s, \"name\", %2$s), %3$s);"
+    },
+    {
+     "name": "stripeListCustomers",
+     "type": " ",
+     "spec": "stripe list customers limit %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"stripe\", \"GET\", \"/customers?limit=\" + %1$s, null, %2$s);"
+    },
+    {
+     "name": "stripeGetCustomer",
+     "type": " ",
+     "spec": "stripe get customer %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"stripe\", \"GET\", \"/customers/\" + %1$s, null, %2$s);"
+    },
+    {
+     "name": "stripeUpdateCustomer",
+     "type": " ",
+     "spec": "stripe update customer %s name %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"stripe\", \"PATCH\", \"/customers/\" + %1$s, pro.sketchware.cloud.BlockKit.jsonOf(\"name\", %2$s), %3$s);"
+    },
+    {
+     "name": "stripeDeleteCustomer",
+     "type": " ",
+     "spec": "stripe delete customer %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"stripe\", \"DELETE\", \"/customers/\" + %1$s, null, %2$s);"
+    },
+    {
+     "type": "h",
+     "spec": "Payment Intents"
+    },
+    {
+     "name": "stripeCreatePaymentIntent",
+     "type": " ",
+     "spec": "stripe payment intent amount %s currency %s customer %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"stripe\", \"POST\", \"/payment_intents\", pro.sketchware.cloud.BlockKit.jsonOf(\"amount\", %1$s, \"currency\", %2$s, \"customer\", %3$s), %4$s);"
+    },
+    {
+     "name": "stripeCreatePaymentIntentThen",
+     "type": "c",
+     "spec": "stripe payment intent amount %s currency %s customer %s tag %s then",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"stripe\", \"POST\", \"/payment_intents\", pro.sketchware.cloud.BlockKit.jsonOf(\"amount\", %1$s, \"currency\", %2$s, \"customer\", %3$s), %4$s, new pro.sketchware.cloud.CloudConnectors.Callback() {\n@Override\npublic void done(String _tag, int _status, boolean _ok, String _body, String _error) {\n%5$s\n}\n});"
+    },
+    {
+     "name": "stripeGetPaymentIntent",
+     "type": " ",
+     "spec": "stripe get payment intent %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"stripe\", \"GET\", \"/payment_intents/\" + %1$s, null, %2$s);"
+    },
+    {
+     "name": "stripeConfirmPaymentIntent",
+     "type": " ",
+     "spec": "stripe confirm payment intent %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"stripe\", \"POST\", \"/payment_intents/\" + %1$s + \"/confirm\", null, %2$s);"
+    },
+    {
+     "name": "stripeCancelPaymentIntent",
+     "type": " ",
+     "spec": "stripe cancel payment intent %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"stripe\", \"POST\", \"/payment_intents/\" + %1$s + \"/cancel\", null, %2$s);"
+    },
+    {
+     "type": "h",
+     "spec": "Products & Prices"
+    },
+    {
+     "name": "stripeCreateProduct",
+     "type": " ",
+     "spec": "stripe create product name %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"stripe\", \"POST\", \"/products\", pro.sketchware.cloud.BlockKit.jsonOf(\"name\", %1$s), %2$s);"
+    },
+    {
+     "name": "stripeListProducts",
+     "type": " ",
+     "spec": "stripe list products limit %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"stripe\", \"GET\", \"/products?limit=\" + %1$s, null, %2$s);"
+    },
+    {
+     "name": "stripeCreatePrice",
+     "type": " ",
+     "spec": "stripe create price product %s amount %s currency %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"stripe\", \"POST\", \"/prices\", pro.sketchware.cloud.BlockKit.jsonOf(\"product\", %1$s, \"unit_amount\", %2$s, \"currency\", %3$s), %4$s);"
+    },
+    {
+     "type": "h",
+     "spec": "Checkout & Charges"
+    },
+    {
+     "name": "stripeCreateCheckoutSession",
+     "type": " ",
+     "spec": "stripe checkout session price %s success url %s cancel url %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"stripe\", \"POST\", \"/checkout/sessions\", pro.sketchware.cloud.BlockKit.jsonOf(\"mode\", \"payment\", \"line_items\", pro.sketchware.cloud.BlockKit.jsonOf(\"price\", %1$s, \"quantity\", \"1\"), \"success_url\", %2$s, \"cancel_url\", %3$s), %4$s);"
+    },
+    {
+     "name": "stripeListCharges",
+     "type": " ",
+     "spec": "stripe list charges limit %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"stripe\", \"GET\", \"/charges?limit=\" + %1$s, null, %2$s);"
+    },
+    {
+     "name": "stripeRefundCharge",
+     "type": " ",
+     "spec": "stripe refund charge %s amount %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"stripe\", \"POST\", \"/refunds\", pro.sketchware.cloud.BlockKit.jsonOf(\"charge\", %1$s, \"amount\", %2$s), %3$s);"
+    },
+    {
+     "type": "h",
+     "spec": "Subscriptions & Invoices"
+    },
+    {
+     "name": "stripeCreateSubscription",
+     "type": " ",
+     "spec": "stripe subscribe customer %s price %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"stripe\", \"POST\", \"/subscriptions\", pro.sketchware.cloud.BlockKit.jsonOf(\"customer\", %1$s, \"items[0][price]\", %2$s), %3$s);"
+    },
+    {
+     "name": "stripeCancelSubscription",
+     "type": " ",
+     "spec": "stripe cancel subscription %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"stripe\", \"DELETE\", \"/subscriptions/\" + %1$s, null, %2$s);"
+    },
+    {
+     "name": "stripeListInvoices",
+     "type": " ",
+     "spec": "stripe list invoices customer %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"stripe\", \"GET\", \"/invoices?customer=\" + %1$s, null, %2$s);"
+    },
+    {
+     "name": "stripeGetBalance",
+     "type": " ",
+     "spec": "stripe get balance tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"stripe\", \"GET\", \"/balance\", null, %1$s);"
+    }
+   ]
+  },
+  {
+   "name": "PayPal Payments",
+   "color": "#003087",
+   "blocks": [
+    {
+     "type": "h",
+     "spec": "Orders"
+    },
+    {
+     "name": "paypalCreateOrder",
+     "type": " ",
+     "spec": "paypal create order amount %s currency %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"paypal\", \"POST\", \"/checkout/orders\", pro.sketchware.cloud.BlockKit.jsonOf(\"intent\", \"CAPTURE\", \"purchase_units\", pro.sketchware.cloud.BlockKit.jsonArrayOf(pro.sketchware.cloud.BlockKit.jsonOf(\"amount\", pro.sketchware.cloud.BlockKit.jsonOf(\"currency_code\", %2$s, \"value\", %1$s)))), %3$s);"
+    },
+    {
+     "name": "paypalCreateOrderThen",
+     "type": "c",
+     "spec": "paypal create order amount %s currency %s tag %s then",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"paypal\", \"POST\", \"/checkout/orders\", pro.sketchware.cloud.BlockKit.jsonOf(\"intent\", \"CAPTURE\", \"purchase_units\", pro.sketchware.cloud.BlockKit.jsonArrayOf(pro.sketchware.cloud.BlockKit.jsonOf(\"amount\", pro.sketchware.cloud.BlockKit.jsonOf(\"currency_code\", %2$s, \"value\", %1$s)))), %3$s, new pro.sketchware.cloud.CloudConnectors.Callback() {\n@Override\npublic void done(String _tag, int _status, boolean _ok, String _body, String _error) {\n%4$s\n}\n});"
+    },
+    {
+     "name": "paypalGetOrder",
+     "type": " ",
+     "spec": "paypal get order %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"paypal\", \"GET\", \"/checkout/orders/\" + %1$s, null, %2$s);"
+    },
+    {
+     "name": "paypalCaptureOrder",
+     "type": " ",
+     "spec": "paypal capture order %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"paypal\", \"POST\", \"/checkout/orders/\" + %1$s + \"/capture\", null, %2$s);"
+    },
+    {
+     "type": "h",
+     "spec": "Payments & Refunds"
+    },
+    {
+     "name": "paypalGetPayment",
+     "type": " ",
+     "spec": "paypal get capture %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"paypal\", \"GET\", \"/payments/captures/\" + %1$s, null, %2$s);"
+    },
+    {
+     "name": "paypalRefundCapture",
+     "type": " ",
+     "spec": "paypal refund capture %s amount %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"paypal\", \"POST\", \"/payments/captures/\" + %1$s + \"/refund\", pro.sketchware.cloud.BlockKit.jsonOf(\"amount\", pro.sketchware.cloud.BlockKit.jsonOf(\"value\", %2$s)), %3$s);"
+    },
+    {
+     "name": "paypalListTransactions",
+     "type": " ",
+     "spec": "paypal list transactions start %s end %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"paypal\", \"GET\", \"/reporting/transactions?start_date=\" + %1$s + \"&end_date=\" + %2$s, null, %3$s);"
+    },
+    {
+     "name": "paypalGetBalance",
+     "type": " ",
+     "spec": "paypal get balance tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"paypal\", \"GET\", \"/reporting/balances\", null, %1$s);"
+    }
+   ]
+  },
+  {
+   "name": "Telegram Bot",
+   "color": "#2AABEE",
+   "blocks": [
+    {
+     "type": "h",
+     "spec": "Messages"
+    },
+    {
+     "name": "tgSendMessage",
+     "type": " ",
+     "spec": "telegram send message chat %s text %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"telegram_bot\", \"POST\", \"/sendMessage\", pro.sketchware.cloud.BlockKit.jsonOf(\"chat_id\", %1$s, \"text\", %2$s), %3$s);"
+    },
+    {
+     "name": "tgSendMessageThen",
+     "type": "c",
+     "spec": "telegram send message chat %s text %s tag %s then",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"telegram_bot\", \"POST\", \"/sendMessage\", pro.sketchware.cloud.BlockKit.jsonOf(\"chat_id\", %1$s, \"text\", %2$s), %3$s, new pro.sketchware.cloud.CloudConnectors.Callback() {\n@Override\npublic void done(String _tag, int _status, boolean _ok, String _body, String _error) {\n%4$s\n}\n});"
+    },
+    {
+     "name": "tgSendMessageMarkdown",
+     "type": " ",
+     "spec": "telegram send markdown chat %s text %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"telegram_bot\", \"POST\", \"/sendMessage\", pro.sketchware.cloud.BlockKit.jsonOf(\"chat_id\", %1$s, \"text\", %2$s, \"parse_mode\", \"MarkdownV2\"), %3$s);"
+    },
+    {
+     "name": "tgEditMessage",
+     "type": " ",
+     "spec": "telegram edit message chat %s message id %s text %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"telegram_bot\", \"POST\", \"/editMessageText\", pro.sketchware.cloud.BlockKit.jsonOf(\"chat_id\", %1$s, \"message_id\", %2$s, \"text\", %3$s), %4$s);"
+    },
+    {
+     "name": "tgDeleteMessage",
+     "type": " ",
+     "spec": "telegram delete message chat %s message id %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"telegram_bot\", \"POST\", \"/deleteMessage\", pro.sketchware.cloud.BlockKit.jsonOf(\"chat_id\", %1$s, \"message_id\", %2$s), %3$s);"
+    },
+    {
+     "name": "tgPinMessage",
+     "type": " ",
+     "spec": "telegram pin message chat %s message id %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"telegram_bot\", \"POST\", \"/pinChatMessage\", pro.sketchware.cloud.BlockKit.jsonOf(\"chat_id\", %1$s, \"message_id\", %2$s), %3$s);"
+    },
+    {
+     "type": "h",
+     "spec": "Media & Location"
+    },
+    {
+     "name": "tgSendPhoto",
+     "type": " ",
+     "spec": "telegram send photo chat %s url %s caption %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"telegram_bot\", \"POST\", \"/sendPhoto\", pro.sketchware.cloud.BlockKit.jsonOf(\"chat_id\", %1$s, \"photo\", %2$s, \"caption\", %3$s), %4$s);"
+    },
+    {
+     "name": "tgSendDocument",
+     "type": " ",
+     "spec": "telegram send document chat %s url %s caption %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"telegram_bot\", \"POST\", \"/sendDocument\", pro.sketchware.cloud.BlockKit.jsonOf(\"chat_id\", %1$s, \"document\", %2$s, \"caption\", %3$s), %4$s);"
+    },
+    {
+     "name": "tgSendLocation",
+     "type": " ",
+     "spec": "telegram send location chat %s latitude %s longitude %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"telegram_bot\", \"POST\", \"/sendLocation\", pro.sketchware.cloud.BlockKit.jsonOf(\"chat_id\", %1$s, \"latitude\", %2$s, \"longitude\", %3$s), %4$s);"
+    },
+    {
+     "name": "tgSendPoll",
+     "type": " ",
+     "spec": "telegram send poll chat %s question %s options json %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"telegram_bot\", \"POST\", \"/sendPoll\", pro.sketchware.cloud.BlockKit.jsonOf(\"chat_id\", %1$s, \"question\", %2$s, \"options\", %3$s), %4$s);"
+    },
+    {
+     "name": "tgSendChatAction",
+     "type": " ",
+     "spec": "telegram send chat action chat %s action %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"telegram_bot\", \"POST\", \"/sendChatAction\", pro.sketchware.cloud.BlockKit.jsonOf(\"chat_id\", %1$s, \"action\", %2$s), %3$s);"
+    },
+    {
+     "type": "h",
+     "spec": "Updates & Info"
+    },
+    {
+     "name": "tgGetUpdates",
+     "type": " ",
+     "spec": "telegram get updates offset %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"telegram_bot\", \"GET\", \"/getUpdates\" + (%1$s.equals(\"0\") ? \"\" : \"?offset=\" + %1$s), null, %2$s);"
+    },
+    {
+     "name": "tgGetBotInfo",
+     "type": " ",
+     "spec": "telegram get bot info tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"telegram_bot\", \"GET\", \"/getMe\", null, %1$s);"
+    },
+    {
+     "name": "tgGetChat",
+     "type": " ",
+     "spec": "telegram get chat %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"telegram_bot\", \"GET\", \"/getChat?chat_id=\" + %1$s, null, %2$s);"
+    },
+    {
+     "name": "tgAnswerCallback",
+     "type": " ",
+     "spec": "telegram answer callback query %s text %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"telegram_bot\", \"POST\", \"/answerCallbackQuery\", pro.sketchware.cloud.BlockKit.jsonOf(\"callback_query_id\", %1$s, \"text\", %2$s), %3$s);"
+    },
+    {
+     "name": "tgSetWebhook",
+     "type": " ",
+     "spec": "telegram set webhook url %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"telegram_bot\", \"POST\", \"/setWebhook\", pro.sketchware.cloud.BlockKit.jsonOf(\"url\", %1$s), %2$s);"
+    }
+   ]
+  },
+  {
+   "name": "Discord Webhooks",
+   "color": "#5865F2",
+   "blocks": [
+    {
+     "type": "h",
+     "spec": "Sending"
+    },
+    {
+     "name": "discordSendMessage",
+     "type": " ",
+     "spec": "discord send message content %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"discord_webhook\", \"POST\", \"\", pro.sketchware.cloud.BlockKit.jsonOf(\"content\", %1$s), %2$s);"
+    },
+    {
+     "name": "discordSendMessageThen",
+     "type": "c",
+     "spec": "discord send message content %s tag %s then",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"discord_webhook\", \"POST\", \"\", pro.sketchware.cloud.BlockKit.jsonOf(\"content\", %1$s), %2$s, new pro.sketchware.cloud.CloudConnectors.Callback() {\n@Override\npublic void done(String _tag, int _status, boolean _ok, String _body, String _error) {\n%3$s\n}\n});"
+    },
+    {
+     "name": "discordSendAs",
+     "type": " ",
+     "spec": "discord send message content %s username %s avatar %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"discord_webhook\", \"POST\", \"\", pro.sketchware.cloud.BlockKit.jsonOf(\"content\", %1$s, \"username\", %2$s, \"avatar_url\", %3$s), %4$s);"
+    },
+    {
+     "name": "discordSendEmbed",
+     "type": " ",
+     "spec": "discord send embed title %s description %s color %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"discord_webhook\", \"POST\", \"\", pro.sketchware.cloud.BlockKit.jsonOf(\"embeds\", pro.sketchware.cloud.BlockKit.jsonArrayOf(pro.sketchware.cloud.BlockKit.jsonOf(\"title\", %1$s, \"description\", %2$s, \"color\", %3$s))), %4$s);"
+    },
+    {
+     "name": "discordSendTts",
+     "type": " ",
+     "spec": "discord send tts message content %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"discord_webhook\", \"POST\", \"\", pro.sketchware.cloud.BlockKit.jsonOf(\"content\", %1$s, \"tts\", \"true\"), %2$s);"
+    },
+    {
+     "type": "h",
+     "spec": "Files & Actions"
+    },
+    {
+     "name": "discordSendFileUrl",
+     "type": " ",
+     "spec": "discord send file url %s content %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"discord_webhook\", \"POST\", \"\", pro.sketchware.cloud.BlockKit.jsonOf(\"content\", %2$s, \"embeds\", pro.sketchware.cloud.BlockKit.jsonArrayOf(pro.sketchware.cloud.BlockKit.jsonOf(\"image\", pro.sketchware.cloud.BlockKit.jsonOf(\"url\", %1$s)))), %3$s);"
+    },
+    {
+     "name": "discordEditMessage",
+     "type": " ",
+     "spec": "discord edit webhook message id %s content %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"discord_webhook\", \"PATCH\", \"/messages/\" + %1$s, pro.sketchware.cloud.BlockKit.jsonOf(\"content\", %2$s), %3$s);"
+    },
+    {
+     "name": "discordDeleteMessage",
+     "type": " ",
+     "spec": "discord delete webhook message id %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"discord_webhook\", \"DELETE\", \"/messages/\" + %1$s, null, %2$s);"
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,484 @@
+{
+ "palettes": [
+  {
+   "name": "Accessibility & Input",
+   "color": "#B39DDB",
+   "blocks": [
+    {
+     "name": "a11yDescribe",
+     "type": " ",
+     "spec": "set content description of view %s to %s",
+     "code": "%1$s.setContentDescription(%2$s);"
+    },
+    {
+     "name": "a11yAnnounce",
+     "type": " ",
+     "spec": "announce %s for accessibility",
+     "code": "try { getWindow().getDecorView().announceForAccessibility(%1$s); } catch (Throwable ignored) { }"
+    },
+    {
+     "name": "a11yIsTalkback",
+     "type": "b",
+     "spec": "talkback accessibility is enabled",
+     "code": "pro.sketchware.cloud.BlockKit.talkbackEnabled(getApplicationContext())"
+    },
+    {
+     "name": "a11yFontScale",
+     "type": "d",
+     "spec": "system font scale",
+     "code": "getApplicationContext().getResources().getConfiguration().fontScale"
+    },
+    {
+     "name": "a11yLargeText",
+     "type": "b",
+     "spec": "system uses large text",
+     "code": "getApplicationContext().getResources().getConfiguration().fontScale > 1.1"
+    },
+    {
+     "name": "inpTextChange",
+     "type": "c",
+     "spec": "when text of edittext %s changes then",
+     "code": "try { ((android.widget.EditText) %1$s).addTextChangedListener(new android.text.TextWatcher() {\npublic void beforeTextChanged(CharSequence s, int a, int b, int c) { }\npublic void onTextChanged(CharSequence s, int a, int b, int c) { }\npublic void afterTextChanged(android.text.Editable s) {\n%2$s\n}\n}); } catch (Throwable ignored) { }"
+    },
+    {
+     "name": "inpSetHint",
+     "type": " ",
+     "spec": "set hint of edittext %s to %s",
+     "code": "try { ((android.widget.EditText) %1$s).setHint(%2$s); } catch (Throwable ignored) { }"
+    },
+    {
+     "name": "inpSetImeOptions",
+     "type": " ",
+     "spec": "set keyboard action of edittext %s to %s",
+     "code": "try { ((android.widget.EditText) %1$s).setImeOptions((int) (%2$s)); } catch (Throwable ignored) { }"
+    },
+    {
+     "name": "inpSelectAll",
+     "type": " ",
+     "spec": "select all text of edittext %s",
+     "code": "try { ((android.widget.EditText) %1$s).selectAll(); } catch (Throwable ignored) { }"
+    },
+    {
+     "name": "inpSetSelection",
+     "type": " ",
+     "spec": "set cursor of edittext %s to position %s",
+     "code": "try { ((android.widget.EditText) %1$s).setSelection((int) (%2$s)); } catch (Throwable ignored) { }"
+    },
+    {
+     "name": "inpIsKeyboardVisible",
+     "type": "b",
+     "spec": "keyboard is visible on view %s",
+     "code": "pro.sketchware.cloud.BlockKit.keyboardVisible(%1$s)"
+    },
+    {
+     "name": "inpDisableAutocorrect",
+     "type": " ",
+     "spec": "disable autocorrect on edittext %s",
+     "code": "try { ((android.widget.EditText) %1$s).setInputType(((android.widget.EditText) %1$s).getInputType() | 0x80000); } catch (Throwable ignored) { }"
+    },
+    {
+     "name": "inpSetInputType",
+     "type": " ",
+     "spec": "set input type of edittext %s to %s",
+     "code": "try { ((android.widget.EditText) %1$s).setInputType((int) (%2$s)); } catch (Throwable ignored) { }"
+    },
+    {
+     "name": "inpRequestFocus",
+     "type": " ",
+     "spec": "focus view %s",
+     "code": "%1$s.requestFocus();"
+    }
+   ]
+  },
+  {
+   "name": "Dialogs & Feedback",
+   "color": "#FF8A65",
+   "blocks": [
+    {
+     "name": "dlgToast",
+     "type": " ",
+     "spec": "show toast %s",
+     "code": "android.widget.Toast.makeText(getApplicationContext(), %1$s, 0).show();"
+    },
+    {
+     "name": "dlgSnackbar",
+     "type": " ",
+     "spec": "show snackbar on view %s text %s",
+     "code": "try { com.google.android.material.snackbar.Snackbar.make((android.view.View) %1$s, %2$s, 0).show(); } catch (Throwable t) { android.widget.Toast.makeText(getApplicationContext(), %2$s, 0).show(); }"
+    },
+    {
+     "name": "dlgSnackbarAction",
+     "type": "c",
+     "spec": "snackbar on %s text %s action %s then",
+     "code": "try { com.google.android.material.snackbar.Snackbar.make((android.view.View) %1$s, %2$s, 0).setAction(%3$s, new android.view.View.OnClickListener() {\npublic void onClick(android.view.View v) {\n%4$s\n}\n}).show(); } catch (Throwable ignored) { }"
+    },
+    {
+     "name": "dlgAlert",
+     "type": "c",
+     "spec": "alert dialog title %s message %s button %s then",
+     "code": "new androidx.appcompat.app.AlertDialog.Builder(this).setTitle(%1$s).setMessage(%2$s).setPositiveButton(%3$s, new android.content.DialogInterface.OnClickListener() {\npublic void onClick(android.content.DialogInterface d, int w) {\n%4$s\n}\n}).show();"
+    },
+    {
+     "name": "dlgConfirm",
+     "type": "c",
+     "spec": "confirm dialog title %s message %s yes %s no %s then",
+     "code": "new androidx.appcompat.app.AlertDialog.Builder(this).setTitle(%1$s).setMessage(%2$s).setPositiveButton(%3$s, new android.content.DialogInterface.OnClickListener() {\npublic void onClick(android.content.DialogInterface d, int w) {\n%5$s\n}\n}).setNegativeButton(%4$s, null).show();"
+    },
+    {
+     "name": "dlgProgress",
+     "type": " ",
+     "spec": "show progress dialog with message %s",
+     "code": "android.app.ProgressDialog __pd = android.app.ProgressDialog.show(this, \"\", %1$s, true, false);"
+    },
+    {
+     "name": "dlgDismiss",
+     "type": " ",
+     "spec": "dismiss open dialogs",
+     "code": "try { if (getCurrentFocus() != null) getCurrentFocus().clearFocus(); } catch (Throwable ignored) { }"
+    },
+    {
+     "name": "dlgVibrateAlert",
+     "type": " ",
+     "spec": "alert feedback vibrate pattern",
+     "code": "pro.sketchware.cloud.BlockKit.vibratePattern(getApplicationContext(), \"0,80,60,80\");"
+    }
+   ]
+  },
+  {
+   "name": "Permissions",
+   "color": "#E57373",
+   "blocks": [
+    {
+     "name": "permCheck",
+     "type": "b",
+     "spec": "permission %s is granted",
+     "code": "androidx.core.content.ContextCompat.checkSelfPermission(this, %1$s) == 0"
+    },
+    {
+     "name": "permRequest",
+     "type": "c",
+     "spec": "request permission %s request code %s then",
+     "code": "androidx.core.app.ActivityCompat.requestPermissions(this, new String[] { %1$s }, (int) (%2$s));\n%3$s"
+    },
+    {
+     "name": "permRequestCamera",
+     "type": " ",
+     "spec": "request camera permission",
+     "code": "androidx.core.app.ActivityCompat.requestPermissions(this, new String[] { \"android.permission.CAMERA\" }, 100);"
+    },
+    {
+     "name": "permRequestLocation",
+     "type": " ",
+     "spec": "request location permission",
+     "code": "androidx.core.app.ActivityCompat.requestPermissions(this, new String[] { \"android.permission.ACCESS_FINE_LOCATION\" }, 101);"
+    },
+    {
+     "name": "permRequestStorage",
+     "type": " ",
+     "spec": "request storage permission",
+     "code": "androidx.core.app.ActivityCompat.requestPermissions(this, new String[] { \"android.permission.READ_EXTERNAL_STORAGE\" }, 102);"
+    },
+    {
+     "name": "permShouldShow",
+     "type": "b",
+     "spec": "should show rationale for permission %s",
+     "code": "androidx.core.app.ActivityCompat.shouldShowRequestPermissionRationale(this, %1$s)"
+    },
+    {
+     "name": "permIsAllGranted",
+     "type": "b",
+     "spec": "all permissions %s are granted",
+     "code": "pro.sketchware.cloud.BlockKit.allGranted(this, %1$s)"
+    },
+    {
+     "name": "permOpenSettings",
+     "type": " ",
+     "spec": "open app permission settings",
+     "code": "startActivity(new android.content.Intent(\"android.settings.APPLICATION_DETAILS_SETTINGS\", android.net.Uri.parse(\"package:\" + getPackageName())));"
+    }
+   ]
+  },
+  {
+   "name": "Resources & Assets",
+   "color": "#A1887F",
+   "blocks": [
+    {
+     "name": "resString",
+     "type": "s",
+     "spec": "string resource %s",
+     "code": "getApplicationContext().getResources().getString(getApplicationContext().getResources().getIdentifier(%1$s, \"string\", getPackageName()))"
+    },
+    {
+     "name": "resColor",
+     "type": "s",
+     "spec": "color resource name %s",
+     "code": "%1$s"
+    },
+    {
+     "name": "resDrawableId",
+     "type": "d",
+     "spec": "drawable resource id %s",
+     "code": "getApplicationContext().getResources().getIdentifier(%1$s, \"drawable\", getPackageName())"
+    },
+    {
+     "name": "resStringId",
+     "type": "d",
+     "spec": "string resource id %s",
+     "code": "getApplicationContext().getResources().getIdentifier(%1$s, \"string\", getPackageName())"
+    },
+    {
+     "name": "resRaw",
+     "type": "s",
+     "spec": "read raw resource %s as text",
+     "code": "pro.sketchware.cloud.BlockKit.readAsset(getApplicationContext(), \"raw/\" + %1$s)"
+    },
+    {
+     "name": "resAsset",
+     "type": "s",
+     "spec": "read asset file %s as text",
+     "code": "pro.sketchware.cloud.BlockKit.readAsset(getApplicationContext(), %1$s)"
+    },
+    {
+     "name": "resAssetBytes",
+     "type": "d",
+     "spec": "size in bytes of asset %s",
+     "code": "pro.sketchware.cloud.BlockKit.assetSize(getApplicationContext(), %1$s)"
+    },
+    {
+     "name": "resAssetList",
+     "type": "s",
+     "spec": "list asset files in folder %s",
+     "code": "pro.sketchware.cloud.BlockKit.assetList(getApplicationContext(), %1$s)"
+    },
+    {
+     "name": "resDisplayMetrics",
+     "type": "s",
+     "spec": "screen metrics as text",
+     "code": "getApplicationContext().getResources().getDisplayMetrics().widthPixels + \"x\" + getApplicationContext().getResources().getDisplayMetrics().heightPixels + \" @\" + getApplicationContext().getResources().getDisplayMetrics().densityDpi + \"dpi\""
+    },
+    {
+     "name": "resIsPortrait",
+     "type": "b",
+     "spec": "screen is portrait",
+     "code": "getApplicationContext().getResources().getConfiguration().orientation == 1"
+    },
+    {
+     "name": "resStringFormat",
+     "type": "s",
+     "spec": "string resource %s formatted with %s",
+     "code": "String.format(getApplicationContext().getResources().getString(getApplicationContext().getResources().getIdentifier(%1$s, \"string\", getPackageName())), %2$s)"
+    },
+    {
+     "name": "resVersionCode",
+     "type": "d",
+     "spec": "app version code",
+     "code": "pro.sketchware.cloud.BlockKit.appVersionCode(getApplicationContext())"
+    }
+   ]
+  },
+  {
+   "name": "App & Activity",
+   "color": "#7E57C2",
+   "blocks": [
+    {
+     "name": "actRestart",
+     "type": " ",
+     "spec": "restart current activity",
+     "code": "finish(); startActivity(getIntent());"
+    },
+    {
+     "name": "actFinish",
+     "type": " ",
+     "spec": "close current activity",
+     "code": "finish();"
+    },
+    {
+     "name": "actBack",
+     "type": " ",
+     "spec": "press back",
+     "code": "onBackPressed();"
+    },
+    {
+     "name": "actRotate",
+     "type": " ",
+     "spec": "set screen orientation %s",
+     "code": "setRequestedOrientation((int) (%1$s));"
+    },
+    {
+     "name": "actKeepScreenOn",
+     "type": " ",
+     "spec": "keep screen on",
+     "code": "getWindow().addFlags(128);"
+    },
+    {
+     "name": "actFullscreen",
+     "type": " ",
+     "spec": "enter fullscreen",
+     "code": "getWindow().getDecorView().setSystemUiVisibility(4026);"
+    },
+    {
+     "name": "actExitFullscreen",
+     "type": " ",
+     "spec": "exit fullscreen",
+     "code": "getWindow().getDecorView().setSystemUiVisibility(256);"
+    },
+    {
+     "name": "actStatusBarColor",
+     "type": " ",
+     "spec": "set status bar color %s",
+     "code": "getWindow().setStatusBarColor(android.graphics.Color.parseColor(%1$s));"
+    },
+    {
+     "name": "actNavBarColor",
+     "type": " ",
+     "spec": "set navigation bar color %s",
+     "code": "getWindow().setNavigationBarColor(android.graphics.Color.parseColor(%1$s));"
+    },
+    {
+     "name": "actSetTitle",
+     "type": " ",
+     "spec": "set title %s",
+     "code": "try { getSupportActionBar().setTitle(%1$s); } catch (Throwable t) { setTitle(%1$s); }"
+    },
+    {
+     "name": "actIntentExtra",
+     "type": "s",
+     "spec": "intent string extra %s",
+     "code": "getIntent().getStringExtra(%1$s)"
+    },
+    {
+     "name": "actIntentHas",
+     "type": "b",
+     "spec": "intent has extra %s",
+     "code": "getIntent().hasExtra(%1$s)"
+    },
+    {
+     "name": "actShareApp",
+     "type": " ",
+     "spec": "share this app",
+     "code": "android.content.Intent __as = new android.content.Intent(\"android.intent.action.SEND\"); __as.setType(\"text/plain\"); __as.putExtra(\"android.intent.extra.TEXT\", \"Try \" + getPackageName() + \": https://play.google.com/store/apps/details?id=\" + getPackageName()); startActivity(android.content.Intent.createChooser(__as, \"Share app\"));"
+    },
+    {
+     "name": "actRateApp",
+     "type": " ",
+     "spec": "open this app in play store",
+     "code": "try { startActivity(new android.content.Intent(\"android.intent.action.VIEW\", android.net.Uri.parse(\"market://details?id=\" + getPackageName()))); } catch (Throwable t) { startActivity(new android.content.Intent(\"android.intent.action.VIEW\", android.net.Uri.parse(\"https://play.google.com/store/apps/details?id=\" + getPackageName()))); }"
+    }
+   ]
+  },
+  {
+   "name": "Advanced Collections",
+   "color": "#4DB6AC",
+   "blocks": [
+    {
+     "name": "advListFind",
+     "type": "s",
+     "spec": "first item of list %s containing %s",
+     "code": "pro.sketchware.cloud.BlockKit.listFind(%1$s, %2$s)"
+    },
+    {
+     "name": "advListFilter",
+     "type": "s",
+     "spec": "filtered copy of list %s containing %s",
+     "code": "pro.sketchware.cloud.BlockKit.listFilterContains(%1$s, %2$s)"
+    },
+    {
+     "name": "advListMapLength",
+     "type": "s",
+     "spec": "list of lengths of items in list %s",
+     "code": "pro.sketchware.cloud.BlockKit.listLengths(%1$s)"
+    },
+    {
+     "name": "advListChunk",
+     "type": "s",
+     "spec": "chunk list %s into groups of %s",
+     "code": "pro.sketchware.cloud.BlockKit.listChunk(%1$s, %2$s)"
+    },
+    {
+     "name": "advListZip",
+     "type": "s",
+     "spec": "zip lists %s and %s with separator %s",
+     "code": "pro.sketchware.cloud.BlockKit.listZip(%1$s, %2$s, %3$s)"
+    },
+    {
+     "name": "advListDiff",
+     "type": "s",
+     "spec": "items in list %s not in list %s",
+     "code": "pro.sketchware.cloud.BlockKit.listDiff(%1$s, %2$s)"
+    },
+    {
+     "name": "advListIntersect",
+     "type": "s",
+     "spec": "items common to lists %s and %s",
+     "code": "pro.sketchware.cloud.BlockKit.listIntersect(%1$s, %2$s)"
+    },
+    {
+     "name": "advListUnion",
+     "type": "s",
+     "spec": "combine lists %s and %s uniquely",
+     "code": "pro.sketchware.cloud.BlockKit.listUnion(%1$s, %2$s)"
+    },
+    {
+     "name": "advListFlatten",
+     "type": "s",
+     "spec": "flatten nested list %s",
+     "code": "pro.sketchware.cloud.BlockKit.listFlatten(%1$s)"
+    },
+    {
+     "name": "advListJoinWith",
+     "type": "s",
+     "spec": "join list %s with %s",
+     "code": "android.text.TextUtils.join(%2$s, %1$s)"
+    },
+    {
+     "name": "advListMapUpper",
+     "type": "s",
+     "spec": "uppercase copy of list %s",
+     "code": "pro.sketchware.cloud.BlockKit.listMapUpper(%1$s)"
+    },
+    {
+     "name": "advListTrim",
+     "type": "s",
+     "spec": "trimmed copy of list %s",
+     "code": "pro.sketchware.cloud.BlockKit.listTrim(%1$s)"
+    },
+    {
+     "name": "advListCompact",
+     "type": "s",
+     "spec": "copy of list %s without empty items",
+     "code": "pro.sketchware.cloud.BlockKit.listCompact(%1$s)"
+    },
+    {
+     "name": "advListSample",
+     "type": "s",
+     "spec": "random sample of %s items from list %s",
+     "code": "pro.sketchware.cloud.BlockKit.listSample(%2$s, %1$s)"
+    },
+    {
+     "name": "advListGroupCount",
+     "type": "s",
+     "spec": "counts of each distinct item in list %s as json",
+     "code": "pro.sketchware.cloud.BlockKit.listCountMap(%1$s)"
+    },
+    {
+     "name": "advListRotate",
+     "type": "s",
+     "spec": "list %s rotated left by %s",
+     "code": "pro.sketchware.cloud.BlockKit.listRotate(%1$s, %2$s)"
+    },
+    {
+     "name": "advListSetOp",
+     "type": "s",
+     "spec": "set operation %s of lists %s and %s",
+     "code": "pro.sketchware.cloud.BlockKit.listSetOp(%1$s, %2$s, %3$s)"
+    },
+    {
+     "name": "advListEquals",
+     "type": "b",
+     "spec": "lists %s and %s are equal",
+     "code": "(%1$s).equals(%2$s)"
+    }
+   ]
+  }
+ ]
+}

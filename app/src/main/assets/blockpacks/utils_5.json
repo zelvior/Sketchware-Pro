@@ -1,0 +1,406 @@
+{
+ "palettes": [
+  {
+   "name": "Intents & Sharing",
+   "color": "#FF7043",
+   "blocks": [
+    {
+     "name": "intShareText",
+     "type": " ",
+     "spec": "share text %s with title %s",
+     "code": "android.content.Intent __si = new android.content.Intent(\"android.intent.action.SEND\"); __si.setType(\"text/plain\"); __si.putExtra(\"android.intent.extra.TEXT\", %1$s); startActivity(android.content.Intent.createChooser(__si, %2$s));"
+    },
+    {
+     "name": "intOpenUrl",
+     "type": " ",
+     "spec": "open url %s in browser",
+     "code": "startActivity(new android.content.Intent(\"android.intent.action.VIEW\", android.net.Uri.parse(%1$s)));"
+    },
+    {
+     "name": "intSendEmail",
+     "type": " ",
+     "spec": "send email to %s subject %s body %s",
+     "code": "android.content.Intent __ei = new android.content.Intent(\"android.intent.action.SENDTO\", android.net.Uri.parse(\"mailto:\" + %1$s)); __ei.putExtra(\"android.intent.extra.SUBJECT\", %2$s); __ei.putExtra(\"android.intent.extra.TEXT\", %3$s); startActivity(__ei);"
+    },
+    {
+     "name": "intSendSms",
+     "type": " ",
+     "spec": "send sms to %s text %s",
+     "code": "startActivity(new android.content.Intent(\"android.intent.action.VIEW\", android.net.Uri.parse(\"smsto:\" + %1$s)).putExtra(\"sms_body\", %2$s));"
+    },
+    {
+     "name": "intDial",
+     "type": " ",
+     "spec": "dial number %s",
+     "code": "startActivity(new android.content.Intent(\"android.intent.action.DIAL\", android.net.Uri.parse(\"tel:\" + %1$s)));"
+    },
+    {
+     "name": "intOpenMap",
+     "type": " ",
+     "spec": "open map at latitude %s longitude %s",
+     "code": "startActivity(new android.content.Intent(\"android.intent.action.VIEW\", android.net.Uri.parse(\"geo:\" + %1$s + \",\" + %2$s)));"
+    },
+    {
+     "name": "intOpenMapSearch",
+     "type": " ",
+     "spec": "open map search for %s",
+     "code": "startActivity(new android.content.Intent(\"android.intent.action.VIEW\", android.net.Uri.parse(\"geo:0,0?q=\" + pro.sketchware.cloud.BlockKit.urlEncode(%1$s))));"
+    },
+    {
+     "name": "intOpenPlayStore",
+     "type": " ",
+     "spec": "open play store page of app %s",
+     "code": "try { startActivity(new android.content.Intent(\"android.intent.action.VIEW\", android.net.Uri.parse(\"market://details?id=\" + %1$s))); } catch (Throwable t) { startActivity(new android.content.Intent(\"android.intent.action.VIEW\", android.net.Uri.parse(\"https://play.google.com/store/apps/details?id=\" + %1$s))); }"
+    },
+    {
+     "name": "intOpenApp",
+     "type": " ",
+     "spec": "open app with package %s",
+     "code": "startActivity(getPackageManager().getLaunchIntentForPackage(%1$s));"
+    },
+    {
+     "name": "intAppSettings",
+     "type": " ",
+     "spec": "open app settings",
+     "code": "startActivity(new android.content.Intent(\"android.settings.APPLICATION_DETAILS_SETTINGS\", android.net.Uri.parse(\"package:\" + getPackageName())));"
+    },
+    {
+     "name": "intWifiSettings",
+     "type": " ",
+     "spec": "open wifi settings",
+     "code": "startActivity(new android.content.Intent(\"android.settings.WIFI_SETTINGS\"));"
+    },
+    {
+     "name": "intLocationSettings",
+     "type": " ",
+     "spec": "open location settings",
+     "code": "startActivity(new android.content.Intent(\"android.settings.LOCATION_SOURCE_SETTINGS\"));"
+    },
+    {
+     "name": "intShareFile",
+     "type": " ",
+     "spec": "share file %s with mime %s",
+     "code": "android.content.Intent __fi = new android.content.Intent(\"android.intent.action.SEND\"); __fi.setType(%2$s); __fi.putExtra(\"android.intent.extra.STREAM\", androidx.core.content.FileProvider.getUriForFile(getApplicationContext(), getPackageName() + \".provider\", new java.io.File(%1$s))); __fi.addFlags(1); startActivity(android.content.Intent.createChooser(__fi, \"Share\"));"
+    },
+    {
+     "name": "intPickImage",
+     "type": "c",
+     "spec": "pick image from gallery request code %s then",
+     "code": "startActivityForResult(new android.content.Intent(\"android.intent.action.PICK\", android.provider.MediaStore.Images.Media.EXTERNAL_CONTENT_URI), (int) (%1$s));\n%2$s"
+    }
+   ]
+  },
+  {
+   "name": "Web & URL",
+   "color": "#29B6F6",
+   "blocks": [
+    {
+     "name": "webUrlEncode",
+     "type": "s",
+     "spec": "url encode text %s",
+     "code": "pro.sketchware.cloud.BlockKit.urlEncode(%1$s)"
+    },
+    {
+     "name": "webUrlDecode",
+     "type": "s",
+     "spec": "url decode text %s",
+     "code": "pro.sketchware.cloud.BlockKit.urlDecode(%1$s)"
+    },
+    {
+     "name": "webUrlHost",
+     "type": "s",
+     "spec": "host of url %s",
+     "code": "android.net.Uri.parse(%1$s).getHost()"
+    },
+    {
+     "name": "webUrlPath",
+     "type": "s",
+     "spec": "path of url %s",
+     "code": "android.net.Uri.parse(%1$s).getPath()"
+    },
+    {
+     "name": "webUrlScheme",
+     "type": "s",
+     "spec": "scheme of url %s",
+     "code": "android.net.Uri.parse(%1$s).getScheme()"
+    },
+    {
+     "name": "webUrlQuery",
+     "type": "s",
+     "spec": "query parameter %s of url %s",
+     "code": "android.net.Uri.parse(%2$s).getQueryParameter(%1$s)"
+    },
+    {
+     "name": "webUrlQueryAll",
+     "type": "s",
+     "spec": "all query parameters of url %s",
+     "code": "String.valueOf(android.net.Uri.parse(%1$s).getQueryParameterNames())"
+    },
+    {
+     "name": "webUrlFragment",
+     "type": "s",
+     "spec": "fragment of url %s",
+     "code": "android.net.Uri.parse(%1$s).getFragment()"
+    },
+    {
+     "name": "webJoinUrl",
+     "type": "s",
+     "spec": "join base url %s with path %s",
+     "code": "(%1$s) + ((%1$s).endsWith(\"/\") || (%2$s).startsWith(\"/\") ? \"\" : \"/\") + (%2$s)"
+    },
+    {
+     "name": "webAddQuery",
+     "type": "s",
+     "spec": "url %s with query %s",
+     "code": "(%1$s) + ((%1$s).contains(\"?\") ? \"&\" : \"?\") + (%2$s)"
+    },
+    {
+     "name": "webBuildQuery",
+     "type": "s",
+     "spec": "query string from keys list %s and values list %s",
+     "code": "pro.sketchware.cloud.BlockKit.buildQuery(%1$s, %2$s)"
+    },
+    {
+     "name": "webStripHtml",
+     "type": "s",
+     "spec": "strip html from text %s",
+     "code": "pro.sketchware.cloud.BlockKit.htmlStripTags(%1$s)"
+    },
+    {
+     "name": "webHtmlEscape",
+     "type": "s",
+     "spec": "escape html in text %s",
+     "code": "pro.sketchware.cloud.BlockKit.htmlEscape(%1$s)"
+    },
+    {
+     "name": "webUserAgent",
+     "type": "s",
+     "spec": "device web user agent",
+     "code": "System.getProperty(\"http.agent\")"
+    }
+   ]
+  },
+  {
+   "name": "CSV & XML",
+   "color": "#26C6DA",
+   "blocks": [
+    {
+     "name": "csvParseLine",
+     "type": "s",
+     "spec": "parse csv line %s into list",
+     "code": "pro.sketchware.cloud.BlockKit.csvParseLine(%1$s)"
+    },
+    {
+     "name": "csvJoinLine",
+     "type": "s",
+     "spec": "join list %s as csv line",
+     "code": "pro.sketchware.cloud.BlockKit.csvJoinLine(%1$s)"
+    },
+    {
+     "name": "csvSplitRows",
+     "type": "s",
+     "spec": "split csv text %s into row list",
+     "code": "new java.util.ArrayList<String>(java.util.Arrays.asList((%1$s).split(\"\\n\")))"
+    },
+    {
+     "name": "csvTsvParse",
+     "type": "s",
+     "spec": "parse tab separated line %s into list",
+     "code": "new java.util.ArrayList<String>(java.util.Arrays.asList((%1$s).split(\"\\t\")))"
+    },
+    {
+     "name": "xmlTagValue",
+     "type": "s",
+     "spec": "value of tag %s in xml %s",
+     "code": "pro.sketchware.cloud.BlockKit.xmlTagValue(%2$s, %1$s)"
+    },
+    {
+     "name": "xmlAttribute",
+     "type": "s",
+     "spec": "attribute %s of tag %s in xml %s",
+     "code": "pro.sketchware.cloud.BlockKit.xmlAttribute(%3$s, %2$s, %1$s)"
+    },
+    {
+     "name": "xmlEscape",
+     "type": "s",
+     "spec": "escape xml text %s",
+     "code": "pro.sketchware.cloud.BlockKit.xmlEscape(%1$s)"
+    },
+    {
+     "name": "xmlBuildTag",
+     "type": "s",
+     "spec": "build xml tag %s with value %s",
+     "code": "\"<\" + %1$s + \">\" + %2$s + \"</\" + %1$s + \">\""
+    },
+    {
+     "name": "xmlIsWellFormed",
+     "type": "b",
+     "spec": "text %s looks like xml",
+     "code": "((%1$s).trim().startsWith(\"<\") && (%1$s).contains(\">\"))"
+    }
+   ]
+  },
+  {
+   "name": "Location & Geo",
+   "color": "#9CCC65",
+   "blocks": [
+    {
+     "name": "geoLat",
+     "type": "s",
+     "spec": "last known latitude",
+     "code": "pro.sketchware.cloud.BlockKit.lastKnownLat(getApplicationContext())"
+    },
+    {
+     "name": "geoLon",
+     "type": "s",
+     "spec": "last known longitude",
+     "code": "pro.sketchware.cloud.BlockKit.lastKnownLon(getApplicationContext())"
+    },
+    {
+     "name": "geoDistance",
+     "type": "d",
+     "spec": "distance in km between (%s,%s) and (%s,%s)",
+     "code": "pro.sketchware.cloud.BlockKit.distanceKm(%1$s, %2$s, %3$s, %4$s)"
+    },
+    {
+     "name": "geoDistanceMiles",
+     "type": "d",
+     "spec": "distance in miles between (%s,%s) and (%s,%s)",
+     "code": "pro.sketchware.cloud.BlockKit.distanceKm(%1$s, %2$s, %3$s, %4$s) * 0.621371"
+    },
+    {
+     "name": "geoAddress",
+     "type": "s",
+     "spec": "address of location %s %s",
+     "code": "pro.sketchware.cloud.BlockKit.geocodeFirstAddress(getApplicationContext(), %1$s, %2$s)"
+    },
+    {
+     "name": "geoOpenMapPoint",
+     "type": " ",
+     "spec": "open map at %s %s with zoom %s",
+     "code": "startActivity(new android.content.Intent(\"android.intent.action.VIEW\", android.net.Uri.parse(\"geo:\" + %1$s + \",\" + %2$s + \"?z=\" + (int) (%3$s))));"
+    },
+    {
+     "name": "geoOpenDirections",
+     "type": " ",
+     "spec": "open directions from %s,%s to %s,%s",
+     "code": "startActivity(new android.content.Intent(\"android.intent.action.VIEW\", android.net.Uri.parse(\"http://maps.google.com/maps?saddr=\" + %1$s + \",\" + %2$s + \"&daddr=\" + %3$s + \",\" + %4$s)));"
+    },
+    {
+     "name": "geoIsGpsEnabled",
+     "type": "b",
+     "spec": "gps is enabled",
+     "code": "pro.sketchware.cloud.BlockKit.isGpsEnabled(getApplicationContext())"
+    }
+   ]
+  },
+  {
+   "name": "Phone & SMS",
+   "color": "#FFA726",
+   "blocks": [
+    {
+     "name": "phnDial",
+     "type": " ",
+     "spec": "dial number %s",
+     "code": "startActivity(new android.content.Intent(\"android.intent.action.DIAL\", android.net.Uri.parse(\"tel:\" + %1$s)));"
+    },
+    {
+     "name": "phnCall",
+     "type": " ",
+     "spec": "call number %s",
+     "code": "try { startActivity(new android.content.Intent(\"android.intent.action.CALL\", android.net.Uri.parse(\"tel:\" + %1$s))); } catch (Throwable t) { android.widget.Toast.makeText(getApplicationContext(), \"Call permission missing\", 1).show(); }"
+    },
+    {
+     "name": "phnSmsIntent",
+     "type": " ",
+     "spec": "open sms to %s text %s",
+     "code": "startActivity(new android.content.Intent(\"android.intent.action.VIEW\", android.net.Uri.parse(\"smsto:\" + %1$s)).putExtra(\"sms_body\", %2$s));"
+    },
+    {
+     "name": "phnSmsManager",
+     "type": " ",
+     "spec": "send sms directly to %s text %s",
+     "code": "try { android.telephony.SmsManager.getDefault().sendTextMessage(%1$s, null, %2$s, null, null); } catch (Throwable t) { android.widget.Toast.makeText(getApplicationContext(), \"SMS failed\", 1).show(); }"
+    },
+    {
+     "name": "phnDeviceNumber",
+     "type": "s",
+     "spec": "device phone number",
+     "code": "pro.sketchware.cloud.BlockKit.devicePhoneNumber(getApplicationContext())"
+    },
+    {
+     "name": "phnIsTablet",
+     "type": "b",
+     "spec": "device is a tablet",
+     "code": "(getApplicationContext().getResources().getConfiguration().screenLayout & 15) >= 3"
+    },
+    {
+     "name": "phnOpenContact",
+     "type": " ",
+     "spec": "open contacts",
+     "code": "startActivity(new android.content.Intent(\"android.intent.action.VIEW\", android.provider.ContactsContract.Contacts.CONTENT_URI));"
+    }
+   ]
+  },
+  {
+   "name": "Image & Media",
+   "color": "#78909C",
+   "blocks": [
+    {
+     "name": "imgDimensions",
+     "type": "s",
+     "spec": "dimensions of image file %s as WIDTHxHEIGHT",
+     "code": "pro.sketchware.cloud.BlockKit.imageDimensions(%1$s)"
+    },
+    {
+     "name": "imgGetWidth",
+     "type": "d",
+     "spec": "width of image file %s",
+     "code": "pro.sketchware.cloud.BlockKit.imageWidth(%1$s)"
+    },
+    {
+     "name": "imgGetHeight",
+     "type": "d",
+     "spec": "height of image file %s",
+     "code": "pro.sketchware.cloud.BlockKit.imageHeight(%1$s)"
+    },
+    {
+     "name": "imgToBase64",
+     "type": "s",
+     "spec": "encode image file %s to base64",
+     "code": "pro.sketchware.cloud.BlockKit.imageToBase64(%1$s)"
+    },
+    {
+     "name": "imgFromBase64",
+     "type": "b",
+     "spec": "save base64 %s to image file %s",
+     "code": "pro.sketchware.cloud.BlockKit.saveBase64Image(%1$s, %2$s)"
+    },
+    {
+     "name": "imgSetImageUrl",
+     "type": " ",
+     "spec": "load image from url %s into image view %s",
+     "code": "try { new android.os.AsyncTask<Void, Void, android.graphics.Bitmap>() {\nprotected android.graphics.Bitmap doInBackground(Void... v) {\ntry { return android.graphics.BitmapFactory.decodeStream(new java.net.URL(%1$s).openStream()); } catch (Throwable t) { return null; }\n}\nprotected void onPostExecute(android.graphics.Bitmap bmp) {\nif (bmp != null) { try { ((android.widget.ImageView) %2$s).setImageBitmap(bmp); } catch (Throwable ignored) { } }\n}\n}.execute(); } catch (Throwable ignored) { }"
+    },
+    {
+     "name": "imgRotateFile",
+     "type": "b",
+     "spec": "rotate image file %s by %s degrees save to %s",
+     "code": "pro.sketchware.cloud.BlockKit.imageRotate(%1$s, %2$s, %3$s)"
+    },
+    {
+     "name": "vidPlay",
+     "type": " ",
+     "spec": "play video file %s in video view %s",
+     "code": "try { ((android.widget.VideoView) %2$s).setVideoPath(%1$s); ((android.widget.VideoView) %2$s).start(); } catch (Throwable ignored) { }"
+    },
+    {
+     "name": "vidStop",
+     "type": " ",
+     "spec": "stop video view %s",
+     "code": "try { ((android.widget.VideoView) %1$s).stopPlayback(); } catch (Throwable ignored) { }"
+    }
+   ]
+  }
+ ]
+}

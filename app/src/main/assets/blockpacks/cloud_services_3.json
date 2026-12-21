@@ -1,0 +1,364 @@
+{
+ "palettes": [
+  {
+   "name": "GitHub",
+   "color": "#24292E",
+   "blocks": [
+    {
+     "type": "h",
+     "spec": "Repos & Contents"
+    },
+    {
+     "name": "ghGetFile",
+     "type": " ",
+     "spec": "github get file %s from repo %s ref %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"github\", \"GET\", \"/repos/\" + %2$s + \"/contents/\" + %1$s + (%3$s.isEmpty() ? \"\" : \"?ref=\" + %3$s), null, %4$s);"
+    },
+    {
+     "name": "ghCreateFile",
+     "type": " ",
+     "spec": "github create file %s in repo %s message %s content base64 %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"github\", \"PUT\", \"/repos/\" + %2$s + \"/contents/\" + %1$s, pro.sketchware.cloud.BlockKit.jsonOf(\"message\", %3$s, \"content\", %4$s), %5$s);"
+    },
+    {
+     "name": "ghListCommits",
+     "type": " ",
+     "spec": "github list commits repo %s ref %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"github\", \"GET\", \"/repos/\" + %1$s + \"/commits\" + (%2$s.isEmpty() ? \"\" : \"?sha=\" + %2$s), null, %3$s);"
+    },
+    {
+     "name": "ghGetCommit",
+     "type": " ",
+     "spec": "github get commit %s repo %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"github\", \"GET\", \"/repos/\" + %2$s + \"/commits/\" + %1$s, null, %3$s);"
+    },
+    {
+     "name": "ghListBranches",
+     "type": " ",
+     "spec": "github list branches repo %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"github\", \"GET\", \"/repos/\" + %1$s + \"/branches\", null, %2$s);"
+    },
+    {
+     "name": "ghListRepos",
+     "type": " ",
+     "spec": "github list repos of user %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"github\", \"GET\", \"/users/\" + %1$s + \"/repos\", null, %2$s);"
+    },
+    {
+     "type": "h",
+     "spec": "Issues & Pull Requests"
+    },
+    {
+     "name": "ghListIssues",
+     "type": " ",
+     "spec": "github list issues repo %s state %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"github\", \"GET\", \"/repos/\" + %1$s + \"/issues?state=\" + %2$s, null, %3$s);"
+    },
+    {
+     "name": "ghCreateIssue",
+     "type": " ",
+     "spec": "github create issue repo %s title %s body %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"github\", \"POST\", \"/repos/\" + %1$s + \"/issues\", pro.sketchware.cloud.BlockKit.jsonOf(\"title\", %2$s, \"body\", %3$s), %4$s);"
+    },
+    {
+     "name": "ghCommentIssue",
+     "type": " ",
+     "spec": "github comment on issue %s repo %s body %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"github\", \"POST\", \"/repos/\" + %2$s + \"/issues/\" + %1$s + \"/comments\", pro.sketchware.cloud.BlockKit.jsonOf(\"body\", %3$s), %4$s);"
+    },
+    {
+     "name": "ghListPulls",
+     "type": " ",
+     "spec": "github list pull requests repo %s state %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"github\", \"GET\", \"/repos/\" + %1$s + \"/pulls?state=\" + %2$s, null, %3$s);"
+    },
+    {
+     "name": "ghCreatePull",
+     "type": " ",
+     "spec": "github create pull request repo %s title %s head %s base %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"github\", \"POST\", \"/repos/\" + %1$s + \"/pulls\", pro.sketchware.cloud.BlockKit.jsonOf(\"title\", %2$s, \"head\", %3$s, \"base\", %4$s), %5$s);"
+    },
+    {
+     "name": "ghMergePull",
+     "type": " ",
+     "spec": "github merge pull request number %s repo %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"github\", \"PUT\", \"/repos/\" + %2$s + \"/pulls/\" + %1$s + \"/merge\", null, %3$s);"
+    },
+    {
+     "type": "h",
+     "spec": "Releases & Search"
+    },
+    {
+     "name": "ghListReleases",
+     "type": " ",
+     "spec": "github list releases repo %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"github\", \"GET\", \"/repos/\" + %1$s + \"/releases\", null, %2$s);"
+    },
+    {
+     "name": "ghLatestRelease",
+     "type": " ",
+     "spec": "github latest release repo %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"github\", \"GET\", \"/repos/\" + %1$s + \"/releases/latest\", null, %2$s);"
+    },
+    {
+     "name": "ghSearchRepos",
+     "type": " ",
+     "spec": "github search repos query %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"github\", \"GET\", \"/search/repositories?q=\" + pro.sketchware.cloud.BlockKit.urlEncode(%1$s), null, %2$s);"
+    },
+    {
+     "name": "ghUserInfo",
+     "type": " ",
+     "spec": "github user %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"github\", \"GET\", \"/users/\" + %1$s, null, %2$s);"
+    },
+    {
+     "name": "ghAuthenticatedUser",
+     "type": " ",
+     "spec": "github authenticated user tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"github\", \"GET\", \"/user\", null, %1$s);"
+    }
+   ]
+  },
+  {
+   "name": "Supabase",
+   "color": "#3ECF8E",
+   "blocks": [
+    {
+     "type": "h",
+     "spec": "Auth"
+    },
+    {
+     "name": "sbSignUp",
+     "type": " ",
+     "spec": "supabase sign up email %s password %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"supabase\", \"POST\", pro.sketchware.cloud.CloudConnectors.serviceUrl(\"supabase\", \"/auth/v1/signup\"), pro.sketchware.cloud.BlockKit.jsonOf(\"email\", %1$s, \"password\", %2$s), %3$s);"
+    },
+    {
+     "name": "sbSignIn",
+     "type": " ",
+     "spec": "supabase sign in email %s password %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"supabase\", \"POST\", pro.sketchware.cloud.CloudConnectors.serviceUrl(\"supabase\", \"/auth/v1/token?grant_type=password\"), pro.sketchware.cloud.BlockKit.jsonOf(\"email\", %1$s, \"password\", %2$s), %3$s);"
+    },
+    {
+     "name": "sbSignInThen",
+     "type": "c",
+     "spec": "supabase sign in email %s password %s tag %s then",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"supabase\", \"POST\", pro.sketchware.cloud.CloudConnectors.serviceUrl(\"supabase\", \"/auth/v1/token?grant_type=password\"), pro.sketchware.cloud.BlockKit.jsonOf(\"email\", %1$s, \"password\", %2$s), %3$s, new pro.sketchware.cloud.CloudConnectors.Callback() {\n@Override\npublic void done(String _tag, int _status, boolean _ok, String _body, String _error) {\n%4$s\n}\n});"
+    },
+    {
+     "name": "sbRefreshToken",
+     "type": " ",
+     "spec": "supabase refresh token %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"supabase\", \"POST\", pro.sketchware.cloud.CloudConnectors.serviceUrl(\"supabase\", \"/auth/v1/token?grant_type=refresh_token\"), pro.sketchware.cloud.BlockKit.jsonOf(\"refresh_token\", %1$s), %2$s);"
+    },
+    {
+     "name": "sbGetUser",
+     "type": " ",
+     "spec": "supabase get user access token %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.callWithHeaders(\"supabase\", \"GET\", pro.sketchware.cloud.CloudConnectors.serviceUrl(\"supabase\", \"/auth/v1/user\"), null, pro.sketchware.cloud.BlockKit.jsonOf(\"Authorization\", \"Bearer \" + %1$s), %2$s, null);"
+    },
+    {
+     "name": "sbSignOut",
+     "type": " ",
+     "spec": "supabase sign out access token %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.callWithHeaders(\"supabase\", \"POST\", pro.sketchware.cloud.CloudConnectors.serviceUrl(\"supabase\", \"/auth/v1/logout\"), null, pro.sketchware.cloud.BlockKit.jsonOf(\"Authorization\", \"Bearer \" + %1$s), %2$s, null);"
+    },
+    {
+     "type": "h",
+     "spec": "Database"
+    },
+    {
+     "name": "sbInsert",
+     "type": " ",
+     "spec": "supabase insert into table %s values %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"supabase\", \"POST\", \"/\" + %1$s, %2$s, %3$s);"
+    },
+    {
+     "name": "sbSelect",
+     "type": " ",
+     "spec": "supabase select from table %s where %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"supabase\", \"GET\", \"/\" + %1$s + (%2$s.isEmpty() ? \"\" : \"?\" + %2$s), null, %3$s);"
+    },
+    {
+     "name": "sbSelectThen",
+     "type": "c",
+     "spec": "supabase select from table %s where %s tag %s then",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"supabase\", \"GET\", \"/\" + %1$s + (%2$s.isEmpty() ? \"\" : \"?\" + %2$s), null, %3$s, new pro.sketchware.cloud.CloudConnectors.Callback() {\n@Override\npublic void done(String _tag, int _status, boolean _ok, String _body, String _error) {\n%4$s\n}\n});"
+    },
+    {
+     "name": "sbUpdate",
+     "type": " ",
+     "spec": "supabase update table %s set %s where %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"supabase\", \"PATCH\", \"/\" + %1$s + (%3$s.isEmpty() ? \"\" : \"?\" + %3$s), %2$s, %4$s);"
+    },
+    {
+     "name": "sbDelete",
+     "type": " ",
+     "spec": "supabase delete from table %s where %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"supabase\", \"DELETE\", \"/\" + %1$s + (%2$s.isEmpty() ? \"\" : \"?\" + %2$s), null, %3$s);"
+    },
+    {
+     "name": "sbCount",
+     "type": " ",
+     "spec": "supabase count rows table %s where %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.callWithHeaders(\"supabase\", \"GET\", \"/\" + %1$s + \"?select=*\" + (%2$s.isEmpty() ? \"\" : \"&\" + %2$s), null, pro.sketchware.cloud.BlockKit.jsonOf(\"Prefer\", \"count=exact\"), %3$s, null);"
+    },
+    {
+     "name": "sbRpc",
+     "type": " ",
+     "spec": "supabase call function %s with %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"supabase\", \"POST\", \"/rpc/\" + %1$s, %2$s, %3$s);"
+    },
+    {
+     "type": "h",
+     "spec": "Storage"
+    },
+    {
+     "name": "sbUpload",
+     "type": " ",
+     "spec": "supabase upload file %s to bucket %s path %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.upload(\"supabase\", pro.sketchware.cloud.CloudConnectors.serviceUrl(\"supabase\", \"/storage/v1/object/\" + %2$s + \"/\" + %3$s), %1$s, %4$s);"
+    },
+    {
+     "name": "sbDownload",
+     "type": " ",
+     "spec": "supabase download bucket %s path %s to file %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.download(\"supabase\", pro.sketchware.cloud.CloudConnectors.serviceUrl(\"supabase\", \"/storage/v1/object/\" + %1$s + \"/\" + %2$s), %3$s, %4$s);"
+    },
+    {
+     "name": "sbPublicUrl",
+     "type": "s",
+     "spec": "supabase public url bucket %s path %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.serviceUrl(\"supabase\", \"/storage/v1/object/public/\" + %1$s + \"/\" + %2$s)"
+    },
+    {
+     "name": "sbListFiles",
+     "type": " ",
+     "spec": "supabase list files in bucket %s prefix %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"supabase\", \"POST\", pro.sketchware.cloud.CloudConnectors.serviceUrl(\"supabase\", \"/storage/v1/object/list/\" + %1$s), pro.sketchware.cloud.BlockKit.jsonOf(\"prefix\", %2$s), %3$s);"
+    },
+    {
+     "name": "sbDeleteFile",
+     "type": " ",
+     "spec": "supabase delete file bucket %s path %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"supabase\", \"DELETE\", pro.sketchware.cloud.CloudConnectors.serviceUrl(\"supabase\", \"/storage/v1/object/\" + %1$s + \"/\" + %2$s), null, %3$s);"
+    }
+   ]
+  },
+  {
+   "name": "Appwrite",
+   "color": "#FD366E",
+   "blocks": [
+    {
+     "type": "h",
+     "spec": "Account"
+    },
+    {
+     "name": "awCreateAccount",
+     "type": " ",
+     "spec": "appwrite create account email %s password %s name %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"appwrite\", \"POST\", \"/account\", pro.sketchware.cloud.BlockKit.jsonOf(\"email\", %1$s, \"password\", %2$s, \"name\", %3$s), %4$s);"
+    },
+    {
+     "name": "awSignIn",
+     "type": " ",
+     "spec": "appwrite sign in email %s password %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"appwrite\", \"POST\", \"/account/sessions\", pro.sketchware.cloud.BlockKit.jsonOf(\"email\", %1$s, \"password\", %2$s), %3$s);"
+    },
+    {
+     "name": "awSignInThen",
+     "type": "c",
+     "spec": "appwrite sign in email %s password %s tag %s then",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"appwrite\", \"POST\", \"/account/sessions\", pro.sketchware.cloud.BlockKit.jsonOf(\"email\", %1$s, \"password\", %2$s), %3$s, new pro.sketchware.cloud.CloudConnectors.Callback() {\n@Override\npublic void done(String _tag, int _status, boolean _ok, String _body, String _error) {\n%4$s\n}\n});"
+    },
+    {
+     "name": "awGetAccount",
+     "type": " ",
+     "spec": "appwrite get account tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"appwrite\", \"GET\", \"/account\", null, %1$s);"
+    },
+    {
+     "name": "awUpdateName",
+     "type": " ",
+     "spec": "appwrite update account name %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"appwrite\", \"PATCH\", \"/account/name\", pro.sketchware.cloud.BlockKit.jsonOf(\"name\", %1$s), %2$s);"
+    },
+    {
+     "name": "awSignOut",
+     "type": " ",
+     "spec": "appwrite sign out tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"appwrite\", \"DELETE\", \"/account/sessions/current\", null, %1$s);"
+    },
+    {
+     "type": "h",
+     "spec": "Databases"
+    },
+    {
+     "name": "awListDocs",
+     "type": " ",
+     "spec": "appwrite list documents database %s collection %s queries %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"appwrite\", \"GET\", \"/databases/\" + %1$s + \"/collections/\" + %2$s + \"/documents\" + (%3$s.isEmpty() ? \"\" : \"?\" + %3$s), null, %4$s);"
+    },
+    {
+     "name": "awCreateDoc",
+     "type": " ",
+     "spec": "appwrite create document database %s collection %s data %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"appwrite\", \"POST\", \"/databases/\" + %1$s + \"/collections/\" + %2$s + \"/documents\", pro.sketchware.cloud.BlockKit.jsonOf(\"data\", %3$s), %4$s);"
+    },
+    {
+     "name": "awGetDoc",
+     "type": " ",
+     "spec": "appwrite get document %s database %s collection %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"appwrite\", \"GET\", \"/databases/\" + %2$s + \"/collections/\" + %3$s + \"/documents/\" + %1$s, null, %4$s);"
+    },
+    {
+     "name": "awUpdateDoc",
+     "type": " ",
+     "spec": "appwrite update document %s database %s collection %s data %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"appwrite\", \"PATCH\", \"/databases/\" + %2$s + \"/collections/\" + %3$s + \"/documents/\" + %1$s, pro.sketchware.cloud.BlockKit.jsonOf(\"data\", %4$s), %5$s);"
+    },
+    {
+     "name": "awDeleteDoc",
+     "type": " ",
+     "spec": "appwrite delete document %s database %s collection %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"appwrite\", \"DELETE\", \"/databases/\" + %2$s + \"/collections/\" + %3$s + \"/documents/\" + %1$s, null, %4$s);"
+    },
+    {
+     "type": "h",
+     "spec": "Storage"
+    },
+    {
+     "name": "awUpload",
+     "type": " ",
+     "spec": "appwrite upload file %s to bucket %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.upload(\"appwrite\", \"/storage/buckets/\" + %2$s + \"/files\", %1$s, %3$s);"
+    },
+    {
+     "name": "awListFiles",
+     "type": " ",
+     "spec": "appwrite list files bucket %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"appwrite\", \"GET\", \"/storage/buckets/\" + %1$s + \"/files\", null, %2$s);"
+    },
+    {
+     "name": "awGetFile",
+     "type": " ",
+     "spec": "appwrite get file %s bucket %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"appwrite\", \"GET\", \"/storage/buckets/\" + %2$s + \"/files/\" + %1$s, null, %3$s);"
+    },
+    {
+     "name": "awDownloadFile",
+     "type": " ",
+     "spec": "appwrite download file %s bucket %s to %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.download(\"appwrite\", \"/storage/buckets/\" + %2$s + \"/files/\" + %1$s + \"/download\", %3$s, %4$s);"
+    },
+    {
+     "name": "awDeleteFile",
+     "type": " ",
+     "spec": "appwrite delete file %s bucket %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"appwrite\", \"DELETE\", \"/storage/buckets/\" + %2$s + \"/files/\" + %1$s, null, %3$s);"
+    }
+   ]
+  }
+ ]
+}

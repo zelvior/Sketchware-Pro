@@ -1,0 +1,408 @@
+{
+ "palettes": [
+  {
+   "name": "Everyday Automation",
+   "color": "#FDD835",
+   "blocks": [
+    {
+     "name": "eayIfEmptyThen",
+     "type": "c",
+     "spec": "if text %s is empty then",
+     "code": "if ((%1$s) == null || (%1$s).isEmpty()) {\n%2$s\n}"
+    },
+    {
+     "name": "eayIfEqualsThen",
+     "type": "c",
+     "spec": "if text %s equals %s then",
+     "code": "if ((%1$s).equals(%2$s)) {\n%3$s\n}"
+    },
+    {
+     "name": "eayIfNumberThen",
+     "type": "c",
+     "spec": "if text %s is a number then",
+     "code": "if (pro.sketchware.cloud.BlockKit.isNumber(%1$s)) {\n%2$s\n}"
+    },
+    {
+     "name": "eayIfNetworkThen",
+     "type": "c",
+     "spec": "if network is available then",
+     "code": "if (pro.sketchware.cloud.BlockKit.isNetworkAvailable(getApplicationContext())) {\n%1$s\n}"
+    },
+    {
+     "name": "eayIfNotNetworkThen",
+     "type": "c",
+     "spec": "if no network then",
+     "code": "if (!pro.sketchware.cloud.BlockKit.isNetworkAvailable(getApplicationContext())) {\n%1$s\n}"
+    },
+    {
+     "name": "eayLoopTimes",
+     "type": "c",
+     "spec": "repeat %s times then",
+     "code": "for (int __n = 0; __n < (int) (%1$s); __n++) {\n%2$s\n}"
+    },
+    {
+     "name": "eayLoopList",
+     "type": "c",
+     "spec": "for each item of list %s then",
+     "code": "for (String __i : %1$s) {\n%2$s\n}"
+    },
+    {
+     "name": "eayLoopListIndexed",
+     "type": "c",
+     "spec": "for each item of list %s with index then",
+     "code": "for (int __ii = 0; __ii < %1$s.size(); __ii++) {\nString __item = %1$s.get(__ii);\n%2$s\n}"
+    },
+    {
+     "name": "eayWhile",
+     "type": "c",
+     "spec": "while condition %s then",
+     "code": "while ((%1$s) != 0) {\n%2$s\n}"
+    },
+    {
+     "name": "eayTryCatch",
+     "type": "c",
+     "spec": "try running code catching errors",
+     "code": "try {\n%1$s\n} catch (Throwable __e) {\nandroid.util.Log.e(\"block\", \"error: \" + __e);\n}"
+    },
+    {
+     "name": "eayRunOnce",
+     "type": "c",
+     "spec": "run once per app session with key %s then",
+     "code": "if (!getSharedPreferences(\"blockkit_flags\", 0).getBoolean(%1$s, false)) {\ngetSharedPreferences(\"blockkit_flags\", 0).edit().putBoolean(%1$s, true).apply();\n%2$s\n}"
+    },
+    {
+     "name": "eaySetVariable",
+     "type": " ",
+     "spec": "set variable %s to %s",
+     "code": "%1$s = %2$s;"
+    },
+    {
+     "name": "eayIncrement",
+     "type": " ",
+     "spec": "increase number %s by %s",
+     "code": "%1$s = %1$s + %2$s;"
+    },
+    {
+     "name": "eayDecrement",
+     "type": " ",
+     "spec": "decrease number %s by %s",
+     "code": "%1$s = %1$s - %2$s;"
+    },
+    {
+     "name": "eaySetBoolean",
+     "type": " ",
+     "spec": "set boolean %s to %s",
+     "code": "%1$s = %2$s;"
+    },
+    {
+     "name": "eayToggle",
+     "type": " ",
+     "spec": "toggle boolean %s",
+     "code": "%1$s = !%1$s;"
+    },
+    {
+     "name": "eaySwapVars",
+     "type": " ",
+     "spec": "swap values of %s and %s",
+     "code": "Object __sw = %1$s; %1$s = %2$s; %2$s = __sw_%2$s;"
+    },
+    {
+     "name": "eayDefaultVar",
+     "type": " ",
+     "spec": "if variable %s is empty set it to %s",
+     "code": "if (%1$s == null || %1$s.isEmpty()) { %1$s = %2$s; }"
+    },
+    {
+     "name": "eayDebugVar",
+     "type": " ",
+     "spec": "log variable %s named %s",
+     "code": "android.util.Log.d(%2$s, String.valueOf(%1$s));"
+    }
+   ]
+  },
+  {
+   "name": "Service Deep Dives",
+   "color": "#7E57C2",
+   "blocks": [
+    {
+     "type": "h",
+     "spec": "Stripe deep"
+    },
+    {
+     "name": "stpGetBalanceTx",
+     "type": " ",
+     "spec": "stripe list balance transactions tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"stripe\", \"GET\", \"/balance_transactions\", null, %1$s);"
+    },
+    {
+     "name": "stpListPrices",
+     "type": " ",
+     "spec": "stripe list prices tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"stripe\", \"GET\", \"/prices\", null, %1$s);"
+    },
+    {
+     "name": "stpSearchCustomers",
+     "type": " ",
+     "spec": "stripe search customers email %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"stripe\", \"GET\", \"/customers/search?query=email:'\" + %1$s + \"'\", null, %2$s);"
+    },
+    {
+     "name": "stpUpdatePaymentIntent",
+     "type": " ",
+     "spec": "stripe update payment intent %s with %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"stripe\", \"POST\", \"/payment_intents/\" + %1$s, %2$s, %3$s);"
+    },
+    {
+     "name": "stpListInvoices",
+     "type": " ",
+     "spec": "stripe list invoices customer %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"stripe\", \"GET\", \"/invoices?customer=\" + %1$s, null, %2$s);"
+    },
+    {
+     "name": "stpFinalizeInvoice",
+     "type": " ",
+     "spec": "stripe finalize invoice %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"stripe\", \"POST\", \"/invoices/\" + %1$s + \"/finalize\", null, %2$s);"
+    },
+    {
+     "type": "h",
+     "spec": "Telegram deep"
+    },
+    {
+     "name": "tggGetUserPhotos",
+     "type": " ",
+     "spec": "telegram get user photos user %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"telegram\", \"POST\", \"/getUserProfilePhotos\", pro.sketchware.cloud.BlockKit.jsonOf(\"user_id\", %1$s), %2$s);"
+    },
+    {
+     "name": "tggSetChatPhoto",
+     "type": " ",
+     "spec": "telegram set chat photo chat %s photo %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"telegram\", \"POST\", \"/setChatPhoto\", pro.sketchware.cloud.BlockKit.jsonOf(\"chat_id\", %1$s, \"photo\", %2$s), %3$s);"
+    },
+    {
+     "name": "tggPinMessage",
+     "type": " ",
+     "spec": "telegram pin message %s in chat %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"telegram\", \"POST\", \"/pinChatMessage\", pro.sketchware.cloud.BlockKit.jsonOf(\"chat_id\", %2$s, \"message_id\", %1$s), %3$s);"
+    },
+    {
+     "name": "tggUnpinMessage",
+     "type": " ",
+     "spec": "telegram unpin all messages in chat %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"telegram\", \"POST\", \"/unpinAllChatMessages\", pro.sketchware.cloud.BlockKit.jsonOf(\"chat_id\", %1$s), %2$s);"
+    },
+    {
+     "name": "tggSetChatTitle",
+     "type": " ",
+     "spec": "telegram set chat title %s for chat %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"telegram\", \"POST\", \"/setChatTitle\", pro.sketchware.cloud.BlockKit.jsonOf(\"chat_id\", %2$s, \"title\", %1$s), %3$s);"
+    },
+    {
+     "name": "tggSendPoll",
+     "type": " ",
+     "spec": "telegram send poll to chat %s question %s options %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"telegram\", \"POST\", \"/sendPoll\", pro.sketchware.cloud.BlockKit.jsonOf(\"chat_id\", %1$s, \"question\", %2$s, \"options\", %3$s), %4$s);"
+    },
+    {
+     "type": "h",
+     "spec": "GitHub deep"
+    },
+    {
+     "name": "ghbStarRepo",
+     "type": " ",
+     "spec": "github star repo %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"github\", \"PUT\", \"/user/starred/\" + %1$s, null, %2$s);"
+    },
+    {
+     "name": "ghbUnstarRepo",
+     "type": " ",
+     "spec": "github unstar repo %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"github\", \"DELETE\", \"/user/starred/\" + %1$s, null, %2$s);"
+    },
+    {
+     "name": "ghbForkRepo",
+     "type": " ",
+     "spec": "github fork repo %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"github\", \"POST\", \"/repos/\" + %1$s + \"/forks\", null, %2$s);"
+    },
+    {
+     "name": "ghbLanguages",
+     "type": " ",
+     "spec": "github languages of repo %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"github\", \"GET\", \"/repos/\" + %1$s + \"/languages\", null, %2$s);"
+    },
+    {
+     "name": "ghbDeleteFile",
+     "type": " ",
+     "spec": "github delete file %s in repo %s message %s sha %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"github\", \"DELETE\", \"/repos/\" + %2$s + \"/contents/\" + %1$s + \"?message=\" + pro.sketchware.cloud.BlockKit.urlEncode(%3$s) + \"&sha=\" + %4$s, null, %5$s);"
+    },
+    {
+     "type": "h",
+     "spec": "OpenAI deep"
+    },
+    {
+     "name": "oaiTranscribe",
+     "type": " ",
+     "spec": "openai transcribe audio file %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.upload(\"openai\", \"/audio/transcriptions\", %1$s, %2$s);"
+    },
+    {
+     "name": "oaiTranslate",
+     "type": " ",
+     "spec": "openai translate audio file %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.upload(\"openai\", \"/audio/translations\", %1$s, %2$s);"
+    },
+    {
+     "name": "oaiListFiles",
+     "type": " ",
+     "spec": "openai list files tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"openai\", \"GET\", \"/files\", null, %1$s);"
+    },
+    {
+     "name": "oaiImageEdit",
+     "type": " ",
+     "spec": "openai edit image file %s prompt %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.upload(\"openai\", \"/images/edits\", %1$s, %2$s);"
+    },
+    {
+     "type": "h",
+     "spec": "Supabase deep"
+    },
+    {
+     "name": "sbbGetAuthAdmin",
+     "type": " ",
+     "spec": "supabase admin list users access token %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.callWithHeaders(\"supabase\", \"GET\", pro.sketchware.cloud.CloudConnectors.serviceUrl(\"supabase\", \"/auth/v1/admin/users\"), null, pro.sketchware.cloud.BlockKit.jsonOf(\"Authorization\", \"Bearer \" + %1$s), %2$s, null);"
+    },
+    {
+     "name": "sbbUpdateUser",
+     "type": " ",
+     "spec": "supabase admin update user %s properties %s token %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.callWithHeaders(\"supabase\", \"PUT\", pro.sketchware.cloud.CloudConnectors.serviceUrl(\"supabase\", \"/auth/v1/admin/users/\" + %1$s), %2$s, pro.sketchware.cloud.BlockKit.jsonOf(\"Authorization\", \"Bearer \" + %3$s), %4$s, null);"
+    },
+    {
+     "name": "sbbMoveFile",
+     "type": " ",
+     "spec": "supabase storage move bucket %s from %s to %s tag %s",
+     "code": "pro.sketchware.cloud.CloudConnectors.call(\"supabase\", \"POST\", pro.sketchware.cloud.CloudConnectors.serviceUrl(\"supabase\", \"/storage/v1/object/move\"), pro.sketchware.cloud.BlockKit.jsonOf(\"bucketId\", %1$s, \"sourceKey\", %2$s, \"destinationKey\", %3$s), %4$s);"
+    }
+   ]
+  },
+  {
+   "name": "Data & State",
+   "color": "#26A69A",
+   "blocks": [
+    {
+     "name": "dstSetJson",
+     "type": " ",
+     "spec": "in state save json key %s value %s",
+     "code": "getSharedPreferences(\"blockkit_state\", 0).edit().putString(%1$s, %2$s).apply();"
+    },
+    {
+     "name": "dstGetJson",
+     "type": "s",
+     "spec": "from state load json key %s default %s",
+     "code": "getSharedPreferences(\"blockkit_state\", 0).getString(%1$s, %2$s)"
+    },
+    {
+     "name": "dstSetList",
+     "type": " ",
+     "spec": "in state save list key %s value %s",
+     "code": "getSharedPreferences(\"blockkit_state\", 0).edit().putString(%1$s, pro.sketchware.cloud.BlockKit.listToJson(%2$s)).apply();"
+    },
+    {
+     "name": "dstGetList",
+     "type": " ",
+     "spec": "from state load list key %s into list %s",
+     "code": "%2$s.clear(); %2$s.addAll(pro.sketchware.cloud.BlockKit.jsonToList(getSharedPreferences(\"blockkit_state\", 0).getString(%1$s, \"[]\")));"
+    },
+    {
+     "name": "dstAppendLog",
+     "type": " ",
+     "spec": "append text %s to state log %s",
+     "code": "pro.sketchware.cloud.BlockKit.appendStateLog(getApplicationContext(), %2$s, %1$s);"
+    },
+    {
+     "name": "dstReadLog",
+     "type": "s",
+     "spec": "read state log %s",
+     "code": "pro.sketchware.cloud.BlockKit.readStateLog(getApplicationContext(), %1$s)"
+    },
+    {
+     "name": "dstClearLog",
+     "type": " ",
+     "spec": "clear state log %s",
+     "code": "pro.sketchware.cloud.BlockKit.clearStateLog(getApplicationContext(), %1$s);"
+    },
+    {
+     "name": "dstSetCounter",
+     "type": " ",
+     "spec": "increment state counter %s by %s",
+     "code": "getSharedPreferences(\"blockkit_state\", 0).edit().putLong(%1$s, getSharedPreferences(\"blockkit_state\", 0).getLong(%1$s, 0) + (long) (%2$s)).apply();"
+    },
+    {
+     "name": "dstGetCounter",
+     "type": "d",
+     "spec": "state counter %s",
+     "code": "getSharedPreferences(\"blockkit_state\", 0).getLong(%1$s, 0)"
+    },
+    {
+     "name": "dstResetCounter",
+     "type": " ",
+     "spec": "reset state counter %s",
+     "code": "getSharedPreferences(\"blockkit_state\", 0).edit().putLong(%1$s, 0).apply();"
+    },
+    {
+     "name": "dstHistoryAdd",
+     "type": " ",
+     "spec": "add %s to history list key %s max %s",
+     "code": "pro.sketchware.cloud.BlockKit.historyAdd(getApplicationContext(), %2$s, %1$s, %3$s);"
+    },
+    {
+     "name": "dstHistoryGet",
+     "type": "s",
+     "spec": "history list key %s",
+     "code": "pro.sketchware.cloud.BlockKit.historyGet(getApplicationContext(), %1$s)"
+    },
+    {
+     "name": "dstHistoryClear",
+     "type": " ",
+     "spec": "clear history list key %s",
+     "code": "pro.sketchware.cloud.BlockKit.historyClear(getApplicationContext(), %1$s);"
+    },
+    {
+     "name": "dstCachePut",
+     "type": " ",
+     "spec": "cache text %s under key %s for %s seconds",
+     "code": "pro.sketchware.cloud.BlockKit.cachePut(getApplicationContext(), %2$s, %1$s, %3$s);"
+    },
+    {
+     "name": "dstCacheGet",
+     "type": "s",
+     "spec": "cached text under key %s",
+     "code": "pro.sketchware.cloud.BlockKit.cacheGet(getApplicationContext(), %1$s)"
+    },
+    {
+     "name": "dstCacheEvict",
+     "type": " ",
+     "spec": "evict cache key %s",
+     "code": "pro.sketchware.cloud.BlockKit.cacheEvict(getApplicationContext(), %1$s);"
+    },
+    {
+     "name": "dstExportAll",
+     "type": "s",
+     "spec": "export all state keys of %s as json",
+     "code": "pro.sketchware.cloud.BlockKit.prefsDump(getApplicationContext(), %1$s)"
+    },
+    {
+     "name": "dstImportAll",
+     "type": " ",
+     "spec": "import json %s into state %s",
+     "code": "pro.sketchware.cloud.BlockKit.prefsImport(getApplicationContext(), %2$s, %1$s);"
+    }
+   ]
+  }
+ ]
+}

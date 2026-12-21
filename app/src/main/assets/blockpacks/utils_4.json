@@ -1,0 +1,358 @@
+{
+ "palettes": [
+  {
+   "name": "Views & UI Helpers",
+   "color": "#5C6BC0",
+   "blocks": [
+    {
+     "name": "vewSetBgColor",
+     "type": " ",
+     "spec": "set background of view %s to color %s",
+     "code": "%1$s.setBackgroundColor(android.graphics.Color.parseColor(%2$s));"
+    },
+    {
+     "name": "vewSetBgDrawable",
+     "type": " ",
+     "spec": "set background of view %s to drawable %s",
+     "code": "%1$s.setBackgroundResource(getResources().getIdentifier(%2$s, \"drawable\", getPackageName()));"
+    },
+    {
+     "name": "vewRoundedBg",
+     "type": " ",
+     "spec": "set rounded background of view %s color %s radius %s",
+     "code": "android.graphics.drawable.GradientDrawable __gd = new android.graphics.drawable.GradientDrawable(); __gd.setCornerRadius(%3$s); __gd.setColor(android.graphics.Color.parseColor(%2$s)); %1$s.setBackground(__gd);"
+    },
+    {
+     "name": "vewRoundedBorder",
+     "type": " ",
+     "spec": "set rounded background of view %s color %s radius %s border %s width %s",
+     "code": "android.graphics.drawable.GradientDrawable __gd2 = new android.graphics.drawable.GradientDrawable(); __gd2.setCornerRadius(%3$s); __gd2.setColor(android.graphics.Color.parseColor(%2$s)); __gd2.setStroke((int) (%5$s), android.graphics.Color.parseColor(%4$s)); %1$s.setBackground(__gd2);"
+    },
+    {
+     "name": "vewSetPadding",
+     "type": " ",
+     "spec": "set padding of view %s to %s",
+     "code": "%1$s.setPadding((int) (%2$s), (int) (%2$s), (int) (%2$s), (int) (%2$s));"
+    },
+    {
+     "name": "vewSetPaddingAll",
+     "type": " ",
+     "spec": "set padding of view %s left %s top %s right %s bottom %s",
+     "code": "%1$s.setPadding((int) (%2$s), (int) (%3$s), (int) (%4$s), (int) (%5$s));"
+    },
+    {
+     "name": "vewSetAlpha",
+     "type": " ",
+     "spec": "set opacity of view %s to %s",
+     "code": "%1$s.setAlpha((float) (%2$s / 100.0));"
+    },
+    {
+     "name": "vewSetRotation",
+     "type": " ",
+     "spec": "rotate view %s by %s degrees",
+     "code": "%1$s.setRotation((float) (%2$s));"
+    },
+    {
+     "name": "vewSetScale",
+     "type": " ",
+     "spec": "scale view %s to %s",
+     "code": "%1$s.setScaleX((float) (%2$s)); %1$s.setScaleY((float) (%2$s));"
+    },
+    {
+     "name": "vewSetElevation",
+     "type": " ",
+     "spec": "set elevation of view %s to %s",
+     "code": "%1$s.setElevation((float) (%2$s));"
+    },
+    {
+     "name": "vewBringFront",
+     "type": " ",
+     "spec": "bring view %s to front",
+     "code": "%1$s.bringToFront();"
+    },
+    {
+     "name": "vewSetTextSize",
+     "type": " ",
+     "spec": "set text size of view %s to %s sp",
+     "code": "try { ((android.widget.TextView) %1$s).setTextSize((float) (%2$s)); } catch (Throwable ignored) { }"
+    },
+    {
+     "name": "vewSetTextColor",
+     "type": " ",
+     "spec": "set text color of view %s to %s",
+     "code": "try { ((android.widget.TextView) %1$s).setTextColor(android.graphics.Color.parseColor(%2$s)); } catch (Throwable ignored) { }"
+    },
+    {
+     "name": "vewSetTextStyle",
+     "type": " ",
+     "spec": "set text style of view %s to %s (normal, bold, italic)",
+     "code": "try { ((android.widget.TextView) %1$s).setTypeface(null, %2$s.equals(\"bold\") ? android.graphics.Typeface.BOLD : %2$s.equals(\"italic\") ? android.graphics.Typeface.ITALIC : %2$s.equals(\"bold_italic\") ? (android.graphics.Typeface.BOLD | android.graphics.Typeface.ITALIC) : android.graphics.Typeface.NORMAL); } catch (Throwable ignored) { }"
+    },
+    {
+     "name": "vewMarquee",
+     "type": " ",
+     "spec": "enable marquee on text view %s",
+     "code": "try { ((android.widget.TextView) %1$s).setSingleLine(true); ((android.widget.TextView) %1$s).setEllipsize(android.text.TextUtils.TruncateAt.MARQUEE); ((android.widget.TextView) %1$s).setMarqueeRepeatLimit(-1); ((android.widget.TextView) %1$s).setSelected(true); } catch (Throwable ignored) { }"
+    },
+    {
+     "name": "vewSetEnabledState",
+     "type": " ",
+     "spec": "set enabled of view %s to %s",
+     "code": "%1$s.setEnabled((%2$s) != 0);"
+    },
+    {
+     "name": "vewSetClickableState",
+     "type": " ",
+     "spec": "set clickable of view %s to %s",
+     "code": "%1$s.setClickable((%2$s) != 0);"
+    },
+    {
+     "name": "vewToast",
+     "type": " ",
+     "spec": "show toast %s",
+     "code": "android.widget.Toast.makeText(getApplicationContext(), %1$s, android.widget.Toast.LENGTH_SHORT).show();"
+    },
+    {
+     "name": "vewToastLong",
+     "type": " ",
+     "spec": "show long toast %s",
+     "code": "android.widget.Toast.makeText(getApplicationContext(), %1$s, android.widget.Toast.LENGTH_LONG).show();"
+    },
+    {
+     "name": "vewHideKeyboard",
+     "type": " ",
+     "spec": "hide keyboard",
+     "code": "try { ((android.view.inputmethod.InputMethodManager) getSystemService(\"input_method\")).hideSoftInputFromWindow(getWindow().getDecorView().getWindowToken(), 0); } catch (Throwable ignored) { }"
+    },
+    {
+     "name": "vewShowKeyboard",
+     "type": " ",
+     "spec": "show keyboard for view %s",
+     "code": "try { ((android.view.inputmethod.InputMethodManager) getSystemService(\"input_method\")).showSoftInput(%1$s, 1); } catch (Throwable ignored) { }"
+    }
+   ]
+  },
+  {
+   "name": "Animations",
+   "color": "#AB47BC",
+   "blocks": [
+    {
+     "name": "aniFadeIn",
+     "type": " ",
+     "spec": "fade in view %s duration %s ms",
+     "code": "%1$s.setAlpha(0f); %1$s.animate().alpha(1f).setDuration((long) (%2$s)).start();"
+    },
+    {
+     "name": "aniFadeOut",
+     "type": " ",
+     "spec": "fade out view %s duration %s ms",
+     "code": "%1$s.animate().alpha(0f).setDuration((long) (%2$s)).start();"
+    },
+    {
+     "name": "aniSlideUp",
+     "type": " ",
+     "spec": "slide up view %s distance %s duration %s ms",
+     "code": "%1$s.setTranslationY((float) (%2$s)); %1$s.animate().translationY(0f).setDuration((long) (%3$s)).start();"
+    },
+    {
+     "name": "aniSlideDown",
+     "type": " ",
+     "spec": "slide down view %s distance %s duration %s ms",
+     "code": "%1$s.setTranslationY(-(float) (%2$s)); %1$s.animate().translationY(0f).setDuration((long) (%3$s)).start();"
+    },
+    {
+     "name": "aniSlideLeft",
+     "type": " ",
+     "spec": "slide in view %s from right distance %s duration %s ms",
+     "code": "%1$s.setTranslationX((float) (%2$s)); %1$s.animate().translationX(0f).setDuration((long) (%3$s)).start();"
+    },
+    {
+     "name": "aniSlideRight",
+     "type": " ",
+     "spec": "slide in view %s from left distance %s duration %s ms",
+     "code": "%1$s.setTranslationX(-(float) (%2$s)); %1$s.animate().translationX(0f).setDuration((long) (%3$s)).start();"
+    },
+    {
+     "name": "aniRotate",
+     "type": " ",
+     "spec": "rotate view %s by %s degrees over %s ms",
+     "code": "%1$s.animate().rotationBy((float) (%2$s)).setDuration((long) (%3$s)).start();"
+    },
+    {
+     "name": "aniScalePop",
+     "type": " ",
+     "spec": "pop scale view %s to %s over %s ms",
+     "code": "%1$s.animate().scaleX((float) (%2$s)).scaleY((float) (%2$s)).setDuration((long) (%3$s)).start();"
+    },
+    {
+     "name": "aniBounce",
+     "type": " ",
+     "spec": "bounce view %s height %s duration %s ms",
+     "code": "%1$s.animate().translationYBy(-(float) (%2$s)).setDuration((long) ((%3$s) / 2)).withEndAction(new Runnable() {\n@Override\npublic void run() {\n%1$s.animate().translationYBy((float) (%2$s)).setDuration((long) ((%3$s) / 2)).start();\n}\n}).start();"
+    },
+    {
+     "name": "aniCancel",
+     "type": " ",
+     "spec": "cancel animations on view %s",
+     "code": "%1$s.animate().cancel();"
+    },
+    {
+     "name": "aniPulse",
+     "type": " ",
+     "spec": "pulse view %s over %s ms",
+     "code": "android.animation.ObjectAnimator __p = android.animation.ObjectAnimator.ofFloat(%1$s, \"alpha\", 1f, 0.4f, 1f); __p.setDuration((long) (%2$s)); __p.start();"
+    },
+    {
+     "name": "aniThen",
+     "type": "c",
+     "spec": "animate view %s duration %s ms then",
+     "code": "%1$s.animate().setDuration((long) (%2$s)).withEndAction(new Runnable() {\n@Override\npublic void run() {\n%3$s\n}\n}).start();"
+    }
+   ]
+  },
+  {
+   "name": "Color Toolbox",
+   "color": "#EC407A",
+   "blocks": [
+    {
+     "name": "colParse",
+     "type": "d",
+     "spec": "color int from hex %s",
+     "code": "android.graphics.Color.parseColor(%1$s)"
+    },
+    {
+     "name": "colToHex",
+     "type": "s",
+     "spec": "hex text of color %s",
+     "code": "String.format(\"#%08X\", (int) (%1$s))"
+    },
+    {
+     "name": "colRed",
+     "type": "d",
+     "spec": "red component of color %s",
+     "code": "android.graphics.Color.red(android.graphics.Color.parseColor(%1$s))"
+    },
+    {
+     "name": "colGreen",
+     "type": "d",
+     "spec": "green component of color %s",
+     "code": "android.graphics.Color.green(android.graphics.Color.parseColor(%1$s))"
+    },
+    {
+     "name": "colBlue",
+     "type": "d",
+     "spec": "blue component of color %s",
+     "code": "android.graphics.Color.blue(android.graphics.Color.parseColor(%1$s))"
+    },
+    {
+     "name": "colLighten",
+     "type": "s",
+     "spec": "lighten color %s by %s percent",
+     "code": "pro.sketchware.cloud.BlockKit.colorLighten(%1$s, %2$s)"
+    },
+    {
+     "name": "colDarken",
+     "type": "s",
+     "spec": "darken color %s by %s percent",
+     "code": "pro.sketchware.cloud.BlockKit.colorDarken(%1$s, %2$s)"
+    },
+    {
+     "name": "colBlend",
+     "type": "s",
+     "spec": "blend color %s with %s by %s percent",
+     "code": "pro.sketchware.cloud.BlockKit.colorBlend(%1$s, %2$s, %3$s)"
+    },
+    {
+     "name": "colInvert",
+     "type": "s",
+     "spec": "invert color %s",
+     "code": "pro.sketchware.cloud.BlockKit.colorInvert(%1$s)"
+    },
+    {
+     "name": "colAlpha",
+     "type": "s",
+     "spec": "color %s with opacity %s percent",
+     "code": "pro.sketchware.cloud.BlockKit.colorAlpha(%1$s, %2$s)"
+    },
+    {
+     "name": "colFromHsb",
+     "type": "s",
+     "spec": "color from hue %s saturation %s brightness %s",
+     "code": "pro.sketchware.cloud.BlockKit.colorFromHsb(%1$s, %2$s, %3$s)"
+    },
+    {
+     "name": "colRandom",
+     "type": "s",
+     "spec": "random color",
+     "code": "pro.sketchware.cloud.BlockKit.randomColorHex()"
+    },
+    {
+     "name": "colIsColor",
+     "type": "b",
+     "spec": "text %s is a hex color",
+     "code": "pro.sketchware.cloud.BlockKit.isHexColor(%1$s)"
+    },
+    {
+     "name": "colContrastText",
+     "type": "s",
+     "spec": "readable text color on background %s",
+     "code": "(android.graphics.Color.parseColor(%1$s) > 0xFF888888 ? \"#000000\" : \"#FFFFFF\")"
+    }
+   ]
+  },
+  {
+   "name": "Sound & Notifications",
+   "color": "#8D6E63",
+   "blocks": [
+    {
+     "name": "sndTone",
+     "type": " ",
+     "spec": "play tone type %s for %s ms",
+     "code": "pro.sketchware.cloud.BlockKit.playTone(%1$s, %2$s);"
+    },
+    {
+     "name": "sndBeep",
+     "type": " ",
+     "spec": "play beep",
+     "code": "try { android.media.ToneGenerator __tg = new android.media.ToneGenerator(3, 80); __tg.startTone(24, 150); } catch (Throwable ignored) { }"
+    },
+    {
+     "name": "sndPlayFile",
+     "type": " ",
+     "spec": "play audio file %s",
+     "code": "pro.sketchware.cloud.BlockKit.playAudioFile(getApplicationContext(), %1$s);"
+    },
+    {
+     "name": "sndVolume",
+     "type": " ",
+     "spec": "set media volume to %s percent",
+     "code": "try { android.media.AudioManager __am = (android.media.AudioManager) getSystemService(\"audio\"); __am.setStreamVolume(3, (int) ((__am.getStreamMaxVolume(3)) * (%1$s) / 100.0), 0); } catch (Throwable ignored) { }"
+    },
+    {
+     "name": "sndGetVolume",
+     "type": "d",
+     "spec": "current media volume percent",
+     "code": "pro.sketchware.cloud.BlockKit.mediaVolumePercent(getApplicationContext())"
+    },
+    {
+     "name": "sndNotify",
+     "type": " ",
+     "spec": "show notification id %s title %s text %s",
+     "code": "pro.sketchware.cloud.BlockKit.notifyShow(getApplicationContext(), %1$s, %2$s, %3$s);"
+    },
+    {
+     "name": "sndNotifyCancel",
+     "type": " ",
+     "spec": "cancel notification id %s",
+     "code": "pro.sketchware.cloud.BlockKit.notifyCancel(getApplicationContext(), %1$s);"
+    },
+    {
+     "name": "sndNotifyCancelAll",
+     "type": " ",
+     "spec": "cancel all notifications",
+     "code": "pro.sketchware.cloud.BlockKit.notifyCancelAll(getApplicationContext());"
+    }
+   ]
+  }
+ ]
+}
