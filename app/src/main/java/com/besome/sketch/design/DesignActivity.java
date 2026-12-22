@@ -760,6 +760,7 @@ public class DesignActivity extends BaseAppCompatActivity implements View.OnClic
             Intent i = new Intent(this, AssistantActivity.class);
             i.putExtra("sc_id", sc_id);
             i.putExtra("agent_mode", modeStr);
+            i.putExtra("origin", "the design (visual) editor of the active project");
             startActivity(i);
             return true;
         }

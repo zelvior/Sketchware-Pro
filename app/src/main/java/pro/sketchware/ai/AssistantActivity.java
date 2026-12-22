@@ -23,11 +23,16 @@ import com.google.gson.JsonParser;
 import com.google.gson.JsonSyntaxException;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 
+import a.a.a.lC;
+import a.a.a.MapUtils;
+import a.a.a.wq;
 import io.noties.markwon.Markwon;
 import mod.hey.studios.util.Helper;
 import pro.sketchware.R;
+import pro.sketchware.ai.tools.AgentTools;
 import pro.sketchware.databinding.ActivityAiAssistantBinding;
 import pro.sketchware.databinding.ItemAiMessageBinding;
 import pro.sketchware.utility.SketchwareUtil;
@@ -52,6 +57,7 @@ public class AssistantActivity extends BaseAppCompatActivity {
     private volatile boolean stopRequested;
     private java.util.concurrent.ExecutorService agentExecutor;
     private String sc_id;
+    private String launchOrigin;
     private long runStartTime;
     private final Handler elapsedTicker = new Handler(Looper.getMainLooper());
     private final Runnable elapsedTick = new Runnable() {
@@ -77,12 +83,7 @@ public class AssistantActivity extends BaseAppCompatActivity {
         agentExecutor = java.util.concurrent.Executors.newSingleThreadExecutor();
 
         // Support launching from within a project with sc_id and mode
-        String scId = getIntent().getStringExtra("sc_id");
-        if (scId != null && !scId.isEmpty()) {
-            // Store sc_id so tools/backend calls know the active project
-            // We'll expose via AiSettings or keep locally; for now just note it
-            this.sc_id = scId;
-        }
+        applyLaunchContext(getIntent());
         String mode = getIntent().getStringExtra("agent_mode");
         if (mode != null && (mode.equals("normal") || mode.equals("plan") || mode.equals("plan_bypass"))) {
             agentMode = "plan_bypass".equals(mode); // toggle accordingly
@@ -294,7 +295,8 @@ public class AssistantActivity extends BaseAppCompatActivity {
 
     /**
      * Dynamic system prompt: the configured base prompt plus live session
-     * context (permission mode and the active project), rebuilt on every send.
+     * context (permission mode, the active project with full identity, and the
+     * screen Stanley was launched from), rebuilt on every send.
      */
     @NonNull
     private String buildSystemPrompt() {
@@ -304,11 +306,79 @@ public class AssistantActivity extends BaseAppCompatActivity {
         prompt.append("- Permission mode: ")
                 .append(mode == null || mode.isEmpty() ? "normal" : mode)
                 .append(" (plan_bypass = act immediately, plan = explain first, normal = act concisely)\n");
+        if (launchOrigin != null && !launchOrigin.isEmpty()) {
+            prompt.append("- Launched from: ").append(launchOrigin).append('\n');
+        }
         if (sc_id != null && !sc_id.isEmpty()) {
-            prompt.append("- Active project sc_id: ").append(sc_id).append('\n');
+            String name = "";
+            String packageName = "";
+            HashMap<String, Object> project = lC.b(sc_id);
+            if (project != null) {
+                name = MapUtils.c(project, "my_app_name");
+                packageName = MapUtils.c(project, "my_sc_pkg_name");
+            }
+            prompt.append("- Active project: ")
+                    .append(name == null || name.isEmpty() ? "(unnamed project)" : name)
+                    .append(" (sc_id: ").append(sc_id);
+            if (packageName != null && !packageName.isEmpty()) {
+                prompt.append(", package: ").append(packageName);
+            }
+            prompt.append(")\n");
+            prompt.append("- Project working directory: ").append(wq.b(sc_id)).append('\n');
+            prompt.append("- File tools default to this project: the sc_id argument is optional")
+                    .append(" and falls back to ").append(sc_id).append(".\n");
+            prompt.append("- When the user asks for work without naming a target,")
+                    .append(" assume they mean this active project.\n");
+        } else {
+            prompt.append("- No project is currently open (launched from the home screen).\n");
+            prompt.append("- Starting point: ask the user which project to work on,")
+                    .append(" or call list_projects to show the options before acting.\n");
         }
         prompt.append("- Use your tools to act; never only describe what you would do.\n");
         return prompt.toString();
+    }
+
+    /**
+     * Applies the launch extras (project id + launch origin) and binds the tool
+     * layer to the active project. Called on create and on new intents.
+     */
+    private void applyLaunchContext(Intent intent) {
+        if (intent == null) return;
+        // An explicit sc_id extra (even empty) replaces the previous binding, so
+        // relaunching from the home screen clears a stale project context.
+        if (intent.hasExtra("sc_id")) {
+            String scId = intent.getStringExtra("sc_id");
+            this.sc_id = (scId == null || scId.isEmpty()) ? null : scId;
+        }
+        String origin = intent.getStringExtra("origin");
+        if (origin != null && !origin.isEmpty()) {
+            this.launchOrigin = origin;
+        } else if (this.launchOrigin == null) {
+            this.launchOrigin = sc_id != null && !sc_id.isEmpty()
+                    ? "a project screen" : "the home screen";
+        }
+        // Let every tool call default to the project this session was opened for
+        AgentTools.setActiveProject(this.sc_id == null ? "" : this.sc_id);
+        updateToolbarSubtitle();
+    }
+
+    /** Shows the active project name under the Stanley title for user context. */
+    private void updateToolbarSubtitle() {
+        if (sc_id == null || sc_id.isEmpty()) {
+            binding.aiToolbar.setSubtitle(getString(R.string.ai_assistant_subtitle));
+            return;
+        }
+        HashMap<String, Object> project = lC.b(sc_id);
+        String name = project == null ? "" : MapUtils.c(project, "my_app_name");
+        binding.aiToolbar.setSubtitle(name == null || name.isEmpty()
+                ? getString(R.string.ai_assistant_subtitle) : name);
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        // Relaunching from another project screen must not keep stale context
+        applyLaunchContext(intent);
     }
 
     private void updateEmptyState() {

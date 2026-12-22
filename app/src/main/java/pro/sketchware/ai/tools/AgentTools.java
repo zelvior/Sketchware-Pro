@@ -5,6 +5,7 @@ import android.content.Intent;
 import android.util.Log;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 
 import com.google.gson.Gson;
 import com.google.gson.JsonArray;
@@ -109,22 +110,39 @@ public final class AgentTools {
     }
 
     private static final Gson GSON = new Gson();
+
+    /**
+     * Project the current chat session is working on. When set, file tools fall
+     * back to this sc_id whenever their {@code sc_id} argument is missing or
+     * empty, so the model cannot "lose" the project it was launched from.
+     */
+    private static volatile String activeScId = "";
+
+    /** Binds the agent session to a project ("" unbinds). */
+    public static void setActiveProject(@Nullable String scId) {
+        activeScId = scId == null ? "" : scId;
+    }
+
+    @NonNull
+    public static String getActiveProject() {
+        return activeScId;
+    }
     private static final Definition[] TOOLS = new Definition[]{
             def("list_projects", "List all Sketchware projects on this device", new JsonObject()),
             def("get_project", "Get metadata for a single project by its id (sc_id)",
-                    props(s("sc_id", "Project id (sc_id)")), "sc_id"),
+                    props(s("sc_id", "Project id (sc_id); optional — leave empty or omit to use the active project")), "sc_id"),
             def("list_project_files", "List files in a Sketchware project directory",
-                    props(s("sc_id", "Project id (sc_id)"),
+                    props(s("sc_id", "Project id (sc_id); optional — leave empty or omit to use the active project"),
                             s("path", "Optional directory relative to the project root"),
                             s("area", "Project area: 'data' (default; views, logics, resources) or 'project' (metadata)")),
                     "sc_id"),
             def("read_project_file", "Read a UTF-8 text file inside a Sketchware project (256 KB max)",
-                    props(s("sc_id", "Project id (sc_id)"), s("path", "File path relative to the project root"),
+                    props(s("sc_id", "Project id (sc_id); optional — leave empty or omit to use the active project"), s("path", "File path relative to the project root"),
                             s("area", "Project area: 'data' (default; views, logics, resources) or 'project' (metadata)")),
                     "sc_id", "path"),
             def("write_project_file", "Create or replace a UTF-8 text file inside a Sketchware project (1 MB max). "
                             + "Existing files require overwrite=true.",
-                    props(s("sc_id", "Project id (sc_id)"), s("path", "File path relative to the project root"),
+                    props(s("sc_id", "Project id (sc_id); optional — leave empty or omit to use the active project"), s("path", "File path relative to the project root"),
                             s("content", "UTF-8 file content (1 MB maximum)"),
                             b("overwrite", "Must be true to replace an existing file"),
                             s("area", "Project area: 'data' (default; views, logics, resources) or 'project' (metadata)")),
@@ -132,24 +150,24 @@ public final class AgentTools {
             def("edit_project_file", "Precisely edit a text file by exact find/replace. Prefer this over "
                             + "write_project_file for changes to existing files. By default replaces only the "
                             + "first occurrence; set replace_all=true for all occurrences.",
-                    props(s("sc_id", "Project id (sc_id)"), s("path", "File path relative to the project root"),
+                    props(s("sc_id", "Project id (sc_id); optional — leave empty or omit to use the active project"), s("path", "File path relative to the project root"),
                             s("find", "Exact text to find (must occur in the file)"),
                             s("replace", "Replacement text (may be empty to delete the found text)"),
                             b("replace_all", "Replace every occurrence instead of only the first"),
                             s("area", "Project area: 'data' (default; views, logics, resources) or 'project' (metadata)")),
                     "sc_id", "path", "find", "replace"),
             def("delete_project_file", "Delete one file inside a project (directories are refused)",
-                    props(s("sc_id", "Project id (sc_id)"), s("path", "File path relative to the project root"),
+                    props(s("sc_id", "Project id (sc_id); optional — leave empty or omit to use the active project"), s("path", "File path relative to the project root"),
                             s("area", "Project area: 'data' (default; views, logics, resources) or 'project' (metadata)")),
                     "sc_id", "path"),
             def("rename_project_file", "Rename or move a file or directory inside a project",
-                    props(s("sc_id", "Project id (sc_id)"),
+                    props(s("sc_id", "Project id (sc_id); optional — leave empty or omit to use the active project"),
                             s("from", "Source path relative to the project root"),
                             s("to", "Destination path relative to the project root"),
                             s("area", "Project area: 'data' (default; views, logics, resources) or 'project' (metadata)")),
                     "sc_id", "from", "to"),
             def("make_directory", "Create a directory (including parents) inside a project",
-                    props(s("sc_id", "Project id (sc_id)"), s("path", "Directory path relative to the project root"),
+                    props(s("sc_id", "Project id (sc_id); optional — leave empty or omit to use the active project"), s("path", "Directory path relative to the project root"),
                             s("area", "Project area: 'data' (default; views, logics, resources) or 'project' (metadata)")),
                     "sc_id", "path"),
             def("open_screen", "Open one of Sketchware Pro's screens on the device. Use to show your work or bring "
@@ -170,20 +188,20 @@ public final class AgentTools {
                     props(s("url", "Public HTTPS page URL to fetch")), "url"),
             def("set_backend", "Enable a cloud backend (supabase, neon, postgres, sheetdb, github, firebase, rest) "
                             + "for a project so it can be called with stored credentials.",
-                    props(s("sc_id", "Project id (sc_id)"),
+                    props(s("sc_id", "Project id (sc_id); optional — leave empty or omit to use the active project"),
                             s("type", "Backend type: supabase, neon, postgres, sheetdb, github, firebase, or rest"),
                             s("fields", "JSON object of credential fields, e.g. {\"url\":\"https://...\",\"anon_key\":\"...\"}")),
                     "sc_id", "type", "fields"),
             def("backend_call", "Issue one HTTP request against the project's enabled backend using its stored "
                             + "credentials.",
-                    props(s("sc_id", "Project id (sc_id)"),
+                    props(s("sc_id", "Project id (sc_id); optional — leave empty or omit to use the active project"),
                             s("method", "HTTP method: GET, POST, PATCH, PUT, or DELETE"),
                             s("path", "API path appended to the backend base URL; empty for the root"),
                             s("body", "Optional JSON request body")),
                     "sc_id", "method"),
             def("install_library", "Install a local library (jar/aar) from a URL or Maven dependency (g:a:v). "
                             + "If a library name (e.g. 'gson') is provided, it searches for it.",
-                    props(s("sc_id", "Project id (sc_id)"),
+                    props(s("sc_id", "Project id (sc_id); optional — leave empty or omit to use the active project"),
                             s("query", "URL, Maven dependency coordinate (g:a:v), or library name")),
                     "sc_id", "query"),
             def("create_project", "Create a new Sketchware project with the given sc_id and name.",
@@ -266,6 +284,12 @@ public final class AgentTools {
     public static Result execute(@NonNull Context context, @NonNull String name,
                                  @NonNull JsonObject arguments) {
         Context app = context.getApplicationContext();
+        // Default the sc_id argument to the project this session was launched
+        // from, so tools keep working even when the model omits it.
+        if (!activeScId.isEmpty()
+                && (!arguments.has("sc_id") || str(arguments, "sc_id").isEmpty())) {
+            arguments.addProperty("sc_id", activeScId);
+        }
         try {
             switch (name) {
                 case "list_projects":
