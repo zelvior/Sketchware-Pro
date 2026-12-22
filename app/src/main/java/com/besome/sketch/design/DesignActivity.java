@@ -771,6 +771,12 @@ public class DesignActivity extends BaseAppCompatActivity implements View.OnClic
             i.putExtra("origin", origin);
             startActivity(i);
             return true;
+        } else if (itemId == R.id.design_option_github) {
+            // In-app GitHub manager — push/manage this project on GitHub
+            Intent i = new Intent(this, pro.sketchware.github.GitHubActivity.class);
+            i.putExtra("sc_id", sc_id);
+            startActivity(i);
+            return true;
         }
 
         return super.onOptionsItemSelected(item);

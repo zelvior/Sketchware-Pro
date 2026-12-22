@@ -17,6 +17,13 @@
         app:showAsAction="ifRoom" />
 
     <item
+        android:id="@+id/design_option_github"
+        android:icon="@drawable/ic_github"
+        android:orderInCategory="125"
+        android:title="GitHub"
+        app:showAsAction="ifRoom" />
+
+    <item
         android:id="@+id/design_option_menu_title_save_project"
         android:icon="@drawable/selector_save_tinted"
         android:orderInCategory="110"
