@@ -30,6 +30,14 @@ public class GitHubAuth {
 
     public static final String SCOPE_DEFAULT = "repo,gist,read:org";
 
+    /**
+     * Built-in OAuth App client id (device flow). Public identifier — NOT a
+     * credential; the app never holds a client secret. Empty until the project
+     * owner registers the shared OAuth App. Users can override per-device via
+     * {@link #setOAuthClientId(String)}.
+     */
+    private static final String DEFAULT_OAUTH_CLIENT_ID = "";
+
     private static final String PREFS = "github_auth";
     private static final String KEY_TOKEN = "token";
     private static final String KEY_LOGIN = "login";
@@ -92,7 +100,8 @@ public class GitHubAuth {
     // ------------------------------------------------------------ client id
 
     public String getOAuthClientId() {
-        return prefs.getString(KEY_CLIENT_ID, "");
+        String stored = prefs.getString(KEY_CLIENT_ID, "");
+        return stored.isEmpty() ? DEFAULT_OAUTH_CLIENT_ID : stored;
     }
 
     public void setOAuthClientId(String clientId) {
