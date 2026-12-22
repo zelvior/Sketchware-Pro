@@ -760,6 +760,21 @@ public class DesignActivity extends BaseAppCompatActivity implements View.OnClic
             Intent i = new Intent(this, AssistantActivity.class);
             i.putExtra("sc_id", sc_id);
             i.putExtra("agent_mode", modeStr);
+            String origin = "the design (visual) editor of the active project";
+            if (projectFile != null && projectFile.getXmlName() != null
+                    && !projectFile.getXmlName().isEmpty()) {
+                origin += " — editing screen " + projectFile.getXmlName();
+                if (projectFile.getJavaName() != null && !projectFile.getJavaName().isEmpty()) {
+                    origin += " (" + projectFile.getJavaName() + ")";
+                }
+            }
+            i.putExtra("origin", origin);
+            startActivity(i);
+            return true;
+        } else if (itemId == R.id.design_option_github) {
+            // In-app GitHub manager — push/manage this project on GitHub
+            Intent i = new Intent(this, pro.sketchware.github.GitHubActivity.class);
+            i.putExtra("sc_id", sc_id);
             startActivity(i);
             return true;
         }

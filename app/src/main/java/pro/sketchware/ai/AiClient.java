@@ -236,42 +236,84 @@ public final class AiClient {
         void onStep(int step, @NonNull String toolName, @NonNull String detail);
     }
 
+    /** Cooperative cancellation hook checked before every model turn and tool call. */
+    public interface StopCheck {
+        boolean shouldStop();
+    }
+
     /**
      * Runs an in-app agentic loop: send the conversation with the tool schemas, let the
      * model call tools, execute them via {@link AgentTools}, feed the results back, and repeat
-     * until the model produces a plain-text answer or the step cap is hit.
+     * until the model produces a plain-text answer or the run is cancelled.
+     *
+     * <p>There is no step limit: {@code maxSteps <= 0} runs until the model finishes.
+     * A positive {@code maxSteps} is a legacy safety cap. The only automatic stop is
+     * a stuck-loop guard: the exact same tool call repeated three times in a row.
      *
      * <p>Providers without tool support fall back to a single text reply (no {@code tool_calls}).
      * Runs on a worker thread.</p>
      *
-     * @return the model's final text answer
+     * @return the model's final text answer; never empty
      * @throws java.io.IOException on network/provider failure
      */
     @NonNull
     public static String runAgentLoop(@NonNull Context context, @NonNull List<JsonObject> messages,
-                                      int maxSteps, @Nullable StepListener listener)
+                                      int maxSteps, @Nullable StepListener listener,
+                                      @Nullable StopCheck stopCheck)
             throws java.io.IOException {
-        int cap = Math.max(1, maxSteps);
         List<JsonObject> transcript = new java.util.ArrayList<>(messages);
-        for (int step = 0; step < cap; step++) {
+        int cap = maxSteps <= 0 ? Integer.MAX_VALUE : Math.max(1, maxSteps);
+        String lastCallKey = null;
+        int repeats = 0;
+        int step = 0;
+        while (step < cap) {
+            if (stopCheck != null && stopCheck.shouldStop()) {
+                return "(stopped by user)";
+            }
             AgentStepResponse response = stepOrFallback(context, transcript);
             if (response.toolCalls.isEmpty()) {
-                return response.content == null || response.content.isEmpty()
-                        ? "(no reply)" : response.content;
+                String content = response.content == null ? "" : response.content.trim();
+                return content.isEmpty()
+                        ? "(The model returned an empty reply — please try again.)"
+                        : content;
             }
+            step++; // one model turn = one step
+
             // Append the assistant message with its tool calls, then one tool result per call.
             JsonObject assistant = new JsonObject();
             assistant.addProperty("role", "assistant");
-            if (response.content != null && !response.content.isEmpty()) assistant.addProperty("content", response.content);
+            if (response.content != null && !response.content.trim().isEmpty()) {
+                assistant.addProperty("content", response.content);
+            }
             com.google.gson.JsonArray calls = new com.google.gson.JsonArray();
             for (AgentToolCall call : response.toolCalls) calls.add(call.toJson());
             assistant.add("tool_calls", calls);
             transcript.add(assistant);
 
             for (AgentToolCall call : response.toolCalls) {
+                if (stopCheck != null && stopCheck.shouldStop()) {
+                    return "(stopped by user)";
+                }
+                // Stuck-loop guard: identical tool + arguments three times in a row
+                // means the run is not making progress; stop instead of spinning.
+                String callKey = call.name + " " + call.arguments;
+                if (callKey.equals(lastCallKey)) {
+                    repeats++;
+                } else {
+                    lastCallKey = callKey;
+                    repeats = 1;
+                }
+                if (repeats >= 3) {
+                    return "(Stopped: the same tool call ("
+                            + call.name + ") repeated three times with identical arguments and the "
+                            + "run was not making progress. Please retry with a different approach.)";
+                }
+
                 pro.sketchware.ai.tools.AgentTools.Result result =
                         pro.sketchware.ai.tools.AgentTools.execute(context, call.name, call.arguments);
-                if (listener != null) listener.onStep(step + 1, call.name, call.arguments.toString());
+                if (listener != null && !call.name.isEmpty()) {
+                    listener.onStep(step, call.name, call.arguments.toString());
+                }
                 JsonObject toolMsg = new JsonObject();
                 toolMsg.addProperty("role", "tool");
                 toolMsg.addProperty("tool_call_id", call.id);
@@ -280,9 +322,10 @@ public final class AiClient {
                 transcript.add(toolMsg);
             }
         }
-        // Cap reached: ask for a final wrap-up without more tools.
+        // Legacy cap reached: ask for a final wrap-up without more tools.
         AgentStepResponse wrapUp = stepOrFallback(context, transcript);
-        return wrapUp.content == null || wrapUp.content.isEmpty() ? "(stopped at step limit)" : wrapUp.content;
+        String content = wrapUp.content == null ? "" : wrapUp.content.trim();
+        return content.isEmpty() ? "(stopped at step limit)" : content;
     }
 
     /**
@@ -371,8 +414,19 @@ public final class AiClient {
                 JsonObject call = element.getAsJsonObject();
                 String name = call.has("function") && call.get("function").isJsonObject()
                         ? call.getAsJsonObject("function").get("name").getAsString() : "";
-                String argsJson = call.has("function") && call.get("function").isJsonObject()
-                        ? call.getAsJsonObject("function").get("arguments").toString() : "{}";
+                // The OpenAI spec sends `arguments` as a JSON-encoded STRING; some
+                // providers send a JSON object. Using toString() on the string form
+                // wraps it in extra quotes and silently drops every argument — which
+                // made tools run empty over and over (phantom steps). Handle both.
+                String argsJson = "{}";
+                if (call.has("function") && call.get("function").isJsonObject()) {
+                    JsonElement argsElement = call.getAsJsonObject("function").get("arguments");
+                    if (argsElement != null && argsElement.isJsonPrimitive()) {
+                        argsJson = argsElement.getAsString();
+                    } else if (argsElement != null) {
+                        argsJson = argsElement.toString();
+                    }
+                }
                 result.toolCalls.add(new AgentToolCall(
                         call.has("id") ? call.get("id").getAsString() : name,
                         name, parseArgs(argsJson)));
@@ -389,9 +443,16 @@ public final class AiClient {
     }
 
     private static JsonObject parseArgs(String argsJson) {
+        if (argsJson == null || argsJson.trim().isEmpty()) return new JsonObject();
         try {
-            JsonObject object = JsonParser.parseString(argsJson == null ? "{}" : argsJson).getAsJsonObject();
-            return object == null ? new JsonObject() : object;
+            JsonElement parsed = JsonParser.parseString(argsJson.trim());
+            if (parsed != null && parsed.isJsonObject()) return parsed.getAsJsonObject();
+            // Some providers double-encode: a JSON string containing JSON.
+            if (parsed != null && parsed.isJsonPrimitive() && parsed.getAsJsonPrimitive().isString()) {
+                JsonElement inner = JsonParser.parseString(parsed.getAsString());
+                if (inner != null && inner.isJsonObject()) return inner.getAsJsonObject();
+            }
+            return new JsonObject();
         } catch (JsonSyntaxException | IllegalStateException e) {
             return new JsonObject();
         }

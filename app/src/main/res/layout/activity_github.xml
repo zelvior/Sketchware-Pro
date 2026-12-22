@@ -1,0 +1,251 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical">
+
+    <include layout="@layout/toolbar" />
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:fillViewport="true">
+
+        <LinearLayout
+            android:id="@+id/github_root"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="12dp">
+
+            <!-- Account -->
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Account"
+                android:textSize="14sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/account_status"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="Not signed in"
+                android:textSize="13sp" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+
+                <Button
+                    android:id="@+id/btn_sign_in"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="Sign in with GitHub" />
+
+                <Button
+                    android:id="@+id/btn_sign_out"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="8dp"
+                    android:layout_weight="1"
+                    android:text="Sign out" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/btn_own_client_id"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:padding="6dp"
+                android:text="Advanced: sign in with my own OAuth App (separate rate limit)"
+                android:textSize="12sp" />
+
+            <LinearLayout
+                android:id="@+id/pat_row"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+
+                <EditText
+                    android:id="@+id/token_input"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:hint="…or paste a Personal Access Token (works without any OAuth App)"
+                    android:inputType="textPassword"
+                    android:textSize="13sp" />
+
+                <Button
+                    android:id="@+id/btn_add_token"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Add" />
+            </LinearLayout>
+
+            <!-- Push / pull -->
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:text="Project ⇄ repository"
+                android:textSize="14sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/project_status"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:textSize="13sp" />
+
+            <EditText
+                android:id="@+id/repo_input"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:hint="owner/repository"
+                android:inputType="text"
+                android:textSize="13sp" />
+
+            <EditText
+                android:id="@+id/branch_input"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:hint="branch (default: main)"
+                android:inputType="text"
+                android:textSize="13sp" />
+
+            <EditText
+                android:id="@+id/message_input"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:hint="commit message (optional)"
+                android:inputType="text"
+                android:textSize="13sp" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+
+                <Button
+                    android:id="@+id/btn_push_project"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="Push source" />
+
+                <Button
+                    android:id="@+id/btn_pull_project"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="8dp"
+                    android:layout_weight="1"
+                    android:text="Pull into project" />
+            </LinearLayout>
+
+            <!-- Repositories -->
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:text="Repositories"
+                android:textSize="14sp"
+                android:textStyle="bold" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+
+                <Button
+                    android:id="@+id/btn_refresh_repos"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="Refresh" />
+
+                <Button
+                    android:id="@+id/btn_create_repo"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="8dp"
+                    android:layout_weight="1"
+                    android:text="New repository" />
+            </LinearLayout>
+
+            <ListView
+                android:id="@+id/repo_list"
+                android:layout_width="match_parent"
+                android:layout_height="240dp"
+                android:dividerHeight="1dp" />
+
+            <!-- Repo actions -->
+            <TextView
+                android:id="@+id/selected_repo"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:text="Tap a repository to manage it"
+                android:textSize="13sp"
+                android:textStyle="italic" />
+
+            <LinearLayout
+                android:id="@+id/repo_actions"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:visibility="gone">
+
+                <Button
+                    android:id="@+id/btn_repo_files"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Browse / edit files" />
+
+                <Button
+                    android:id="@+id/btn_repo_branches"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Branches" />
+
+                <Button
+                    android:id="@+id/btn_repo_issues"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Issues" />
+
+                <Button
+                    android:id="@+id/btn_repo_pulls"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Pull requests" />
+
+                <Button
+                    android:id="@+id/btn_repo_releases"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Releases" />
+            </LinearLayout>
+
+            <ProgressBar
+                android:id="@+id/github_progress"
+                style="?android:attr/progressBarStyleHorizontal"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:indeterminate="true"
+                android:visibility="gone" />
+
+            <TextView
+                android:id="@+id/github_status"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:layout_marginBottom="16dp"
+                android:textSize="12sp" />
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>

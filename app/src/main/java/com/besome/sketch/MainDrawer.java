@@ -66,6 +66,12 @@ public class MainDrawer extends NavigationView {
         if (id == R.id.ai_assistant) {
             Intent intent = new Intent(activity, pro.sketchware.ai.AssistantActivity.class);
             intent.setFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP);
+            intent.putExtra("sc_id", "");
+            intent.putExtra("origin", "the home screen — no project is currently open");
+            activity.startActivity(intent);
+        } else if (id == R.id.github_manager) {
+            Intent intent = new Intent(activity, pro.sketchware.github.GitHubActivity.class);
+            intent.setFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP);
             activity.startActivity(intent);
         } else if (id == R.id.program_info) {
             Intent intent = new Intent(activity, ProgramInfoActivity.class);

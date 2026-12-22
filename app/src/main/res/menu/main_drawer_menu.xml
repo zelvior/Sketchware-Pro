@@ -6,6 +6,11 @@
         android:title="@string/ai_assistant_title" />
 
     <item
+        android:id="@+id/github_manager"
+        android:icon="@drawable/ic_github"
+        android:title="GitHub" />
+
+    <item
         android:id="@+id/program_info"
         android:icon="@drawable/ic_sketchware_24"
         android:title="@string/common_word_app_information" />

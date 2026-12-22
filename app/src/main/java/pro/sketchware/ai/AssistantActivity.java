@@ -2,8 +2,11 @@ package pro.sketchware.ai;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.view.Gravity;
 import android.view.View;
+import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.Toast;
 
@@ -13,17 +16,23 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.besome.sketch.lib.base.BaseAppCompatActivity;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.google.gson.JsonSyntaxException;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 
+import a.a.a.lC;
+import a.a.a.MapUtils;
+import a.a.a.wq;
 import io.noties.markwon.Markwon;
 import mod.hey.studios.util.Helper;
 import pro.sketchware.R;
+import pro.sketchware.ai.tools.AgentTools;
 import pro.sketchware.databinding.ActivityAiAssistantBinding;
 import pro.sketchware.databinding.ItemAiMessageBinding;
 import pro.sketchware.utility.SketchwareUtil;
@@ -48,6 +57,22 @@ public class AssistantActivity extends BaseAppCompatActivity {
     private volatile boolean stopRequested;
     private java.util.concurrent.ExecutorService agentExecutor;
     private String sc_id;
+    private String launchOrigin;
+    private long runStartTime;
+    private final Handler elapsedTicker = new Handler(Looper.getMainLooper());
+    private final Runnable elapsedTick = new Runnable() {
+        @Override
+        public void run() {
+            if (!awaitingReply || isFinishing() || isDestroyed()) return;
+            long seconds = (System.currentTimeMillis() - runStartTime) / 1000;
+            CharSequence base = binding.stepStatus.getText();
+            String text = base == null ? "" : base.toString();
+            int cut = text.lastIndexOf(" · ");
+            if (cut > 0) text = text.substring(0, cut);
+            binding.stepStatus.setText(text + " · " + seconds + "s");
+            elapsedTicker.postDelayed(this, 1000);
+        }
+    };
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
@@ -58,12 +83,7 @@ public class AssistantActivity extends BaseAppCompatActivity {
         agentExecutor = java.util.concurrent.Executors.newSingleThreadExecutor();
 
         // Support launching from within a project with sc_id and mode
-        String scId = getIntent().getStringExtra("sc_id");
-        if (scId != null && !scId.isEmpty()) {
-            // Store sc_id so tools/backend calls know the active project
-            // We'll expose via AiSettings or keep locally; for now just note it
-            this.sc_id = scId;
-        }
+        applyLaunchContext(getIntent());
         String mode = getIntent().getStringExtra("agent_mode");
         if (mode != null && (mode.equals("normal") || mode.equals("plan") || mode.equals("plan_bypass"))) {
             agentMode = "plan_bypass".equals(mode); // toggle accordingly
@@ -79,6 +99,9 @@ public class AssistantActivity extends BaseAppCompatActivity {
                 adapter.notifyDataSetChanged();
                 updateEmptyState();
                 SketchwareUtil.toast(getString(R.string.ai_chat_cleared));
+                return true;
+            } else if (id == R.id.action_share) {
+                shareConversation();
                 return true;
             } else if (id == R.id.action_settings) {
                 startActivity(new Intent(this, AiSettingsActivity.class));
@@ -115,11 +138,32 @@ public class AssistantActivity extends BaseAppCompatActivity {
         updateEmptyState();
 
         binding.sendButton.setOnClickListener(v -> send());
+
+        // Empty-state suggestion chips fill the input and send immediately
+        View.OnClickListener suggestion = v -> {
+            String text = "";
+            int id = v.getId();
+            if (id == R.id.suggest_project) {
+                text = getString(R.string.ai_suggest_project);
+            } else if (id == R.id.suggest_fix) {
+                text = getString(R.string.ai_suggest_fix);
+            } else if (id == R.id.suggest_explain) {
+                text = getString(R.string.ai_suggest_explain);
+            }
+            if (!text.isEmpty()) {
+                binding.chatInput.setText(text);
+                send();
+            }
+        };
+        binding.suggestProject.setOnClickListener(suggestion);
+        binding.suggestFix.setOnClickListener(suggestion);
+        binding.suggestExplain.setOnClickListener(suggestion);
     }
 
     @Override
     public void onDestroy() {
         saveHistory();
+        elapsedTicker.removeCallbacks(elapsedTick);
         if (agentExecutor != null) agentExecutor.shutdownNow();
         super.onDestroy();
     }
@@ -150,8 +194,11 @@ public class AssistantActivity extends BaseAppCompatActivity {
 
     private void startAgentLoop(String text) {
         stopRequested = false;
+        runStartTime = System.currentTimeMillis();
         binding.stepTrail.setVisibility(View.VISIBLE);
         binding.stepStatus.setText(getString(R.string.ai_agent_mode_hint));
+        elapsedTicker.removeCallbacks(elapsedTick);
+        elapsedTicker.postDelayed(elapsedTick, 1000);
         List<JsonObject> requestMessages = buildRequestMessages();
         AgentTaskManager.get().setListener(new AgentTaskManager.Listener() {
             @Override
@@ -168,7 +215,15 @@ public class AssistantActivity extends BaseAppCompatActivity {
                     if (isFinishing() || isDestroyed()) return;
                     setAwaiting(false);
                     binding.stepTrail.setVisibility(View.GONE);
-                    messages.add(new Message("assistant", reply));
+                    // Never render a blank bubble: blank/whitespace replies get a
+                    // fallback sentence instead of an empty message.
+                    String content = reply == null ? "" : reply.trim();
+                    if (content.isEmpty()) {
+                        content = getString(R.string.ai_empty_reply);
+                    } else if ("(stopped by user)".equals(content)) {
+                        content = getString(R.string.ai_stopped_message);
+                    }
+                    messages.add(new Message("assistant", content));
                     adapter.notifyItemInserted(messages.size() - 1);
                     updateEmptyState();
                     binding.chatList.scrollToPosition(messages.size() - 1);
@@ -181,7 +236,21 @@ public class AssistantActivity extends BaseAppCompatActivity {
                     if (isFinishing() || isDestroyed()) return;
                     setAwaiting(false);
                     binding.stepTrail.setVisibility(View.GONE);
-                    SketchwareUtil.toastError(message, Toast.LENGTH_LONG);
+                    // Surface the failure as a real message with retry actions
+                    // instead of a toast that disappears.
+                    String safe = message == null || message.trim().isEmpty()
+                            ? getString(R.string.ai_error_prefix) : message.trim();
+                    String bubble = ":::error " + getString(R.string.ai_error_prefix) + "\n"
+                            + safe + "\n:::\n\n"
+                            + ":::buttons\n"
+                            + "- Retry | retry\n"
+                            + "- Edit my last message | edit_last\n"
+                            + ":::";
+                    messages.add(new Message("assistant", bubble));
+                    adapter.notifyItemInserted(messages.size() - 1);
+                    updateEmptyState();
+                    binding.chatList.scrollToPosition(messages.size() - 1);
+                    SketchwareUtil.toastError(safe, Toast.LENGTH_SHORT);
                 });
             }
         });
@@ -191,6 +260,7 @@ public class AssistantActivity extends BaseAppCompatActivity {
     /** Swaps the send button for a stop button while an agent run is active. */
     private void setAwaiting(boolean awaiting) {
         awaitingReply = awaiting;
+        if (!awaiting) elapsedTicker.removeCallbacks(elapsedTick);
         binding.progress.setVisibility(awaiting ? View.VISIBLE : View.GONE);
         if (awaiting) {
             binding.sendButton.setVisibility(View.VISIBLE);
@@ -225,7 +295,8 @@ public class AssistantActivity extends BaseAppCompatActivity {
 
     /**
      * Dynamic system prompt: the configured base prompt plus live session
-     * context (permission mode and the active project), rebuilt on every send.
+     * context (permission mode, the active project with full identity, and the
+     * screen Stanley was launched from), rebuilt on every send.
      */
     @NonNull
     private String buildSystemPrompt() {
@@ -235,15 +306,234 @@ public class AssistantActivity extends BaseAppCompatActivity {
         prompt.append("- Permission mode: ")
                 .append(mode == null || mode.isEmpty() ? "normal" : mode)
                 .append(" (plan_bypass = act immediately, plan = explain first, normal = act concisely)\n");
-        if (sc_id != null && !sc_id.isEmpty()) {
-            prompt.append("- Active project sc_id: ").append(sc_id).append('\n');
-        }
+        // Deep project + launch context: identity, screens with views/events,
+        // resources, libraries, data layout, and the exact screen Stanley was
+        // opened from (see ProjectContext).
+        prompt.append(ProjectContext.promptBlock(sc_id, launchOrigin));
         prompt.append("- Use your tools to act; never only describe what you would do.\n");
         return prompt.toString();
     }
 
+    /**
+     * Applies the launch extras (project id + launch origin) and binds the tool
+     * layer to the active project. Called on create and on new intents.
+     */
+    private void applyLaunchContext(Intent intent) {
+        if (intent == null) return;
+        // An explicit sc_id extra (even empty) replaces the previous binding, so
+        // relaunching from the home screen clears a stale project context.
+        if (intent.hasExtra("sc_id")) {
+            String scId = intent.getStringExtra("sc_id");
+            this.sc_id = (scId == null || scId.isEmpty()) ? null : scId;
+        }
+        String origin = intent.getStringExtra("origin");
+        if (origin != null && !origin.isEmpty()) {
+            this.launchOrigin = origin;
+        } else if (this.launchOrigin == null) {
+            this.launchOrigin = sc_id != null && !sc_id.isEmpty()
+                    ? "a project screen" : "the home screen";
+        }
+        // Let every tool call default to the project this session was opened for
+        AgentTools.setActiveProject(this.sc_id == null ? "" : this.sc_id);
+        updateToolbarSubtitle();
+    }
+
+    /** Shows the active project name under the Stanley title for user context. */
+    private void updateToolbarSubtitle() {
+        if (sc_id == null || sc_id.isEmpty()) {
+            binding.aiToolbar.setSubtitle(getString(R.string.ai_assistant_subtitle));
+            return;
+        }
+        HashMap<String, Object> project = lC.b(sc_id);
+        String name = project == null ? "" : MapUtils.c(project, "my_app_name");
+        binding.aiToolbar.setSubtitle(name == null || name.isEmpty()
+                ? getString(R.string.ai_assistant_subtitle) : name);
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        // Relaunching from another project screen must not keep stale context
+        applyLaunchContext(intent);
+    }
+
     private void updateEmptyState() {
         binding.emptyState.setVisibility(messages.isEmpty() ? View.VISIBLE : View.GONE);
+    }
+
+    // ------------------------------------------------------- actions & sharing
+
+    /**
+     * Dispatches taps on in-message action buttons. Reserved payloads run local
+     * actions; anything else is sent to Stanley as a regular user message.
+     */
+    private void handleAction(@NonNull String label, @NonNull String payload) {
+        if (awaitingReply) return;
+        switch (payload) {
+            case "retry" -> retryLast();
+            case "edit_last" -> editLastUserMessage();
+            default -> {
+                binding.chatInput.setText(payload);
+                send();
+            }
+        }
+    }
+
+    /** Re-runs the most recent user request (used by error bubbles and regeneration). */
+    private void retryLast() {
+        if (awaitingReply) return;
+        // Drop trailing assistant error bubbles / failed replies before retrying
+        while (!messages.isEmpty() && "assistant".equals(messages.get(messages.size() - 1).role)) {
+            messages.remove(messages.size() - 1);
+        }
+        int lastUser = -1;
+        for (int i = messages.size() - 1; i >= 0; i--) {
+            if ("user".equals(messages.get(i).role)) {
+                lastUser = i;
+                break;
+            }
+        }
+        if (lastUser < 0) {
+            adapter.notifyDataSetChanged();
+            return;
+        }
+        // Keep only the conversation up to and including the last user message
+        while (messages.size() - 1 > lastUser) {
+            messages.remove(messages.size() - 1);
+        }
+        adapter.notifyDataSetChanged();
+        updateEmptyState();
+        setAwaiting(true);
+        startAgentLoop(messages.get(lastUser).content);
+    }
+
+    /** Prefills the input with the last user message so it can be edited and resent. */
+    private void editLastUserMessage() {
+        for (int i = messages.size() - 1; i >= 0; i--) {
+            if ("user".equals(messages.get(i).role)) {
+                binding.chatInput.setText(messages.get(i).content);
+                binding.chatInput.setSelection(binding.chatInput.getText().length());
+                binding.chatInput.requestFocus();
+                return;
+            }
+        }
+    }
+
+    /** Long-press menu for one message: copy, share, edit, regenerate, delete. */
+    private void showMessageActions(int position) {
+        if (position < 0 || position >= messages.size()) return;
+        Message message = messages.get(position);
+        boolean isUser = "user".equals(message.role);
+        String[] items = isUser
+                ? new String[]{
+                        getString(R.string.ai_action_copy),
+                        getString(R.string.ai_share_message),
+                        getString(R.string.ai_action_edit_resend),
+                        getString(R.string.ai_action_delete)}
+                : new String[]{
+                        getString(R.string.ai_action_copy),
+                        getString(R.string.ai_share_message),
+                        getString(R.string.ai_action_regenerate),
+                        getString(R.string.ai_action_delete)};
+        new MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.ai_message_actions)
+                .setItems(items, (dialog, which) -> {
+                    switch (which) {
+                        case 0 -> MessageRenderer.copyToClipboard(this,
+                                message.content, getString(R.string.ai_message_copied));
+                        case 1 -> shareText(message.content, getString(R.string.ai_share_message));
+                        case 2 -> {
+                            if (isUser) {
+                                editMessageAt(position);
+                            } else {
+                                regenerateFrom(position);
+                            }
+                        }
+                        case 3 -> {
+                            messages.remove(position);
+                            adapter.notifyItemRemoved(position);
+                            adapter.notifyItemRangeChanged(position, messages.size());
+                            updateEmptyState();
+                        }
+                    }
+                    dialog.dismiss();
+                })
+                .show();
+    }
+
+    /** Replaces a user message with edited text and reruns the agent from there. */
+    private void editMessageAt(int position) {
+        Message message = messages.get(position);
+        EditText input = new EditText(this);
+        input.setText(message.content);
+        input.setSelection(message.content.length());
+        LinearLayout wrap = new LinearLayout(this);
+        int pad = (int) (16 * getResources().getDisplayMetrics().density);
+        wrap.setPadding(pad, pad / 2, pad, 0);
+        wrap.addView(input, new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
+        new MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.ai_action_edit_resend)
+                .setView(wrap)
+                .setPositiveButton(android.R.string.ok, (dialog, which) -> {
+                    String edited = input.getText() == null ? "" : input.getText().toString().trim();
+                    if (edited.isEmpty()) return;
+                    messages.set(position, new Message("user", edited));
+                    while (messages.size() - 1 > position) {
+                        messages.remove(messages.size() - 1);
+                    }
+                    adapter.notifyDataSetChanged();
+                    updateEmptyState();
+                    setAwaiting(true);
+                    startAgentLoop(edited);
+                })
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
+    }
+
+    /** Deletes an assistant reply and reruns from the preceding user message. */
+    private void regenerateFrom(int position) {
+        messages.remove(position);
+        int lastUser = -1;
+        for (int i = messages.size() - 1; i >= 0; i--) {
+            if ("user".equals(messages.get(i).role)) {
+                lastUser = i;
+                break;
+            }
+        }
+        while (lastUser >= 0 && messages.size() - 1 > lastUser) {
+            messages.remove(messages.size() - 1);
+        }
+        adapter.notifyDataSetChanged();
+        updateEmptyState();
+        if (lastUser < 0 || awaitingReply) return;
+        setAwaiting(true);
+        startAgentLoop(messages.get(lastUser).content);
+    }
+
+    /** Shares one message or the whole conversation as plain text. */
+    private void shareText(String text, String title) {
+        Intent intent = new Intent(Intent.ACTION_SEND);
+        intent.setType("text/plain");
+        intent.putExtra(Intent.EXTRA_TEXT, text);
+        try {
+            startActivity(Intent.createChooser(intent, title));
+        } catch (Exception ignored) {
+        }
+    }
+
+    private void shareConversation() {
+        if (messages.isEmpty()) {
+            SketchwareUtil.toast(getString(R.string.ai_nothing_to_share));
+            return;
+        }
+        StringBuilder out = new StringBuilder("Stanley conversation\n\n");
+        for (Message message : messages) {
+            out.append("user".equals(message.role) ? "**You**" : "**Stanley**")
+                    .append(" (").append(message.time).append("):\n")
+                    .append(message.content).append("\n\n");
+        }
+        shareText(out.toString(), getString(R.string.ai_share_conversation));
     }
 
     private void loadHistory() {
@@ -345,15 +635,17 @@ public class AssistantActivity extends BaseAppCompatActivity {
                 holder.itemBinding.messageText.setVisibility(View.GONE);
                 holder.itemBinding.messageComponents.setVisibility(View.VISIBLE);
                 MessageRenderer.render(markwon, holder.itemBinding.messageComponents,
-                        message.content, (label, payload) -> {
-                            binding.chatInput.setText(payload);
-                            send();
-                        });
+                        message.content, AssistantActivity.this::handleAction);
             }
 
             holder.itemBinding.messageCopy.setOnClickListener(v ->
                     MessageRenderer.copyToClipboard(AssistantActivity.this,
                             message.content, getString(R.string.ai_message_copied)));
+
+            holder.itemView.setOnLongClickListener(v -> {
+                showMessageActions(position);
+                return true;
+            });
         }
 
         @Override
