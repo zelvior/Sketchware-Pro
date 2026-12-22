@@ -33,6 +33,8 @@ import a.a.a.wq;
 import pro.sketchware.ai.AiClient;
 import pro.sketchware.ai.AiSettings;
 import pro.sketchware.backend.BackendService;
+import pro.sketchware.github.GitHubApi;
+import pro.sketchware.github.ProjectPackager;
 import pro.sketchware.utility.FileUtil;
 
 /**
@@ -255,6 +257,75 @@ public final class AgentTools {
                             s("endpoint", "Specific endpoint to call"),
                             s("operation", "Operation: GET, POST, etc.")),
                     "api_name", "endpoint", "operation"),
+            def("github_status", "Check GitHub sign-in state in Sketchware Pro (whether the user signed in and as whom).",
+                    props(), (String[]) null),
+            def("github_list_repos", "List the signed-in user's GitHub repositories (full name, visibility, update time).",
+                    props(), (String[]) null),
+            def("github_push_project", "Push the ENTIRE Sketchware project source to a GitHub repository as one commit: every screen's view/logic/components/events JSONs plus resources and assets under sketchware/, with generated project.json and PROJECT.md.",
+                    props(s("repo", "Repository as owner/name"),
+                            s("branch", "Branch to push to; defaults to main"),
+                            s("message", "Commit message; optional"),
+                            s("sc_id", "Project id (sc_id); optional — leave empty or omit to use the active project")),
+                    "repo"),
+            def("github_pull_project", "Pull a sketchware/ source tree from GitHub back into the local project (restores screens, resources, assets).",
+                    props(s("repo", "Repository as owner/name"),
+                            s("branch", "Branch to pull from; defaults to main"),
+                            s("sc_id", "Project id (sc_id); optional — leave empty or omit to use the active project")),
+                    "repo"),
+            def("github_list_files", "List all files of a GitHub repository at a branch (recursive tree).",
+                    props(s("repo", "Repository as owner/name"),
+                            s("branch", "Branch or ref; optional")),
+                    "repo"),
+            def("github_read_file", "Read a text file from a GitHub repository.",
+                    props(s("repo", "Repository as owner/name"),
+                            s("path", "File path inside the repository"),
+                            s("branch", "Branch or ref; optional")),
+                    "repo", "path"),
+            def("github_write_file", "Create or update a text file in a GitHub repository and commit the change.",
+                    props(s("repo", "Repository as owner/name"),
+                            s("path", "File path inside the repository"),
+                            s("content", "New full file content"),
+                            s("message", "Commit message"),
+                            s("branch", "Branch to commit to; defaults to main")),
+                    "repo", "path", "content"),
+            def("github_list_branches", "List branches of a GitHub repository.",
+                    props(s("repo", "Repository as owner/name")), "repo"),
+            def("github_create_branch", "Create a branch in a GitHub repository from an existing branch's head.",
+                    props(s("repo", "Repository as owner/name"),
+                            s("name", "New branch name"),
+                            s("from_branch", "Branch to branch from; defaults to main")),
+                    "repo", "name"),
+            def("github_list_issues", "List issues of a GitHub repository.",
+                    props(s("repo", "Repository as owner/name"),
+                            s("state", "open or closed; defaults to open")),
+                    "repo"),
+            def("github_create_issue", "Create an issue in a GitHub repository.",
+                    props(s("repo", "Repository as owner/name"),
+                            s("title", "Issue title"),
+                            s("body", "Issue body; optional")),
+                    "repo", "title"),
+            def("github_list_pulls", "List pull requests of a GitHub repository.",
+                    props(s("repo", "Repository as owner/name"),
+                            s("state", "open or closed; defaults to open")),
+                    "repo"),
+            def("github_create_pull", "Create a pull request in a GitHub repository.",
+                    props(s("repo", "Repository as owner/name"),
+                            s("title", "PR title"),
+                            s("head", "Source branch"),
+                            s("base", "Target branch")),
+                    "repo", "title", "head", "base"),
+            def("github_merge_pull", "Merge a pull request in a GitHub repository.",
+                    props(s("repo", "Repository as owner/name"),
+                            s("number", "Pull request number")),
+                    "repo", "number"),
+            def("github_list_releases", "List releases of a GitHub repository.",
+                    props(s("repo", "Repository as owner/name")), "repo"),
+            def("github_create_release", "Create a release (tag + notes) on a GitHub repository.",
+                    props(s("repo", "Repository as owner/name"),
+                            s("tag", "Tag name, e.g. v1.0.0"),
+                            s("name", "Release title; optional"),
+                            s("body", "Release notes; optional")),
+                    "repo", "tag"),
     };
 
     private AgentTools() {
@@ -542,6 +613,157 @@ public final class AgentTools {
                     } catch (Exception e) {
                         return new Result("Smoke test error: " + e.getMessage(), true);
                     }
+                }
+                case "github_status": {
+                    pro.sketchware.github.GitHubAuth auth =
+                            new pro.sketchware.github.GitHubAuth(app);
+                    if (!auth.hasToken()) {
+                        return new Result("{\"signed_in\":false,\"hint\":\"Ask the user to open"
+                                + " the GitHub manager (home drawer → GitHub) and sign in with"
+                                + " device flow or a Personal Access Token.\"}", false);
+                    }
+                    return new Result("{\"signed_in\":true,\"login\":\"" + auth.getLogin()
+                            + "\"}", false);
+                }
+                case "github_list_repos": {
+                    return new Result(github(app, api -> api.listRepos(1, 100).toString(2)), false);
+                }
+                case "github_push_project": {
+                    String repo = str(arguments, "repo");
+                    String branch = str(arguments, "branch");
+                    String message = str(arguments, "message");
+                    String scIdArg = str(arguments, "sc_id");
+                    if (scIdArg.isEmpty()) scIdArg = getActiveProject();
+                    if (scIdArg.isEmpty()) {
+                        return new Result("no project specified: pass sc_id or open Stanley from a project", true);
+                    }
+                    final String scId = scIdArg;
+                    return new Result(github(app, api -> {
+                        ProjectPackager.PushResult pushed =
+                                ProjectPackager.pushProject(api, repo,
+                                        branch.isEmpty() ? "main" : branch, scId, message);
+                        return "{\"commit\":\"" + pushed.commitSha + "\",\"files\":"
+                                + pushed.fileCount + ",\"bytes\":" + pushed.totalBytes
+                                + ",\"skipped\":" + pushed.skipped.size()
+                                + ",\"summary\":\"" + pushed.summary() + "\"}";
+                    }), false);
+                }
+                case "github_pull_project": {
+                    String repo = str(arguments, "repo");
+                    String branch = str(arguments, "branch");
+                    String scIdArg = str(arguments, "sc_id");
+                    if (scIdArg.isEmpty()) scIdArg = getActiveProject();
+                    if (scIdArg.isEmpty()) {
+                        return new Result("no project specified: pass sc_id or open Stanley from a project", true);
+                    }
+                    final String scId = scIdArg;
+                    return new Result(github(app, api -> "{\"restored\":" +
+                            ProjectPackager.pullProject(api, repo,
+                                    branch.isEmpty() ? "main" : branch, scId) + "}"), false);
+                }
+                case "github_list_files": {
+                    String repo = str(arguments, "repo");
+                    String branch = str(arguments, "branch");
+                    return new Result(github(app, api ->
+                            api.listTree(repo, branch.isEmpty() ? null : branch).toString(2)), false);
+                }
+                case "github_read_file": {
+                    String repo = str(arguments, "repo");
+                    String path = str(arguments, "path");
+                    String branch = str(arguments, "branch");
+                    return new Result(github(app, api ->
+                            new String(api.getFileRaw(repo, path,
+                                    branch.isEmpty() ? null : branch),
+                                    java.nio.charset.StandardCharsets.UTF_8)), false);
+                }
+                case "github_write_file": {
+                    String repo = str(arguments, "repo");
+                    String path = str(arguments, "path");
+                    String content = str(arguments, "content");
+                    String message = str(arguments, "message");
+                    String branch = str(arguments, "branch");
+                    return new Result(github(app, api -> {
+                        String targetBranch = branch.isEmpty() ? "main" : branch;
+                        String sha = null;
+                        try {
+                            sha = api.getFile(repo, path, targetBranch).optString("sha", null);
+                        } catch (GitHubApi.GitHubException e) {
+                            if (e.status != 404) throw e;
+                        }
+                        api.putFile(repo, path,
+                                content.getBytes(java.nio.charset.StandardCharsets.UTF_8),
+                                message.isEmpty() ? "Update " + path : message,
+                                targetBranch, sha);
+                        return "{\"committed\":true,\"path\":\"" + path + "\"}";
+                    }), false);
+                }
+                case "github_list_branches": {
+                    String repo = str(arguments, "repo");
+                    return new Result(github(app, api ->
+                            api.listBranches(repo).toString(2)), false);
+                }
+                case "github_create_branch": {
+                    String repo = str(arguments, "repo");
+                    String name = str(arguments, "name");
+                    String fromBranch = str(arguments, "from_branch");
+                    return new Result(github(app, api -> {
+                        String head = api.branchHeadSha(repo,
+                                fromBranch.isEmpty() ? "main" : fromBranch);
+                        if (head == null) {
+                            return "{\"error\":\"base branch has no commits yet\"}";
+                        }
+                        api.createBranch(repo, head, name);
+                        return "{\"created\":\"" + name + "\"}";
+                    }), false);
+                }
+                case "github_list_issues": {
+                    String repo = str(arguments, "repo");
+                    String state = str(arguments, "state");
+                    return new Result(github(app, api ->
+                            api.listIssues(repo, state.isEmpty() ? "open" : state).toString(2)), false);
+                }
+                case "github_create_issue": {
+                    String repo = str(arguments, "repo");
+                    String title = str(arguments, "title");
+                    String body = str(arguments, "body");
+                    return new Result(github(app, api ->
+                            api.createIssue(repo, title, body).toString(2)), false);
+                }
+                case "github_list_pulls": {
+                    String repo = str(arguments, "repo");
+                    String state = str(arguments, "state");
+                    return new Result(github(app, api ->
+                            api.listPulls(repo, state.isEmpty() ? "open" : state).toString(2)), false);
+                }
+                case "github_create_pull": {
+                    String repo = str(arguments, "repo");
+                    String title = str(arguments, "title");
+                    String head = str(arguments, "head");
+                    String base = str(arguments, "base");
+                    return new Result(github(app, api ->
+                            api.createPull(repo, title, "", head, base).toString(2)), false);
+                }
+                case "github_merge_pull": {
+                    String repo = str(arguments, "repo");
+                    String number = str(arguments, "number");
+                    return new Result(github(app, api -> {
+                        boolean merged = api.mergePull(repo,
+                                Integer.parseInt(number), null);
+                        return "{\"merged\":" + merged + "}";
+                    }), false);
+                }
+                case "github_list_releases": {
+                    String repo = str(arguments, "repo");
+                    return new Result(github(app, api ->
+                            api.listReleases(repo).toString(2)), false);
+                }
+                case "github_create_release": {
+                    String repo = str(arguments, "repo");
+                    String tag = str(arguments, "tag");
+                    String name = str(arguments, "name");
+                    String body = str(arguments, "body");
+                    return new Result(github(app, api ->
+                            api.createRelease(repo, tag, name, body, false, false).toString(2)), false);
                 }
                 case "get_free_apis": {
                     JsonObject apis = new JsonObject();
@@ -1021,6 +1243,31 @@ public final class AgentTools {
     }
 
     // ---------------------------------------------------- schema builders
+
+    /** Authenticated GitHub call, executed with a token-bound API client. */
+    private interface GitHubCall {
+        String run(GitHubApi api) throws Exception;
+    }
+
+    /**
+     * Runs a GitHub operation with sign-in guard. When no token is configured the
+     * result tells the model to ask the user to sign in via the in-app GitHub
+     * manager — never a crash, never a silent no-op.
+     */
+    private static String github(Context app, GitHubCall call) {
+        pro.sketchware.github.GitHubAuth auth = new pro.sketchware.github.GitHubAuth(app);
+        if (!auth.hasToken()) {
+            return "{\"error\":\"Not signed in to GitHub. Ask the user to open the GitHub"
+                    + " manager (home drawer → GitHub) and sign in with device flow or a"
+                    + " Personal Access Token.\"}";
+        }
+        try {
+            return call.run(new GitHubApi(auth.getToken()));
+        } catch (Exception e) {
+            String message = e.getMessage() == null ? e.getClass().getSimpleName() : e.getMessage();
+            return "{\"error\":\"" + message.replace("\"", "'") + "\"}";
+        }
+    }
 
     private static Definition def(String name, String description, JsonObject properties, String... required) {
         JsonArray array = new JsonArray();
