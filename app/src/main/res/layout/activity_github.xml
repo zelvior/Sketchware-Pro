@@ -55,6 +55,14 @@
                     android:text="Sign out" />
             </LinearLayout>
 
+            <TextView
+                android:id="@+id/btn_own_client_id"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:padding="6dp"
+                android:text="Advanced: sign in with my own OAuth App (separate rate limit)"
+                android:textSize="12sp" />
+
             <LinearLayout
                 android:id="@+id/pat_row"
                 android:layout_width="match_parent"
@@ -66,7 +74,7 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:hint="…or paste a Personal Access Token"
+                    android:hint="…or paste a Personal Access Token (works without any OAuth App)"
                     android:inputType="textPassword"
                     android:textSize="13sp" />
 

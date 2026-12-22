@@ -31,12 +31,13 @@ public class GitHubAuth {
     public static final String SCOPE_DEFAULT = "repo,gist,read:org";
 
     /**
-     * Built-in OAuth App client id (device flow). Public identifier — NOT a
-     * credential; the app never holds a client secret. Empty until the project
-     * owner registers the shared OAuth App. Users can override per-device via
-     * {@link #setOAuthClientId(String)}.
+     * Built-in shared OAuth App client id (device flow). Public identifier —
+     * NOT a credential; the app never holds a client secret. Users can
+     * override per-device via {@link #setOAuthClientId(String)} (e.g. when the
+     * shared app's rate limit is exhausted), or skip OAuth entirely by pasting
+     * a Personal Access Token.
      */
-    private static final String DEFAULT_OAUTH_CLIENT_ID = "";
+    private static final String DEFAULT_OAUTH_CLIENT_ID = "Ov23likka48JNwEAYoZx";
 
     private static final String PREFS = "github_auth";
     private static final String KEY_TOKEN = "token";

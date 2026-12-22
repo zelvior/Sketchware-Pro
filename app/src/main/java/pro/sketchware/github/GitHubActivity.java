@@ -76,6 +76,21 @@ public class GitHubActivity extends AppCompatActivity {
         repoActions = findViewById(R.id.repo_actions);
 
         ((Button) findViewById(R.id.btn_sign_in)).setOnClickListener(v -> signIn());
+        findViewById(R.id.btn_own_client_id).setOnClickListener(v ->
+                promptString("Your own GitHub OAuth App client ID",
+                        "Settings → Developer settings → OAuth Apps → enable Device flow",
+                        auth.getOAuthClientId(), new StringCallback() {
+                            @Override
+                            public void onValue(String value) {
+                                if (value.isEmpty()) {
+                                    showStatus("Client id unchanged.");
+                                    return;
+                                }
+                                auth.setOAuthClientId(value);
+                                showStatus("Using your OAuth App — separate rate limit from the shared one.");
+                                startDeviceFlow();
+                            }
+                        }));
         signOut.setOnClickListener(v -> {
             auth.clear();
             refreshAccount();
@@ -299,11 +314,15 @@ public class GitHubActivity extends AppCompatActivity {
                                     status.setText("Slowing down polling…");
                                     pollHandler.postDelayed(pollRunnable, intervalMs[0]);
                                 } else if ("expired".equals(result.status)) {
-                                    status.setText("The code expired — sign in again.");
+                                    status.setText("The code expired — sign in again."
+                                            + " If sign-in keeps failing (e.g. shared rate limit),"
+                                            + " paste a Personal Access Token instead below.");
                                 } else if ("denied".equals(result.status)) {
                                     status.setText("Sign in was denied.");
                                 } else {
-                                    status.setText("Error: " + result.message);
+                                    status.setText("Error: " + result.message
+                                            + " — you can paste a Personal Access Token"
+                                            + " instead (no OAuth App needed).");
                                 }
                             }
                         });
