@@ -691,13 +691,9 @@ public final class MessageRenderer {
 
     private static View buildImage(Context context, Block block) {
         String header = block.meta;
-        String url = header;
-        String caption = "";
         int sep = header.indexOf('|');
-        if (sep > 0) {
-            url = header.substring(0, sep).trim();
-            caption = header.substring(sep + 1).trim();
-        }
+        final String url = sep > 0 ? header.substring(0, sep).trim() : header;
+        final String caption = sep > 0 ? header.substring(sep + 1).trim() : "";
         LinearLayout card = new LinearLayout(context);
         card.setOrientation(LinearLayout.VERTICAL);
         card.setPadding(dp(context, 6), dp(context, 6), dp(context, 6), dp(context, 6));
@@ -1008,12 +1004,12 @@ public final class MessageRenderer {
 
     private static View buildLink(Context context, Block block) {
         String header = block.meta;
-        String url = header, title = "", desc = "";
         String[] parts = header.split("\\|", -1);
-        if (parts.length >= 1) url = parts[0].trim();
-        if (parts.length >= 2) title = parts[1].trim();
-        if (parts.length >= 3) desc = parts[2].trim();
-        if (title.isEmpty()) title = url;
+        final String url = parts.length >= 1 ? parts[0].trim() : header;
+        final String title = parts.length >= 2 && !parts[1].trim().isEmpty()
+                ? parts[1].trim()
+                : url;
+        final String desc = parts.length >= 3 ? parts[2].trim() : "";
 
         LinearLayout card = new LinearLayout(context);
         card.setOrientation(LinearLayout.VERTICAL);
@@ -1062,6 +1058,7 @@ public final class MessageRenderer {
             payload = block.meta.substring(sep + 1).trim();
             cmd = block.meta.substring(0, sep).trim();
         }
+        final String fCopyCmd = cmd;
         LinearLayout card = new LinearLayout(context);
         card.setOrientation(LinearLayout.VERTICAL);
         card.setPadding(dp(context, 12), dp(context, 6), dp(context, 8), dp(context, 6));
@@ -1101,7 +1098,7 @@ public final class MessageRenderer {
         copy.setAllCaps(false);
         copy.setMinHeight(0);
         copy.setMinWidth(0);
-        copy.setOnClickListener(v -> copyToClipboard(context, cmd, "Command copied"));
+        copy.setOnClickListener(v -> copyToClipboard(context, fCopyCmd, "Command copied"));
         head.addView(copy);
 
         card.addView(head, margins(LinearLayout.LayoutParams.MATCH_PARENT,
@@ -1333,13 +1330,9 @@ public final class MessageRenderer {
 
     private static View buildMap(Context context, Block block) {
         String header = block.meta;
-        String label = header;
-        String coords = "";
         int sep = header.indexOf('|');
-        if (sep > 0) {
-            label = header.substring(0, sep).trim();
-            coords = header.substring(sep + 1).trim();
-        }
+        final String label = sep > 0 ? header.substring(0, sep).trim() : header;
+        final String coords = sep > 0 ? header.substring(sep + 1).trim() : "";
         LinearLayout card = new LinearLayout(context);
         card.setOrientation(LinearLayout.HORIZONTAL);
         card.setGravity(Gravity.CENTER_VERTICAL);
