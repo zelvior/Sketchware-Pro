@@ -306,34 +306,10 @@ public class AssistantActivity extends BaseAppCompatActivity {
         prompt.append("- Permission mode: ")
                 .append(mode == null || mode.isEmpty() ? "normal" : mode)
                 .append(" (plan_bypass = act immediately, plan = explain first, normal = act concisely)\n");
-        if (launchOrigin != null && !launchOrigin.isEmpty()) {
-            prompt.append("- Launched from: ").append(launchOrigin).append('\n');
-        }
-        if (sc_id != null && !sc_id.isEmpty()) {
-            String name = "";
-            String packageName = "";
-            HashMap<String, Object> project = lC.b(sc_id);
-            if (project != null) {
-                name = MapUtils.c(project, "my_app_name");
-                packageName = MapUtils.c(project, "my_sc_pkg_name");
-            }
-            prompt.append("- Active project: ")
-                    .append(name == null || name.isEmpty() ? "(unnamed project)" : name)
-                    .append(" (sc_id: ").append(sc_id);
-            if (packageName != null && !packageName.isEmpty()) {
-                prompt.append(", package: ").append(packageName);
-            }
-            prompt.append(")\n");
-            prompt.append("- Project working directory: ").append(wq.b(sc_id)).append('\n');
-            prompt.append("- File tools default to this project: the sc_id argument is optional")
-                    .append(" and falls back to ").append(sc_id).append(".\n");
-            prompt.append("- When the user asks for work without naming a target,")
-                    .append(" assume they mean this active project.\n");
-        } else {
-            prompt.append("- No project is currently open (launched from the home screen).\n");
-            prompt.append("- Starting point: ask the user which project to work on,")
-                    .append(" or call list_projects to show the options before acting.\n");
-        }
+        // Deep project + launch context: identity, screens with views/events,
+        // resources, libraries, data layout, and the exact screen Stanley was
+        // opened from (see ProjectContext).
+        prompt.append(ProjectContext.promptBlock(sc_id, launchOrigin));
         prompt.append("- Use your tools to act; never only describe what you would do.\n");
         return prompt.toString();
     }

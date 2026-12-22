@@ -760,7 +760,15 @@ public class DesignActivity extends BaseAppCompatActivity implements View.OnClic
             Intent i = new Intent(this, AssistantActivity.class);
             i.putExtra("sc_id", sc_id);
             i.putExtra("agent_mode", modeStr);
-            i.putExtra("origin", "the design (visual) editor of the active project");
+            String origin = "the design (visual) editor of the active project";
+            if (projectFile != null && projectFile.getXmlName() != null
+                    && !projectFile.getXmlName().isEmpty()) {
+                origin += " — editing screen " + projectFile.getXmlName();
+                if (projectFile.getJavaName() != null && !projectFile.getJavaName().isEmpty()) {
+                    origin += " (" + projectFile.getJavaName() + ")";
+                }
+            }
+            i.putExtra("origin", origin);
             startActivity(i);
             return true;
         }

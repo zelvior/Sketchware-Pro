@@ -131,6 +131,12 @@ public final class AgentTools {
             def("list_projects", "List all Sketchware projects on this device", new JsonObject()),
             def("get_project", "Get metadata for a single project by its id (sc_id)",
                     props(s("sc_id", "Project id (sc_id); optional — leave empty or omit to use the active project")), "sc_id"),
+            def("get_project_overview",
+                    "Full structured overview of a project: identity (name/package/version), every screen "
+                            + "with its views, widget types, components and events, custom views, resource "
+                            + "counts and names, and local libraries. Use for planning or whenever you need "
+                            + "the project structure without reading raw files.",
+                    props(s("sc_id", "Project id (sc_id); optional — leave empty or omit to use the active project"))),
             def("list_project_files", "List files in a Sketchware project directory",
                     props(s("sc_id", "Project id (sc_id); optional — leave empty or omit to use the active project"),
                             s("path", "Optional directory relative to the project root"),
@@ -299,6 +305,14 @@ public final class AgentTools {
                     HashMap<String, Object> project = scId.isEmpty() ? null : lC.b(scId);
                     if (project == null) return new Result("project not found: " + scId, true);
                     return new Result(GSON.toJson(project), false);
+                }
+                case "get_project_overview": {
+                    String scId = str(arguments, "sc_id");
+                    if (scId.isEmpty()) scId = getActiveProject();
+                    if (scId.isEmpty()) {
+                        return new Result("no project specified: pass sc_id or open Stanley from a project", true);
+                    }
+                    return new Result(pro.sketchware.ai.ProjectContext.digest(scId).toString(), false);
                 }
                 case "list_project_files":
                     return new Result(listProjectFiles(str(arguments, "sc_id"), str(arguments, "path"),

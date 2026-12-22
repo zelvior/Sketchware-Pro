@@ -2029,11 +2029,17 @@ public class LogicEditorActivity extends BaseAppCompatActivity implements View.O
             Intent i = new Intent(this, AssistantActivity.class);
             i.putExtra("sc_id", scId);
             i.putExtra("agent_mode", modeStr);
-            String origin = "the logic editor";
+            StringBuilder origin = new StringBuilder("the logic editor");
             if (M != null && M.getJavaName() != null && !M.getJavaName().isEmpty()) {
-                origin += " for " + M.getJavaName();
+                origin.append(" for ").append(M.getJavaName());
             }
-            i.putExtra("origin", origin);
+            if (eventName != null && !eventName.isEmpty()) {
+                origin.append(" — editing event ").append(eventName);
+                if (id != null && !id.isEmpty()) {
+                    origin.append(" (view id ").append(id).append(")");
+                }
+            }
+            i.putExtra("origin", origin.toString());
             startActivity(i);
             return true;
         } else if (itemId == R.id.menu_block_helper) {
