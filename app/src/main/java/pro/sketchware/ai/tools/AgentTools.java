@@ -358,7 +358,7 @@ public final class AgentTools {
      * are returned as {@link Result#isError} so a loop can feed them back to the model.
      */
     @NonNull
-    public static Result execute(@NonNull Context context, @NonNull String name,
+    public static Result execute(@NonNull Context context, @NonNull String toolName,
                                  @NonNull JsonObject arguments) {
         Context app = context.getApplicationContext();
         // Default the sc_id argument to the project this session was launched
@@ -368,7 +368,7 @@ public final class AgentTools {
             arguments.addProperty("sc_id", activeScId);
         }
         try {
-            switch (name) {
+            switch (toolName) {
                 case "list_projects":
                     return new Result(GSON.toJson(lC.a()), false);
                 case "get_project": {

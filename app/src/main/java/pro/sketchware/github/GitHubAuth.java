@@ -4,6 +4,7 @@ import android.content.Context;
 import android.content.SharedPreferences;
 import android.util.Base64;
 
+import org.json.JSONException;
 import org.json.JSONObject;
 
 import java.io.BufferedReader;
@@ -120,7 +121,12 @@ public class GitHubAuth {
         String body = "client_id=" + urlEncode(clientId)
                 + "&scope=" + urlEncode(scope == null || scope.isEmpty() ? SCOPE_DEFAULT : scope);
         String response = postForm("https://github.com/login/device/code", body);
-        JSONObject json = new JSONObject(response);
+        JSONObject json;
+        try {
+            json = new JSONObject(response);
+        } catch (JSONException e) {
+            throw new IOException("Invalid device flow response: " + response, e);
+        }
         if (!json.has("device_code")) {
             throw new IOException("Device flow unavailable: " + response);
         }
