@@ -28,6 +28,8 @@ import com.google.android.material.color.MaterialColors;
 import com.google.android.material.progressindicator.LinearProgressIndicator;
 import com.google.android.material.textview.MaterialTextView;
 
+import pro.sketchware.R;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -412,7 +414,7 @@ public final class MessageRenderer {
     private static TextView buildMarkdown(Context context, Markwon markwon, String text) {
         MaterialTextView tv = new MaterialTextView(context);
         tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
-        tv.setTextColor(attrColor(context, com.google.android.material.R.attr.colorOnSurface));
+        tv.setTextColor(attrColor(context, R.attr.colorOnSurface));
         tv.setTextIsSelectable(true);
         markwon.setMarkdown(tv, text);
         return tv;
@@ -426,7 +428,7 @@ public final class MessageRenderer {
         card.setOrientation(LinearLayout.VERTICAL);
         card.setPadding(dp(context, 10), dp(context, 6), dp(context, 6), dp(context, 6));
         card.setBackgroundTintList(android.content.res.ColorStateList.valueOf(
-                MaterialColors.getColor(context, com.google.android.material.R.attr.colorSurfaceContainerHighest, 0xFF1C1C21)));
+                MaterialColors.getColor(context, R.attr.colorSurfaceContainerHighest, 0xFF1C1C21)));
         card.setLayoutParams(margins(LinearLayout.LayoutParams.MATCH_PARENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT, dp(context, 4), dp(context, 4)));
 
@@ -436,12 +438,12 @@ public final class MessageRenderer {
 
         MaterialTextView lang = label(context,
                 TextUtils.isEmpty(block.meta) ? "code" : block.meta.toLowerCase(Locale.ROOT),
-                11, attrColor(context, com.google.android.material.R.attr.colorPrimary), true);
+                11, attrColor(context, R.attr.colorPrimary), true);
         header.addView(lang);
         header.addView(new View(context), new LinearLayout.LayoutParams(0, 0, 1f));
 
         MaterialButton copy = new MaterialButton(context, null,
-                com.google.android.material.R.attr.borderlessButtonStyle);
+                R.attr.borderlessButtonStyle);
         copy.setText("Copy");
         copy.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11);
         copy.setAllCaps(false);
@@ -470,7 +472,7 @@ public final class MessageRenderer {
                     lineView.setTextColor(0xFFFF8A80);
                     lineView.setBackgroundColor(0x22EF4444);
                 } else {
-                    lineView.setTextColor(attrColor(context, com.google.android.material.R.attr.colorOnSurface));
+                    lineView.setTextColor(attrColor(context, R.attr.colorOnSurface));
                 }
                 diffCol.addView(lineView);
             }
@@ -481,7 +483,7 @@ public final class MessageRenderer {
             code.setText(block.text);
             code.setTypeface(Typeface.MONOSPACE);
             code.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
-            code.setTextColor(attrColor(context, com.google.android.material.R.attr.colorOnSurface));
+            code.setTextColor(attrColor(context, R.attr.colorOnSurface));
             code.setTextIsSelectable(true);
             code.setHorizontallyScrolling(false);
             card.addView(code, margins(LinearLayout.LayoutParams.MATCH_PARENT,
@@ -499,13 +501,13 @@ public final class MessageRenderer {
         };
         int accent = switch (block.meta) {
             case "warn", "warning" -> MaterialColors.getColor(context,
-                    com.google.android.material.R.attr.colorTertiary, 0xFFF59E0B);
+                    R.attr.colorTertiary, 0xFFF59E0B);
             case "success", "tip" -> MaterialColors.getColor(context,
-                    com.google.android.material.R.attr.colorPrimary, 0xFF10B981);
+                    R.attr.colorPrimary, 0xFF10B981);
             case "error", "danger", "important" -> MaterialColors.getColor(context,
-                    com.google.android.material.R.attr.colorError, 0xFFEF4444);
+                    R.attr.colorError, 0xFFEF4444);
             default -> MaterialColors.getColor(context,
-                    com.google.android.material.R.attr.colorPrimary, 0xFF3B82F6);
+                    R.attr.colorPrimary, 0xFF3B82F6);
         };
 
         LinearLayout row = new LinearLayout(context);
@@ -536,13 +538,13 @@ public final class MessageRenderer {
         boolean hasTitle = !firstLine.trim().isEmpty() && firstLine.length() < 60 && !rest.isEmpty();
         if (hasTitle) {
             bodyCol.addView(label(context, firstLine.trim(), 13,
-                    attrColor(context, com.google.android.material.R.attr.colorOnSurface), true));
+                    attrColor(context, R.attr.colorOnSurface), true));
             body = rest;
         }
         if (!body.trim().isEmpty()) {
             MaterialTextView bodyView = new MaterialTextView(context);
             bodyView.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
-            bodyView.setTextColor(attrColor(context, com.google.android.material.R.attr.colorOnSurfaceVariant));
+            bodyView.setTextColor(attrColor(context, R.attr.colorOnSurfaceVariant));
             bodyView.setTextIsSelectable(true);
             markwon.setMarkdown(bodyView, body.trim());
             bodyCol.addView(bodyView);
@@ -568,7 +570,7 @@ public final class MessageRenderer {
                 payload = entry.substring(sep + 1).trim();
             }
             MaterialButton button = new MaterialButton(context, null,
-                    com.google.android.material.R.attr.materialButtonOutlinedStyle);
+                    R.attr.materialButtonOutlinedStyle);
             button.setText(label);
             button.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
             button.setAllCaps(false);
@@ -591,11 +593,11 @@ public final class MessageRenderer {
         chip.setGravity(Gravity.CENTER_VERTICAL);
         chip.setPadding(dp(context, 10), dp(context, 6), dp(context, 4), dp(context, 6));
         chip.setBackgroundTintList(android.content.res.ColorStateList.valueOf(
-                MaterialColors.getColor(context, com.google.android.material.R.attr.colorSurfaceContainerHigh, 0xFF26262C)));
+                MaterialColors.getColor(context, R.attr.colorSurfaceContainerHigh, 0xFF26262C)));
 
         chip.addView(label(context, "📄", 13, 0, false));
         MaterialTextView path = label(context, block.meta, 12,
-                attrColor(context, com.google.android.material.R.attr.colorOnSurface), false);
+                attrColor(context, R.attr.colorOnSurface), false);
         path.setTypeface(Typeface.MONOSPACE);
         path.setEllipsize(TextUtils.TruncateAt.MIDDLE);
         path.setSingleLine(true);
@@ -605,7 +607,7 @@ public final class MessageRenderer {
         chip.addView(path, pathParams);
 
         MaterialButton copy = new MaterialButton(context, null,
-                com.google.android.material.R.attr.borderlessButtonStyle);
+                R.attr.borderlessButtonStyle);
         copy.setText("Copy path");
         copy.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11);
         copy.setAllCaps(false);
@@ -624,16 +626,16 @@ public final class MessageRenderer {
         card.setOrientation(LinearLayout.VERTICAL);
         card.setPadding(dp(context, 12), dp(context, 8), dp(context, 12), dp(context, 8));
         card.setBackgroundTintList(android.content.res.ColorStateList.valueOf(
-                MaterialColors.getColor(context, com.google.android.material.R.attr.colorSurfaceContainerHigh, 0xFF26262C)));
+                MaterialColors.getColor(context, R.attr.colorSurfaceContainerHigh, 0xFF26262C)));
         for (String row : block.lines) {
             int sep = row.indexOf(':');
             LinearLayout line = new LinearLayout(context);
             line.setOrientation(LinearLayout.HORIZONTAL);
             line.addView(label(context, sep > 0 ? row.substring(0, sep).trim() : row, 12,
-                    attrColor(context, com.google.android.material.R.attr.colorOnSurfaceVariant), false),
+                    attrColor(context, R.attr.colorOnSurfaceVariant), false),
                     new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
             MaterialTextView value = label(context, sep > 0 ? row.substring(sep + 1).trim() : "", 12,
-                    attrColor(context, com.google.android.material.R.attr.colorOnSurface), false);
+                    attrColor(context, R.attr.colorOnSurface), false);
             value.setGravity(Gravity.END);
             line.addView(value);
             card.addView(line, margins(LinearLayout.LayoutParams.MATCH_PARENT,
@@ -647,8 +649,8 @@ public final class MessageRenderer {
     private static View buildTable(Context context, Block block) {
         LinearLayout table = new LinearLayout(context);
         table.setOrientation(LinearLayout.VERTICAL);
-        int colorOn = attrColor(context, com.google.android.material.R.attr.colorOnSurface);
-        int colorDim = attrColor(context, com.google.android.material.R.attr.colorOnSurfaceVariant);
+        int colorOn = attrColor(context, R.attr.colorOnSurface);
+        int colorDim = attrColor(context, R.attr.colorOnSurfaceVariant);
         for (int r = 0; r < block.lines.size(); r++) {
             String[] cells = block.lines.get(r).split("\\|", -1);
             LinearLayout row = new LinearLayout(context);
@@ -656,7 +658,7 @@ public final class MessageRenderer {
             row.setPadding(dp(context, 6), dp(context, 4), dp(context, 6), dp(context, 4));
             if (r == 0) {
                 row.setBackgroundTintList(android.content.res.ColorStateList.valueOf(
-                        MaterialColors.getColor(context, com.google.android.material.R.attr.colorSurfaceContainerHigh, 0xFF26262C)));
+                        MaterialColors.getColor(context, R.attr.colorSurfaceContainerHigh, 0xFF26262C)));
             }
             for (int c = 1; c < cells.length - 1; c++) {
                 MaterialTextView cell = label(context, cells[c].trim(), 12, r == 0 ? colorOn : colorDim, r == 0);
@@ -668,7 +670,7 @@ public final class MessageRenderer {
             if (r == 0) {
                 View sep = new View(context);
                 sep.setBackgroundColor(MaterialColors.getColor(context,
-                        com.google.android.material.R.attr.colorOutlineVariant, 0xFF3A3A42));
+                        R.attr.colorOutlineVariant, 0xFF3A3A42));
                 table.addView(sep, new LinearLayout.LayoutParams(
                         LinearLayout.LayoutParams.MATCH_PARENT, dp(context, 1)));
             }
@@ -681,7 +683,7 @@ public final class MessageRenderer {
     private static View buildDivider(Context context) {
         View sep = new View(context);
         sep.setBackgroundColor(MaterialColors.getColor(context,
-                com.google.android.material.R.attr.colorOutlineVariant, 0xFF3A3A42));
+                R.attr.colorOutlineVariant, 0xFF3A3A42));
         sep.setLayoutParams(margins(LinearLayout.LayoutParams.MATCH_PARENT,
                 dp(context, 1), dp(context, 6), dp(context, 6)));
         return sep;
@@ -700,7 +702,7 @@ public final class MessageRenderer {
         card.setOrientation(LinearLayout.VERTICAL);
         card.setPadding(dp(context, 6), dp(context, 6), dp(context, 6), dp(context, 6));
         card.setBackgroundTintList(android.content.res.ColorStateList.valueOf(
-                MaterialColors.getColor(context, com.google.android.material.R.attr.colorSurfaceContainerHigh, 0xFF26262C)));
+                MaterialColors.getColor(context, R.attr.colorSurfaceContainerHigh, 0xFF26262C)));
 
         ImageView image = new ImageView(context);
         image.setScaleType(ImageView.ScaleType.FIT_CENTER);
@@ -717,10 +719,10 @@ public final class MessageRenderer {
         foot.setOrientation(LinearLayout.HORIZONTAL);
         foot.setGravity(Gravity.CENTER_VERTICAL);
         foot.addView(label(context, caption.isEmpty() ? "image" : caption, 11,
-                attrColor(context, com.google.android.material.R.attr.colorOnSurfaceVariant), false),
+                attrColor(context, R.attr.colorOnSurfaceVariant), false),
                 new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
         MaterialButton open = new MaterialButton(context, null,
-                com.google.android.material.R.attr.borderlessButtonStyle);
+                R.attr.borderlessButtonStyle);
         open.setText("Open");
         open.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11);
         open.setAllCaps(false);
@@ -729,7 +731,7 @@ public final class MessageRenderer {
         open.setOnClickListener(v -> openUrl(context, url));
         foot.addView(open);
         MaterialButton copy = new MaterialButton(context, null,
-                com.google.android.material.R.attr.borderlessButtonStyle);
+                R.attr.borderlessButtonStyle);
         copy.setText("Copy link");
         copy.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11);
         copy.setAllCaps(false);
@@ -758,7 +760,7 @@ public final class MessageRenderer {
         LinearLayout head = new LinearLayout(context);
         head.setOrientation(LinearLayout.HORIZONTAL);
         head.addView(label(context, title.isEmpty() ? "Progress" : title, 12,
-                attrColor(context, com.google.android.material.R.attr.colorOnSurfaceVariant), false),
+                attrColor(context, R.attr.colorOnSurfaceVariant), false),
                 new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
         LinearProgressIndicator bar = new LinearProgressIndicator(context);
         boolean indeterminate = pctPart.toLowerCase(Locale.ROOT).contains("indet");
@@ -772,7 +774,7 @@ public final class MessageRenderer {
             bar.setMax(100);
             bar.setProgress(pct);
             head.addView(label(context, pct + "%", 12,
-                    attrColor(context, com.google.android.material.R.attr.colorPrimary), true));
+                    attrColor(context, R.attr.colorPrimary), true));
         } else {
             bar.setIndeterminate(true);
         }
@@ -796,7 +798,7 @@ public final class MessageRenderer {
                 0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
         lp.leftMargin = dp(context, 10);
         row.addView(label(context, title, 12,
-                attrColor(context, com.google.android.material.R.attr.colorOnSurfaceVariant), false), lp);
+                attrColor(context, R.attr.colorOnSurfaceVariant), false), lp);
         return row;
     }
 
@@ -836,7 +838,7 @@ public final class MessageRenderer {
                     0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
             lp.leftMargin = dp(context, 8);
             MaterialTextView tv = label(context, text, 13,
-                    attrColor(context, com.google.android.material.R.attr.colorOnSurface), false);
+                    attrColor(context, R.attr.colorOnSurface), false);
             tv.setTextIsSelectable(true);
             row.addView(tv, lp);
             col.addView(row, margins(LinearLayout.LayoutParams.MATCH_PARENT,
@@ -850,25 +852,25 @@ public final class MessageRenderer {
         card.setOrientation(LinearLayout.VERTICAL);
         card.setPadding(dp(context, 12), dp(context, 6), dp(context, 12), dp(context, 6));
         card.setBackgroundTintList(android.content.res.ColorStateList.valueOf(
-                MaterialColors.getColor(context, com.google.android.material.R.attr.colorSurfaceContainerHigh, 0xFF26262C)));
+                MaterialColors.getColor(context, R.attr.colorSurfaceContainerHigh, 0xFF26262C)));
 
         LinearLayout head = new LinearLayout(context);
         head.setOrientation(LinearLayout.HORIZONTAL);
         head.setGravity(Gravity.CENTER_VERTICAL);
         MaterialTextView arrow = label(context, "▶", 11,
-                attrColor(context, com.google.android.material.R.attr.colorOnSurfaceVariant), false);
+                attrColor(context, R.attr.colorOnSurfaceVariant), false);
         head.addView(arrow);
         LinearLayout.LayoutParams titleLp = new LinearLayout.LayoutParams(
                 0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
         titleLp.leftMargin = dp(context, 8);
         head.addView(label(context, block.meta.isEmpty() ? "Details" : block.meta, 13,
-                attrColor(context, com.google.android.material.R.attr.colorOnSurface), true), titleLp);
+                attrColor(context, R.attr.colorOnSurface), true), titleLp);
         card.addView(head, margins(LinearLayout.LayoutParams.MATCH_PARENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT, dp(context, 4), dp(context, 2)));
 
         MaterialTextView body = new MaterialTextView(context);
         body.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
-        body.setTextColor(attrColor(context, com.google.android.material.R.attr.colorOnSurfaceVariant));
+        body.setTextColor(attrColor(context, R.attr.colorOnSurfaceVariant));
         body.setTextIsSelectable(true);
         markwon.setMarkdown(body, block.text.trim());
         body.setVisibility(View.GONE);
@@ -893,7 +895,7 @@ public final class MessageRenderer {
 
         View bar = new View(context);
         bar.setBackgroundColor(MaterialColors.getColor(context,
-                com.google.android.material.R.attr.colorOutlineVariant, 0xFF3A3A42));
+                R.attr.colorOutlineVariant, 0xFF3A3A42));
         row.addView(bar, new LinearLayout.LayoutParams(dp(context, 3), LinearLayout.LayoutParams.MATCH_PARENT));
 
         LinearLayout col = new LinearLayout(context);
@@ -905,13 +907,13 @@ public final class MessageRenderer {
         MaterialTextView body = new MaterialTextView(context);
         body.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
         body.setTypeface(Typeface.create("sans-serif", Typeface.ITALIC));
-        body.setTextColor(attrColor(context, com.google.android.material.R.attr.colorOnSurfaceVariant));
+        body.setTextColor(attrColor(context, R.attr.colorOnSurfaceVariant));
         body.setTextIsSelectable(true);
         markwon.setMarkdown(body, block.text.trim());
         col.addView(body);
         if (!block.meta.isEmpty()) {
             col.addView(label(context, "— " + block.meta, 11,
-                    attrColor(context, com.google.android.material.R.attr.colorOutline), false),
+                    attrColor(context, R.attr.colorOutline), false),
                     margins(LinearLayout.LayoutParams.WRAP_CONTENT,
                             LinearLayout.LayoutParams.WRAP_CONTENT, dp(context, 4), 0));
         }
@@ -942,7 +944,7 @@ public final class MessageRenderer {
             line.setOrientation(LinearLayout.HORIZONTAL);
             line.setGravity(Gravity.CENTER_VERTICAL);
             line.addView(label(context, row[0], 11,
-                    attrColor(context, com.google.android.material.R.attr.colorOnSurfaceVariant), false),
+                    attrColor(context, R.attr.colorOnSurfaceVariant), false),
                     new LinearLayout.LayoutParams(dp(context, 72), LinearLayout.LayoutParams.WRAP_CONTENT));
             LinearLayout barWrap = new LinearLayout(context);
             barWrap.setOrientation(LinearLayout.HORIZONTAL);
@@ -951,14 +953,14 @@ public final class MessageRenderer {
             GradientDrawable barBg = new GradientDrawable();
             barBg.setCornerRadius(dp(context, 3));
             barBg.setColor(MaterialColors.getColor(context,
-                    com.google.android.material.R.attr.colorPrimary, 0xFF4F46E5));
+                    R.attr.colorPrimary, 0xFF4F46E5));
             bar.setBackground(barBg);
             barWrap.addView(bar, new LinearLayout.LayoutParams(Math.max(barW, dp(context, 2)), dp(context, 10)));
             LinearLayout.LayoutParams wrapLp = new LinearLayout.LayoutParams(
                     0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
             line.addView(barWrap, wrapLp);
             line.addView(label(context, row[1], 11,
-                    attrColor(context, com.google.android.material.R.attr.colorOnSurface), true));
+                    attrColor(context, R.attr.colorOnSurface), true));
             col.addView(line, margins(LinearLayout.LayoutParams.MATCH_PARENT,
                     LinearLayout.LayoutParams.WRAP_CONTENT, dp(context, 3), 0));
         }
@@ -987,15 +989,15 @@ public final class MessageRenderer {
             row.setOrientation(LinearLayout.HORIZONTAL);
             row.setGravity(Gravity.TOP);
             row.addView(label(context, "●", 10,
-                    attrColor(context, com.google.android.material.R.attr.colorPrimary), false));
+                    attrColor(context, R.attr.colorPrimary), false));
             LinearLayout.LayoutParams timeLp = new LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
             timeLp.leftMargin = dp(context, 6);
             timeLp.rightMargin = dp(context, 8);
             row.addView(label(context, time, 11,
-                    attrColor(context, com.google.android.material.R.attr.colorOutline), true), timeLp);
+                    attrColor(context, R.attr.colorOutline), true), timeLp);
             MaterialTextView tv = label(context, text, 12,
-                    attrColor(context, com.google.android.material.R.attr.colorOnSurface), false);
+                    attrColor(context, R.attr.colorOnSurface), false);
             tv.setTextIsSelectable(true);
             row.addView(tv, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
             col.addView(row, margins(LinearLayout.LayoutParams.MATCH_PARENT,
@@ -1017,10 +1019,10 @@ public final class MessageRenderer {
         card.setOrientation(LinearLayout.VERTICAL);
         card.setPadding(dp(context, 12), dp(context, 8), dp(context, 12), dp(context, 8));
         card.setBackgroundTintList(android.content.res.ColorStateList.valueOf(
-                MaterialColors.getColor(context, com.google.android.material.R.attr.colorSurfaceContainerHigh, 0xFF26262C)));
+                MaterialColors.getColor(context, R.attr.colorSurfaceContainerHigh, 0xFF26262C)));
 
         card.addView(label(context, title, 13,
-                attrColor(context, com.google.android.material.R.attr.colorPrimary), true));
+                attrColor(context, R.attr.colorPrimary), true));
         String host;
         try {
             host = Uri.parse(url).getHost();
@@ -1028,17 +1030,17 @@ public final class MessageRenderer {
             host = url;
         }
         card.addView(label(context, host == null ? url : host, 11,
-                attrColor(context, com.google.android.material.R.attr.colorOnSurfaceVariant), false),
+                attrColor(context, R.attr.colorOnSurfaceVariant), false),
                 margins(LinearLayout.LayoutParams.WRAP_CONTENT,
                         LinearLayout.LayoutParams.WRAP_CONTENT, dp(context, 2), 0));
         if (!desc.isEmpty()) {
             card.addView(label(context, desc, 12,
-                    attrColor(context, com.google.android.material.R.attr.colorOnSurface), false),
+                    attrColor(context, R.attr.colorOnSurface), false),
                     margins(LinearLayout.LayoutParams.MATCH_PARENT,
                             LinearLayout.LayoutParams.WRAP_CONTENT, dp(context, 4), 0));
         }
         MaterialButton open = new MaterialButton(context, null,
-                com.google.android.material.R.attr.borderlessButtonStyle);
+                R.attr.borderlessButtonStyle);
         open.setText("Open link");
         open.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11);
         open.setAllCaps(false);
@@ -1064,25 +1066,25 @@ public final class MessageRenderer {
         card.setOrientation(LinearLayout.VERTICAL);
         card.setPadding(dp(context, 12), dp(context, 6), dp(context, 8), dp(context, 6));
         card.setBackgroundTintList(android.content.res.ColorStateList.valueOf(
-                MaterialColors.getColor(context, com.google.android.material.R.attr.colorSurfaceContainerHighest, 0xFF141418)));
+                MaterialColors.getColor(context, R.attr.colorSurfaceContainerHighest, 0xFF141418)));
 
         LinearLayout head = new LinearLayout(context);
         head.setOrientation(LinearLayout.HORIZONTAL);
         head.setGravity(Gravity.CENTER_VERTICAL);
         head.addView(label(context, "$", 13,
-                attrColor(context, com.google.android.material.R.attr.colorPrimary), true));
+                attrColor(context, R.attr.colorPrimary), true));
         LinearLayout.LayoutParams cmdLp = new LinearLayout.LayoutParams(
                 0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
         cmdLp.leftMargin = dp(context, 8);
         MaterialTextView cmdView = label(context, cmd, 12,
-                attrColor(context, com.google.android.material.R.attr.colorOnSurface), false);
+                attrColor(context, R.attr.colorOnSurface), false);
         cmdView.setTypeface(Typeface.MONOSPACE);
         cmdView.setTextIsSelectable(true);
         head.addView(cmdView, cmdLp);
 
         final String fPayload = sep > 0 ? payload : "run: " + cmd;
         MaterialButton run = new MaterialButton(context, null,
-                com.google.android.material.R.attr.borderlessButtonStyle);
+                R.attr.borderlessButtonStyle);
         run.setText("Run");
         run.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11);
         run.setAllCaps(false);
@@ -1093,7 +1095,7 @@ public final class MessageRenderer {
         });
         head.addView(run);
         MaterialButton copy = new MaterialButton(context, null,
-                com.google.android.material.R.attr.borderlessButtonStyle);
+                R.attr.borderlessButtonStyle);
         copy.setText("Copy");
         copy.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11);
         copy.setAllCaps(false);
@@ -1142,12 +1144,12 @@ public final class MessageRenderer {
             LinearLayout textCol = new LinearLayout(context);
             textCol.setOrientation(LinearLayout.VERTICAL);
             textCol.addView(label(context, name.isEmpty() ? hex : name, 12,
-                    attrColor(context, com.google.android.material.R.attr.colorOnSurface), true));
+                    attrColor(context, R.attr.colorOnSurface), true));
             textCol.addView(label(context, hex, 11,
-                    attrColor(context, com.google.android.material.R.attr.colorOnSurfaceVariant), false));
+                    attrColor(context, R.attr.colorOnSurfaceVariant), false));
             row.addView(textCol, textLp);
             MaterialButton copy = new MaterialButton(context, null,
-                    com.google.android.material.R.attr.borderlessButtonStyle);
+                    R.attr.borderlessButtonStyle);
             copy.setText("Copy");
             copy.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11);
             copy.setAllCaps(false);
@@ -1215,11 +1217,11 @@ public final class MessageRenderer {
         };
         int accent = switch (status) {
             case "fail" -> MaterialColors.getColor(context,
-                    com.google.android.material.R.attr.colorError, 0xFFEF4444);
+                    R.attr.colorError, 0xFFEF4444);
             case "warn" -> MaterialColors.getColor(context,
-                    com.google.android.material.R.attr.colorTertiary, 0xFFF59E0B);
+                    R.attr.colorTertiary, 0xFFF59E0B);
             default -> MaterialColors.getColor(context,
-                    com.google.android.material.R.attr.colorPrimary, 0xFF10B981);
+                    R.attr.colorPrimary, 0xFF10B981);
         };
 
         LinearLayout card = new LinearLayout(context);
@@ -1238,10 +1240,10 @@ public final class MessageRenderer {
                 0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
         colLp.leftMargin = dp(context, 12);
         col.addView(label(context, title.isEmpty() ? "Result" : title, 15,
-                attrColor(context, com.google.android.material.R.attr.colorOnSurface), true));
+                attrColor(context, R.attr.colorOnSurface), true));
         if (!subtitle.isEmpty()) {
             col.addView(label(context, subtitle, 12,
-                    attrColor(context, com.google.android.material.R.attr.colorOnSurfaceVariant), false),
+                    attrColor(context, R.attr.colorOnSurfaceVariant), false),
                     margins(LinearLayout.LayoutParams.WRAP_CONTENT,
                             LinearLayout.LayoutParams.WRAP_CONTENT, dp(context, 2), 0));
         }
@@ -1258,17 +1260,17 @@ public final class MessageRenderer {
         card.setGravity(Gravity.CENTER_VERTICAL);
         card.setPadding(dp(context, 12), dp(context, 8), dp(context, 6), dp(context, 8));
         card.setBackgroundTintList(android.content.res.ColorStateList.valueOf(
-                MaterialColors.getColor(context, com.google.android.material.R.attr.colorSurfaceContainerHigh, 0xFF26262C)));
+                MaterialColors.getColor(context, R.attr.colorSurfaceContainerHigh, 0xFF26262C)));
 
         MaterialTextView masked = label(context, "••••••••••••", 14,
-                attrColor(context, com.google.android.material.R.attr.colorOnSurface), false);
+                attrColor(context, R.attr.colorOnSurface), false);
         masked.setTypeface(Typeface.MONOSPACE);
         LinearLayout.LayoutParams maskLp = new LinearLayout.LayoutParams(
                 0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
         card.addView(masked, maskLp);
 
         MaterialButton reveal = new MaterialButton(context, null,
-                com.google.android.material.R.attr.borderlessButtonStyle);
+                R.attr.borderlessButtonStyle);
         reveal.setText("Reveal");
         reveal.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11);
         reveal.setAllCaps(false);
@@ -1282,7 +1284,7 @@ public final class MessageRenderer {
         });
         card.addView(reveal);
         MaterialButton copy = new MaterialButton(context, null,
-                com.google.android.material.R.attr.borderlessButtonStyle);
+                R.attr.borderlessButtonStyle);
         copy.setText("Copy");
         copy.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11);
         copy.setAllCaps(false);
@@ -1313,11 +1315,11 @@ public final class MessageRenderer {
             card.setOrientation(LinearLayout.VERTICAL);
             card.setPadding(dp(context, 14), dp(context, 10), dp(context, 14), dp(context, 10));
             card.setBackgroundTintList(android.content.res.ColorStateList.valueOf(
-                    MaterialColors.getColor(context, com.google.android.material.R.attr.colorSurfaceContainerHigh, 0xFF26262C)));
+                    MaterialColors.getColor(context, R.attr.colorSurfaceContainerHigh, 0xFF26262C)));
             card.addView(label(context, val, 19,
-                    attrColor(context, com.google.android.material.R.attr.colorPrimary), true));
+                    attrColor(context, R.attr.colorPrimary), true));
             card.addView(label(context, lbl, 11,
-                    attrColor(context, com.google.android.material.R.attr.colorOnSurfaceVariant), false),
+                    attrColor(context, R.attr.colorOnSurfaceVariant), false),
                     margins(LinearLayout.LayoutParams.WRAP_CONTENT,
                             LinearLayout.LayoutParams.WRAP_CONTENT, dp(context, 2), 0));
             LinearLayout.LayoutParams cardLp = new LinearLayout.LayoutParams(
@@ -1343,7 +1345,7 @@ public final class MessageRenderer {
         card.setGravity(Gravity.CENTER_VERTICAL);
         card.setPadding(dp(context, 12), dp(context, 8), dp(context, 6), dp(context, 8));
         card.setBackgroundTintList(android.content.res.ColorStateList.valueOf(
-                MaterialColors.getColor(context, com.google.android.material.R.attr.colorSurfaceContainerHigh, 0xFF26262C)));
+                MaterialColors.getColor(context, R.attr.colorSurfaceContainerHigh, 0xFF26262C)));
 
         card.addView(label(context, "📍", 16, 0, false));
         LinearLayout col = new LinearLayout(context);
@@ -1352,13 +1354,13 @@ public final class MessageRenderer {
                 0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
         colLp.leftMargin = dp(context, 8);
         col.addView(label(context, label, 12,
-                attrColor(context, com.google.android.material.R.attr.colorOnSurface), true));
+                attrColor(context, R.attr.colorOnSurface), true));
         col.addView(label(context, coords, 11,
-                attrColor(context, com.google.android.material.R.attr.colorOnSurfaceVariant), false));
+                attrColor(context, R.attr.colorOnSurfaceVariant), false));
         card.addView(col, colLp);
 
         MaterialButton open = new MaterialButton(context, null,
-                com.google.android.material.R.attr.borderlessButtonStyle);
+                R.attr.borderlessButtonStyle);
         open.setText("Open in maps");
         open.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11);
         open.setAllCaps(false);
@@ -1392,7 +1394,7 @@ public final class MessageRenderer {
             box.setChecked(state == 'x' || state == 'X');
             box.setText(text);
             box.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
-            box.setTextColor(attrColor(context, com.google.android.material.R.attr.colorOnSurface));
+            box.setTextColor(attrColor(context, R.attr.colorOnSurface));
             box.setTextIsSelectable(false);
             col.addView(box, margins(LinearLayout.LayoutParams.MATCH_PARENT,
                     LinearLayout.LayoutParams.WRAP_CONTENT, dp(context, 1), 0));
