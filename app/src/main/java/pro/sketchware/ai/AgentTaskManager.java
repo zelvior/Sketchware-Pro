@@ -45,7 +45,8 @@ public final class AgentTaskManager {
     private static final String KEY_GOAL = "goal";
     private static final String KEY_TRANSCRIPT = "transcript";
     private static final String KEY_REPLY = "reply";
-    private static final int MAX_STEPS = 10;
+    /** 0 = no step limit: the loop runs until the model finishes or the user stops it. */
+    private static final int MAX_STEPS = 0;
 
     private static final Gson GSON = new Gson();
     private static final AgentTaskManager INSTANCE = new AgentTaskManager();
@@ -113,8 +114,8 @@ public final class AgentTaskManager {
                             currentTool = tool;
                             Listener current = listener;
                             if (current != null) current.onStep(step, tool);
-                        });
-                if (stopRequested) return;
+                        },
+                        this::isStopRequested);
                 saveState(appContext, goal, messages, reply);
                 finish(reply);
             } catch (Exception e) {
@@ -127,9 +128,14 @@ public final class AgentTaskManager {
         });
     }
 
-    /** Asks the active run to stop after its current tool call returns. */
+    /** Asks the active run to stop before its next model turn or tool call. */
     public void cancel() {
         stopRequested = true;
+    }
+
+    /** Cooperative stop flag consumed by the agent loop. */
+    public boolean isStopRequested() {
+        return stopRequested;
     }
 
     private void finish(String reply) {
