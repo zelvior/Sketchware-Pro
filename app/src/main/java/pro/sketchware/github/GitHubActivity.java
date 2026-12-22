@@ -212,16 +212,20 @@ public class GitHubActivity extends AppCompatActivity {
         runBg(new Runnable() {
             @Override
             public void run() {
-                final JSONObject user = new GitHubApi(auth.getToken()).getUser();
-                auth.setLogin(user.optString("login", ""));
-                runOnUiThread(new Runnable() {
-                    @Override
-                    public void run() {
-                        refreshAccount();
-                        showStatus("Signed in as " + auth.getLogin() + ".");
-                        loadRepos();
-                    }
-                });
+                try {
+                    final JSONObject user = new GitHubApi(auth.getToken()).getUser();
+                    auth.setLogin(user.optString("login", ""));
+                    runOnUiThread(new Runnable() {
+                        @Override
+                        public void run() {
+                            refreshAccount();
+                            showStatus("Signed in as " + auth.getLogin() + ".");
+                            loadRepos();
+                        }
+                    });
+                } catch (java.io.IOException e) {
+                    throw new RuntimeException(e);
+                }
             }
         });
     }
@@ -253,13 +257,17 @@ public class GitHubActivity extends AppCompatActivity {
         runBg(new Runnable() {
             @Override
             public void run() {
-                final JSONObject code = auth.requestDeviceCode(clientId, GitHubAuth.SCOPE_DEFAULT);
-                runOnUiThread(new Runnable() {
-                    @Override
-                    public void run() {
-                        showDeviceDialog(code);
-                    }
-                });
+                try {
+                    final JSONObject code = auth.requestDeviceCode(clientId, GitHubAuth.SCOPE_DEFAULT);
+                    runOnUiThread(new Runnable() {
+                        @Override
+                        public void run() {
+                            showDeviceDialog(code);
+                        }
+                    });
+                } catch (java.io.IOException e) {
+                    throw new RuntimeException(e);
+                }
             }
         });
     }
@@ -529,12 +537,12 @@ public class GitHubActivity extends AppCompatActivity {
             public void run() {
                 try {
                     GitHubApi api = new GitHubApi(auth.getToken());
-                    final String sha;
+                    String sha = null;
                     try {
                         JSONObject file = api.getFile(selectedRepo, path, branch);
                         sha = file.optString("sha", null);
                     } catch (GitHubApi.GitHubException e) {
-                        sha = null; // new file
+                        // A missing file is a new file.
                     }
                     final byte[] content = api.getFileRaw(selectedRepo, path, branch);
                     final String body = new String(content, StandardCharsets.UTF_8);

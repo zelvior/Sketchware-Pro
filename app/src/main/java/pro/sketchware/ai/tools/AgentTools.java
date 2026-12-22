@@ -832,7 +832,7 @@ public final class AgentTools {
                     return new Result("Pre-built API Visual Code Block:\n" + snippet, false);
                 }
                 default:
-                    return new Result("unknown tool: " + name, true);
+                    return new Result("unknown tool: " + toolName, true);
             }
         } catch (IOException | IllegalArgumentException e) {
             return new Result(e.getMessage() == null ? "tool failed" : e.getMessage(), true);
