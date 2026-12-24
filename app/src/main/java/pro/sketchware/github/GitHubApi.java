@@ -341,8 +341,8 @@ public class GitHubApi {
                     refBody.put("ref", "refs/heads/" + branch);
                     refBody.put("sha", commitSha);
                     obj("POST", "/repos/" + repo + "/git/refs", refBody.toString());
-                } catch (JSONException e) {
-                    throw new IOException("Invalid Git ref response", e);
+                } catch (JSONException jsonException) {
+                    throw new IOException("Invalid Git ref response", jsonException);
                 }
             } else {
                 throw e;
