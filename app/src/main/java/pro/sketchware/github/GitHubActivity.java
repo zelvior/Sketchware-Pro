@@ -542,7 +542,9 @@ public class GitHubActivity extends AppCompatActivity {
                         JSONObject file = api.getFile(selectedRepo, path, branch);
                         sha = file.optString("sha", null);
                     } catch (GitHubApi.GitHubException e) {
-                        // A missing file is a new file.
+                        // Only a missing file (404) means "new file" — surface
+                        // every other API failure (403, 5xx) to the user.
+                        if (e.status != 404) throw e;
                     }
                     final byte[] content = api.getFileRaw(selectedRepo, path, branch);
                     final String body = new String(content, StandardCharsets.UTF_8);
