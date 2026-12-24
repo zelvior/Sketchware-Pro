@@ -1,6 +1,7 @@
 package pro.sketchware.github;
 
 import org.json.JSONArray;
+import org.json.JSONException;
 import org.json.JSONObject;
 
 import java.io.BufferedReader;
@@ -109,12 +110,22 @@ public class GitHubApi {
 
     public JSONObject obj(String method, String path, String body) throws IOException {
         String response = request(method, path, body);
-        return response.trim().isEmpty() ? new JSONObject() : new JSONObject(response);
+        if (response.trim().isEmpty()) return new JSONObject();
+        try {
+            return new JSONObject(response);
+        } catch (JSONException e) {
+            throw new IOException("Invalid JSON response: " + response, e);
+        }
     }
 
     public JSONArray arr(String method, String path, String body) throws IOException {
         String response = request(method, path, body);
-        return response.trim().isEmpty() ? new JSONArray() : new JSONArray(response);
+        if (response.trim().isEmpty()) return new JSONArray();
+        try {
+            return new JSONArray(response);
+        } catch (JSONException e) {
+            throw new IOException("Invalid JSON response: " + response, e);
+        }
     }
 
     /** Raw file bytes via the media type (e.g. file contents at a ref). */
@@ -185,6 +196,8 @@ public class GitHubApi {
         } catch (GitHubException e) {
             if (e.status == 404) return null;
             throw e;
+        } catch (JSONException e) {
+            throw new IOException("Invalid branch response", e);
         }
     }
 
@@ -245,8 +258,12 @@ public class GitHubApi {
             body.put("encoding", "base64");
         } catch (Exception ignored) {
         }
-        return obj("POST", "/repos/" + repo + "/git/blobs", body.toString())
-                .getString("sha");
+        try {
+            return obj("POST", "/repos/" + repo + "/git/blobs", body.toString())
+                    .getString("sha");
+        } catch (JSONException e) {
+            throw new IOException("Invalid Git blob response", e);
+        }
     }
 
     /**
@@ -279,8 +296,13 @@ public class GitHubApi {
             if (base != null) treeBody.put("base_tree", base);
         } catch (Exception ignored) {
         }
-        String treeSha = obj("POST", "/repos/" + repo + "/git/trees", treeBody.toString())
-                .getString("sha");
+        String treeSha;
+        try {
+            treeSha = obj("POST", "/repos/" + repo + "/git/trees", treeBody.toString())
+                    .getString("sha");
+        } catch (JSONException e) {
+            throw new IOException("Invalid Git tree response", e);
+        }
         // 3. commit
         JSONArray parents = new JSONArray();
         if (parentShas != null) {
@@ -296,8 +318,13 @@ public class GitHubApi {
             commitBody.put("parents", parents);
         } catch (Exception ignored) {
         }
-        String commitSha = obj("POST", "/repos/" + repo + "/git/commits",
-                commitBody.toString()).getString("sha");
+        String commitSha;
+        try {
+            commitSha = obj("POST", "/repos/" + repo + "/git/commits",
+                    commitBody.toString()).getString("sha");
+        } catch (JSONException e) {
+            throw new IOException("Invalid Git commit response", e);
+        }
         // 4. ref
         String refName = "heads/" + branch;
         try {
@@ -309,13 +336,19 @@ public class GitHubApi {
         } catch (GitHubException e) {
             if (e.status == 422 || e.status == 404) {
                 // ref does not exist yet — create it
-                JSONObject refBody = new JSONObject();
-                refBody.put("ref", "refs/heads/" + branch);
-                refBody.put("sha", commitSha);
-                obj("POST", "/repos/" + repo + "/git/refs", refBody.toString());
+                try {
+                    JSONObject refBody = new JSONObject();
+                    refBody.put("ref", "refs/heads/" + branch);
+                    refBody.put("sha", commitSha);
+                    obj("POST", "/repos/" + repo + "/git/refs", refBody.toString());
+                } catch (JSONException e) {
+                    throw new IOException("Invalid Git ref response", e);
+                }
             } else {
                 throw e;
             }
+        } catch (JSONException e) {
+            throw new IOException("Invalid Git ref response", e);
         }
         return commitSha;
     }
@@ -414,7 +447,11 @@ public class GitHubApi {
     /** Recursive listing of the whole repository at a ref (git trees API). */
     public JSONArray listTree(String repo, String ref) throws IOException {
         String sha = ref == null || ref.isEmpty() ? "" : "/" + java.net.URLEncoder.encode(ref, "UTF-8");
-        return obj("GET", "/repos/" + repo + "/git/trees" + sha + "?recursive=1", null)
-                .getJSONArray("tree");
+        try {
+            return obj("GET", "/repos/" + repo + "/git/trees" + sha + "?recursive=1", null)
+                    .getJSONArray("tree");
+        } catch (JSONException e) {
+            throw new IOException("Invalid repository tree response", e);
+        }
     }
 }
