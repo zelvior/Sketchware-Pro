@@ -6,6 +6,7 @@ import com.google.gson.JsonObject;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
+import org.json.JSONException;
 
 import java.io.ByteArrayOutputStream;
 import java.io.File;
@@ -63,7 +64,13 @@ public class ProjectPackager {
         List<GitHubApi.TreeEntry> entries = new ArrayList<GitHubApi.TreeEntry>();
 
         // 1. Generated metadata + human overview
-        byte[] meta = buildProjectJson(scId).toString(2).getBytes("UTF-8");
+        JSONObject projectJson = buildProjectJson(scId);
+        byte[] meta;
+        try {
+            meta = projectJson.toString(2).getBytes("UTF-8");
+        } catch (JSONException e) {
+            throw new IOException("Could not format project.json", e);
+        }
         entries.add(new GitHubApi.TreeEntry("sketchware/project.json", meta));
         byte[] readme = buildProjectMarkdown(scId).getBytes("UTF-8");
         entries.add(new GitHubApi.TreeEntry("PROJECT.md", readme));
@@ -210,7 +217,8 @@ public class ProjectPackager {
         JSONArray tree = api.listTree(repo, branch);
         int restored = 0;
         for (int i = 0; i < tree.length(); i++) {
-            JSONObject item = tree.getJSONObject(i);
+            JSONObject item = tree.optJSONObject(i);
+            if (item == null) continue;
             String path = item.optString("path", "");
             if (!"blob".equals(item.optString("type"))
                     || !path.startsWith("sketchware/")) continue;
